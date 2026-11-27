@@ -1,0 +1,11 @@
+/vendor
+/composer.lock
+/.phpunit.cache/
+/STARTAUFTRAG.md
+/KONZEPT-STUFE1.md
+/NOTIZEN.md
+*.bak
+*.tmp
+.DS_Store
+.idea/
+.vscode/

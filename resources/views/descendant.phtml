@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Inheritance\DescendantNode;
+use Dna4Webtrees\Inheritance\Lines;
+use Dna4Webtrees\WebtreesPedigree;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var DescendantNode       $node
+ * @var string               $module
+ * @var string               $line
+ * @var WebtreesPedigree     $pedigree
+ * @var array<string,string> $stop_labels
+ */
+
+?>
+
+<div class="mb-2">
+    <?= view('chart-box', ['individual' => $pedigree->individual($node->id)]) ?>
+    <?php if ($node->stop !== null) : ?>
+        <div class="small text-muted"><?= $stop_labels[$node->stop] ?></div>
+    <?php elseif ($node->carrier && !$node->passesOn && $line === Lines::MT) : ?>
+        <div class="small text-muted"><?= I18N::translate('Has this mitochondrial DNA but does not pass it on.') ?></div>
+    <?php endif ?>
+</div>
+
+<?php if ($node->children !== []) : ?>
+    <div class="ms-4 ps-3 border-start">
+        <?php foreach ($node->children as $child) : ?>
+            <?= view($module . '::descendant', ['node' => $child, 'module' => $module, 'line' => $line, 'pedigree' => $pedigree, 'stop_labels' => $stop_labels]) ?>
+        <?php endforeach ?>
+    </div>
+<?php endif ?>

@@ -1,0 +1,25 @@
+{
+    "name": "thobgg/dna4webtrees",
+    "description": "webtrees custom module: inheritance lines for Y-DNA, mtDNA and X-DNA",
+    "type": "webtrees-module",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dna4Webtrees\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dna4Webtrees\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "@php vendor/bin/phpunit"
+    }
+}

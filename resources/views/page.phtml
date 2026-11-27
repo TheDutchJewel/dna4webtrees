@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Inheritance\AncestorEntry;
+use Dna4Webtrees\Inheritance\DescendantNode;
+use Dna4Webtrees\Inheritance\Lines;
+use Dna4Webtrees\Inheritance\Pedigree;
+use Dna4Webtrees\WebtreesPedigree;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var array<int,list<AncestorEntry>>|null $ancestors
+ * @var DescendantNode|null                 $descendants
+ * @var string                              $direction
+ * @var array<string,string>                $directions
+ * @var int                                 $generations
+ * @var Individual                          $individual
+ * @var string                              $line
+ * @var array<string,string>                $lines
+ * @var int                                 $maximum_generations
+ * @var int                                 $minimum_generations
+ * @var string                              $module
+ * @var WebtreesPedigree                    $pedigree
+ * @var string                              $sex
+ * @var string                              $title
+ * @var Tree                                $tree
+ */
+
+$stop_labels = [
+    Lines::STOP_NON_BIOLOGICAL => I18N::translate('The line ends here: the parents are not recorded as biological parents.'),
+    Lines::STOP_UNKNOWN_SEX    => I18N::translate('The line ends here: the sex is not recorded.'),
+];
+
+?>
+
+<h2 class="wt-page-title">
+    <?= $title ?>
+</h2>
+
+<form method="post" class="wt-page-options wt-page-options-dna4webtrees d-print-none">
+    <div class="row">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="xref">
+            <?= I18N::translate('Individual') ?>
+        </label>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/select-individual', ['name' => 'xref', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
+        </div>
+    </div>
+
+    <fieldset class="row">
+        <legend class="col-form-label col-sm-3 wt-page-options-label">
+            <?= I18N::translate('Line') ?>
+        </legend>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/radios-inline', ['name' => 'line', 'options' => $lines, 'selected' => $line]) ?>
+        </div>
+    </fieldset>
+
+    <fieldset class="row">
+        <legend class="col-form-label col-sm-3 wt-page-options-label">
+            <?= I18N::translate('Direction') ?>
+        </legend>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/radios-inline', ['name' => 'direction', 'options' => $directions, 'selected' => $direction]) ?>
+        </div>
+    </fieldset>
+
+    <div class="row">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="generations">
+            <?= I18N::translate('Generations') ?>
+        </label>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="form-control" id="generations" name="generations" type="number" min="<?= e($minimum_generations) ?>" max="<?= e($maximum_generations) ?>" value="<?= e($generations) ?>" required="required">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-form-label col-sm-3 wt-page-options-label"></div>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */ I18N::translate('view') ?>">
+        </div>
+    </div>
+
+    <?= csrf_field() ?>
+</form>
+
+<div class="wt-page-content wt-chart wt-chart-dna4webtrees">
+    <p class="alert alert-info">
+        <?= I18N::translate('This chart is derived from the relationships recorded in the family tree. It is not a test result. A relationship that is recorded wrongly leads to a wrong line.') ?>
+        <?php if ($line === Lines::X) : ?>
+            <?= I18N::translate('For X-DNA the chart shows who can have passed it on or received it. Because the X chromosome is recombined, some of these individuals will in fact share no X-DNA.') ?>
+        <?php endif ?>
+    </p>
+
+    <?php if ($ancestors !== null) : ?>
+        <?php if ($line === Lines::Y && $sex === Pedigree::FEMALE) : ?>
+            <p class="alert alert-warning">
+                <?= I18N::translate('A woman has no Y chromosome. The chart shows the paternal line of her father. A brother, her father or a paternal uncle can take a Y-DNA test for this line.') ?>
+            </p>
+        <?php endif ?>
+
+        <?php foreach ($ancestors as $generation => $entries) : ?>
+            <h3 class="h5 mt-4">
+                <?php if ($generation === 0) : ?>
+                    <?= I18N::translate('Start individual') ?>
+                <?php else : ?>
+                    <?= I18N::translate('Generation %s', I18N::number($generation)) ?>
+                    <?php if ($line === Lines::X) : ?>
+                        <small class="text-muted">
+                            <?= I18N::translate('%1$s of %2$s possible X ancestors are in the tree', I18N::number(count($entries)), I18N::number(Lines::possibleAncestors($line, $sex, $generation))) ?>
+                        </small>
+                    <?php endif ?>
+                <?php endif ?>
+            </h3>
+            <div class="d-flex flex-wrap gap-3">
+                <?php foreach ($entries as $entry) : ?>
+                    <div>
+                        <div class="d-flex">
+                            <?= view('chart-box', ['individual' => $pedigree->individual($entry->id)]) ?>
+                            <?php if ($generation > 0) : ?>
+                                <div class="wt-sosa-number align-self-center p-1 mx-2" title="<?= I18N::translate('Sosa-Stradonitz number') ?>">
+                                    <?= implode(', ', array_map(static fn (int $n): string => I18N::number($n), $entry->sosa)) ?>
+                                </div>
+                            <?php endif ?>
+                        </div>
+                        <?php if ($entry->stop !== null) : ?>
+                            <div class="small text-muted"><?= $stop_labels[$entry->stop] ?></div>
+                        <?php endif ?>
+                    </div>
+                <?php endforeach ?>
+            </div>
+        <?php endforeach ?>
+
+        <?php if (count($ancestors) === 1 && $ancestors[0][0]->stop === null) : ?>
+            <p class="mt-3"><?= I18N::translate('The tree has no ancestors on this line.') ?></p>
+        <?php endif ?>
+    <?php endif ?>
+
+    <?php if ($descendants !== null) : ?>
+        <?php if (!$descendants->carrier) : ?>
+            <p class="alert alert-warning">
+                <?= I18N::translate('Only men have a Y chromosome, so this individual has no descendants on the Y line.') ?>
+            </p>
+        <?php elseif ($line === Lines::MT && $sex === Pedigree::MALE) : ?>
+            <p class="alert alert-warning">
+                <?= I18N::translate('A man has the mitochondrial DNA of his mother but does not pass it on, so he has no descendants on this line.') ?>
+            </p>
+        <?php elseif ($descendants->stop === null && $descendants->children === []) : ?>
+            <p><?= I18N::translate('The tree has no descendants on this line.') ?></p>
+        <?php else : ?>
+            <p>
+                <?= I18N::translate('Descendants on this line: %s', I18N::number($descendants->count())) ?>
+            </p>
+        <?php endif ?>
+
+        <?= view($module . '::descendant', ['node' => $descendants, 'module' => $module, 'line' => $line, 'pedigree' => $pedigree, 'stop_labels' => $stop_labels]) ?>
+    <?php endif ?>
+</div>
