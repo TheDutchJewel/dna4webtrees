@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.13.0 |
+| Version | 0.14.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -218,6 +218,21 @@ Die Schätzung folgt Paul Woodbury,
 (Legacy Tree Genealogists, 2018): Ein Kind hat die Hälfte der DNA eines Elternteils, zwei Kinder zusammen etwa 75 %,
 und jede Generation halbiert den Anteil. Gezählt werden autosomale Tests und beide Seiten jedes Treffers, soweit der
 Benutzer sie sehen darf. Die Werte sind Durchschnittswerte.
+
+## Durch DNA gestützte Vorfahren
+
+"Durch DNA gestützte Vorfahren" im Reiter führt die Verbindungen zwischen Kind und Elternteil unter den Vorfahren
+einer Person auf, fünf Generationen hinauf, und nennt die Treffer, die für jede Verbindung sprechen. Die Regel ist
+die von WikiTree für einen einzelnen autosomalen Treffer
+([Help:DNA Confirmation](https://www.wikitree.com/wiki/Help:DNA_Confirmation)): Die beiden sind laut Baum Cousins
+dritten Grades oder näher, dann ist jede Verbindung von beiden hinauf zu ihren nächsten gemeinsamen Vorfahren
+gestützt. Das Modul verlangt zusätzlich, dass die geteilte Menge im Bereich des Shared cM Project für diese
+Verwandtschaft liegt. Eine Halbverwandtschaft zählt eine Generation weniger, weil sie halb so viel teilt.
+
+Gestützt heißt nicht bewiesen: Die DNA passt zum Baum und könnte auch zu einem anderen Baum passen. Entferntere
+Cousins brauchen drei Personen, die dasselbe Segment teilen; das wird nicht betrachtet. Treffer zwischen Personen,
+die auf mehr als eine Weise verwandt sind, bleiben außen vor. In den Baum wird nichts geschrieben; die Seite ist
+aus den Treffern abgeleitet.
 
 ## Chromosomen-Karte
 

@@ -63,7 +63,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.13.0';
+    public const VERSION = '0.14.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -219,6 +219,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'match_url'   => $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]),
             'import_url'  => $this->actionUrl('ImportMatches', $tree, ['xref' => $individual->xref()]),
             'coverage_url' => $this->actionUrl('Coverage', $tree, ['xref' => $individual->xref()]),
+            'evidence_url' => $this->actionUrl('Evidence', $tree, ['xref' => $individual->xref()]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
             'map_url'     => Auth::isMember($tree) ? $this->actionUrl('Chromosomes', $tree, ['xref' => $individual->xref()]) : '',
             'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
@@ -865,6 +866,31 @@ class Dna4WebtreesModule extends AbstractModule implements
             'generations' => self::COVERAGE_GENERATIONS,
             'individual'  => $individual,
             'title'       => I18N::translate('DNA coverage') . ': ' . $individual->fullName(),
+            'tree'        => $tree,
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Which links to the ancestors are supported by matches
+    // ------------------------------------------------------------------
+
+    public const EVIDENCE_GENERATIONS = 5;
+
+    public function getEvidenceAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
+        $individual = Auth::checkIndividualAccess($individual);
+
+        return $this->viewResponse($this->name() . '::evidence', [
+            'generations' => self::EVIDENCE_GENERATIONS,
+            'individual'  => $individual,
+            'rows'        => (new DnaReader($tree))->evidence($individual, self::EVIDENCE_GENERATIONS),
+            'title'       => I18N::translate('Ancestors supported by DNA') . ': ' . $individual->fullName(),
             'tree'        => $tree,
         ]);
     }

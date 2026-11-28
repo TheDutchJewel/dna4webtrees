@@ -367,4 +367,26 @@ return [
         => 'Abdeckung stiege um',
     '%s percentage points'
         => '%s Prozentpunkte',
+    'Ancestors supported by DNA'
+        => 'Durch DNA gestützte Vorfahren',
+    'This page shows for which links between a child and a parent among the ancestors a recorded match speaks. A link is supported if two relatives who descend through it share DNA, are third cousins or closer according to the tree, and share an amount that has been reported for that relationship.'
+        => 'Diese Seite zeigt, für welche Verbindungen zwischen Kind und Elternteil unter den Vorfahren ein eingetragener Treffer spricht. Eine Verbindung gilt als gestützt, wenn zwei Verwandte, die über sie abstammen, DNA teilen, laut Baum Cousins dritten Grades oder näher sind und eine Menge teilen, die für diese Verwandtschaft berichtet ist.',
+    'Supported is not proven. The DNA fits the tree, and it could fit another tree as well: a brother of the recorded father, for example, would give the same picture. The rule is that of WikiTree for a single match. More distant cousins need three people who share the same segment; that is not looked at here. Matches between people who are related in more than one way are left out.'
+        => 'Gestützt heißt nicht bewiesen. Die DNA passt zum Baum und könnte auch zu einem anderen Baum passen: Ein Bruder des eingetragenen Vaters etwa ergäbe dasselbe Bild. Die Regel ist die von WikiTree für einen einzelnen Treffer. Entferntere Cousins brauchen drei Personen, die dasselbe Segment teilen; das wird hier nicht betrachtet. Treffer zwischen Personen, die auf mehr als eine Weise verwandt sind, bleiben außen vor.',
+    'Links looked at: %1$s, over %2$s generations. Supported: %3$s. Counted are matches that you are allowed to see.'
+        => 'Betrachtete Verbindungen: %1$s, über %2$s Generationen. Gestützt: %3$s. Gezählt werden Treffer, die Sie sehen dürfen.',
+    'Generation'
+        => 'Generation',
+    'Child'
+        => 'Kind',
+    'Parent'
+        => 'Elternteil',
+    'Supported by'
+        => 'Gestützt durch',
+    'no match'
+        => 'kein Treffer',
+    '%1$s and %2$s: %3$s cM'
+        => '%1$s und %2$s: %3$s cM',
+    'No parents are recorded for this individual.'
+        => 'Für diese Person sind keine Eltern eingetragen.',
 ];

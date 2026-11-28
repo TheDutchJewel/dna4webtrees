@@ -44,7 +44,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 4;
+    public const API_LEVEL = 5;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -225,6 +225,41 @@ trait ApiActions
                 'descendants' => $data['descendants'],
                 'tested'      => array_map(static fn (Individual $tested): string => $tested->xref(), $data['tested']),
                 'candidates'  => array_map(static fn (array $row): array => ['xref' => $row[0]->xref(), 'gain' => round($row[1], 4)], $data['candidates']),
+            ];
+        });
+    }
+
+    /**
+     * The links between child and parent among the ancestors of an individual, with the matches that
+     * support each. Since level 5. ?xref=I1
+     */
+    public function getApiEvidenceAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+            $links      = [];
+
+            foreach ((new DnaReader($individual->tree()))->evidence($individual, self::EVIDENCE_GENERATIONS) as $row) {
+                $links[] = [
+                    'generation' => $row['generation'],
+                    'child'      => $row['child']->xref(),
+                    'parent'     => $row['parent']->xref(),
+                    'supported'  => $row['matches'] !== [],
+                    'matches'    => array_map(static fn (MatchView $match): array => [
+                        'recordedAt'   => $match->entry->individual->xref(),
+                        'factId'       => $match->entry->fact->id(),
+                        'other'        => $match->other?->xref(),
+                        'cm'           => $match->data->cm,
+                        'relationship' => $match->kinship?->code(),
+                    ], $row['matches']),
+                ];
+            }
+
+            return [
+                'xref'        => $individual->xref(),
+                'generations' => self::EVIDENCE_GENERATIONS,
+                'rule'        => 'wikitree-single-match',
+                'links'       => $links,
             ];
         });
     }

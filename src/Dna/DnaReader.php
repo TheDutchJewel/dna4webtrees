@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dna4Webtrees\Dna;
 
 use Dna4Webtrees\Inheritance\Coverage;
+use Dna4Webtrees\Inheritance\Evidence;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Dna4Webtrees\WebtreesPedigree;
@@ -478,6 +479,69 @@ final class DnaReader
             'tested'      => $have,
             'candidates'  => array_slice($could, 0, 20),
         ];
+    }
+
+    /**
+     * The links between a child and a parent among the ancestors of an individual, each with the matches
+     * that support it. A match counts if the two are related closely enough in the tree and the amount of
+     * shared DNA is within the range reported for that relationship.
+     *
+     * @return list<array{generation:int,child:Individual,parent:Individual,matches:list<MatchView>}>
+     */
+    public function evidence(Individual $individual, int $generations): array
+    {
+        $supported = [];
+
+        foreach ($this->allMatches() as $match) {
+            $code = $match->kinship?->code();
+
+            if ($match->kinship === null || $match->other === null || $code === null || $match->data->cm === null) {
+                continue;
+            }
+
+            if (SharedCm::isWithinRange($code, $match->data->cm) !== true) {
+                continue;
+            }
+
+            foreach (Evidence::links($this->pedigree, $match->entry->individual->xref(), $match->other->xref(), $match->kinship) as [$child, $parent]) {
+                $supported[$child . '>' . $parent][] = $match;
+            }
+        }
+
+        $rows    = [];
+        $current = [$individual->xref()];
+        $seen    = [];
+
+        for ($generation = 1; $generation <= $generations && $current !== []; $generation++) {
+            $next = [];
+
+            foreach ($current as $child_xref) {
+                $parents = $this->pedigree->parents($child_xref);
+                $child   = $this->pedigree->individual($child_xref);
+
+                foreach ([$parents->father, $parents->mother] as $parent_xref) {
+                    $parent = $parent_xref === null ? null : $this->pedigree->individual($parent_xref);
+
+                    if (!$child instanceof Individual || !$parent instanceof Individual || !$parent->canShowName() || isset($seen[$child_xref . '>' . $parent_xref])) {
+                        continue;
+                    }
+
+                    $seen[$child_xref . '>' . $parent_xref] = true;
+                    $next[]                                 = $parent->xref();
+
+                    $rows[] = [
+                        'generation' => $generation,
+                        'child'      => $child,
+                        'parent'     => $parent,
+                        'matches'    => $supported[$child_xref . '>' . $parent_xref] ?? [],
+                    ];
+                }
+            }
+
+            $current = $next;
+        }
+
+        return $rows;
     }
 
     /**

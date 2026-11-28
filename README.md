@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.13.0 |
+| Version | 0.14.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -211,6 +211,19 @@ The estimate follows Paul Woodbury,
 (Legacy Tree Genealogists, 2018): a child has half of the DNA of a parent, two children together about 75 %, and
 every generation halves the share. Counted are autosomal tests and both sides of every match that the user may
 see. The figures are averages.
+
+## Ancestors supported by DNA
+
+"Ancestors supported by DNA" on the tab lists the links between child and parent among the ancestors of an
+individual, five generations up, and names the matches that speak for each link. The rule is that of WikiTree for
+a single autosomal match ([Help:DNA Confirmation](https://www.wikitree.com/wiki/Help:DNA_Confirmation)): the two
+are third cousins or closer according to the tree, and then every link from each of them up to their nearest
+common ancestors is supported. The module also asks that the shared amount lies within the range of the Shared cM
+Project for that relationship. A half relationship counts one generation less, because it shares half as much.
+
+Supported is not proven: the DNA fits the tree, and it could fit another tree as well. More distant cousins need
+three people who share the same segment; that is not looked at. Matches between people who are related in more
+than one way are left out. Nothing is written to the tree; the page is derived from the matches.
 
 ## Chromosome map
 

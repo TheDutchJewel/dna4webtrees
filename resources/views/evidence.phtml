@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Dna\MatchView;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var int        $generations
+ * @var Individual $individual
+ * @var list<array{generation:int,child:Individual,parent:Individual,matches:list<MatchView>}> $rows
+ * @var string     $title
+ */
+
+$supported = count(array_filter($rows, static fn (array $row): bool => $row['matches'] !== []));
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p>
+    <?= I18N::translate('This page shows for which links between a child and a parent among the ancestors a recorded match speaks. A link is supported if two relatives who descend through it share DNA, are third cousins or closer according to the tree, and share an amount that has been reported for that relationship.') ?>
+</p>
+
+<p class="alert alert-warning">
+    <?= I18N::translate('Supported is not proven. The DNA fits the tree, and it could fit another tree as well: a brother of the recorded father, for example, would give the same picture. The rule is that of WikiTree for a single match. More distant cousins need three people who share the same segment; that is not looked at here. Matches between people who are related in more than one way are left out.') ?>
+</p>
+
+<?php if ($rows === []) : ?>
+    <p><?= I18N::translate('No parents are recorded for this individual.') ?></p>
+<?php else : ?>
+    <p class="small text-muted">
+        <?= I18N::translate('Links looked at: %1$s, over %2$s generations. Supported: %3$s. Counted are matches that you are allowed to see.', I18N::number(count($rows)), I18N::number($generations), I18N::number($supported)) ?>
+    </p>
+
+    <table class="table table-sm wt-facts-table">
+        <thead>
+            <tr>
+                <th><?= I18N::translate('Generation') ?></th>
+                <th><?= I18N::translate('Child') ?></th>
+                <th><?= I18N::translate('Parent') ?></th>
+                <th><?= I18N::translate('Supported by') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($rows as $row) : ?>
+                <tr>
+                    <td><?= I18N::number($row['generation']) ?></td>
+                    <td><a href="<?= e($row['child']->url()) ?>"><?= $row['child']->fullName() ?></a></td>
+                    <td><a href="<?= e($row['parent']->url()) ?>"><?= $row['parent']->fullName() ?></a> <span class="small text-muted"><?= $row['parent']->lifespan() ?></span></td>
+                    <td>
+                        <?php if ($row['matches'] === []) : ?>
+                            <span class="text-muted"><?= I18N::translate('no match') ?></span>
+                        <?php endif ?>
+                        <?php foreach ($row['matches'] as $match) : ?>
+                            <?php if ($match->other instanceof Individual && $match->data->cm !== null) : ?>
+                                <div>
+                                    <?= I18N::translate('%1$s and %2$s: %3$s cM', $match->entry->individual->fullName(), $match->other->fullName(), I18N::number($match->data->cm, 1)) ?>
+                                    <?php if ($match->relationship !== '') : ?>
+                                        <span class="small text-muted">(<?= e($match->relationship) ?>)</span>
+                                    <?php endif ?>
+                                </div>
+                            <?php endif ?>
+                        <?php endforeach ?>
+                    </td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+<?php endif ?>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 (unreleased)
+
+- Ancestors supported by DNA: which links between child and parent the recorded matches speak for.
+- JSON routes level 5: `ApiEvidence`.
+
 ## 0.13.0 (unreleased)
 
 - DNA coverage: how much of the DNA of an ancestor tested descendants represent, and whose test would add most.
