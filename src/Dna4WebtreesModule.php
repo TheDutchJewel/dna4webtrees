@@ -10,6 +10,7 @@ use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
 use Dna4Webtrees\Dna\GedcomWriter;
 use Dna4Webtrees\Dna\MatchData;
+use Dna4Webtrees\Dna\MatchList;
 use Dna4Webtrees\Dna\SegmentTable;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
@@ -34,6 +35,7 @@ use Fisharebest\Webtrees\Module\ModuleTabTrait;
 use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -61,7 +63,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.11.0';
+    public const VERSION = '0.12.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -215,6 +217,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'mt_line'     => YTreeStore::mtLine(),
             'matches'     => $reader->matches($individual),
             'match_url'   => $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]),
+            'import_url'  => $this->actionUrl('ImportMatches', $tree, ['xref' => $individual->xref()]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
             'map_url'     => Auth::isMember($tree) ? $this->actionUrl('Chromosomes', $tree, ['xref' => $individual->xref()]) : '',
             'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
@@ -488,6 +491,178 @@ class Dna4WebtreesModule extends AbstractModule implements
         $text = str_replace(',', '.', trim($text));
 
         return preg_match('/^\d{1,5}(?:\.\d+)?$/', $text) === 1 ? (float) $text : null;
+    }
+
+    // ------------------------------------------------------------------
+    // Import a list of matches
+    // ------------------------------------------------------------------
+
+    public function getImportMatchesAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree       = Validator::attributes($request)->tree();
+        $individual = $this->editableIndividual($request, $tree);
+
+        return $this->viewResponse($this->name() . '::import', [
+            'date'       => '',
+            'individual' => $individual,
+            'list'       => '',
+            'provider'   => '',
+            'providers'  => [...self::PROVIDERS, 'GEDmatch'],
+            'rows'       => null,
+            'title'      => I18N::translate('Import a list of matches') . ': ' . $individual->fullName(),
+            'tree'       => $tree,
+        ]);
+    }
+
+    /**
+     * Two steps. First the list is read and shown, with a proposal for each line who in the tree it could be.
+     * Nothing is written. Then the lines the user has chosen are added.
+     */
+    public function postImportMatchesAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree       = Validator::attributes($request)->tree();
+        $individual = $this->editableIndividual($request, $tree);
+        $input      = (array) $request->getParsedBody();
+        $text       = static fn (string $key): string => is_string($input[$key] ?? null) ? $input[$key] : '';
+        $back       = $this->actionUrl('ImportMatches', $tree, ['xref' => $individual->xref()]);
+
+        $matches = MatchList::parse($text('list'));
+
+        if ($matches === null) {
+            FlashMessages::addMessage(I18N::translate('The list could not be read. It needs a header line, a column with the name of the match and a column with the shared cM.'), 'danger');
+
+            return redirect($back);
+        }
+
+        $providers = [...self::PROVIDERS, 'GEDmatch'];
+        $provider  = in_array($text('provider'), $providers, true) ? $text('provider') : $text('provider_other');
+
+        if ($text('step') !== 'save') {
+            return $this->viewResponse($this->name() . '::import', [
+                'date'       => $text('date'),
+                'individual' => $individual,
+                'list'       => $text('list'),
+                'provider'   => $provider,
+                'providers'  => $providers,
+                'rows'       => $this->importRows($individual, $matches),
+                'title'      => I18N::translate('Import a list of matches') . ': ' . $individual->fullName(),
+                'tree'       => $tree,
+            ]);
+        }
+
+        $choices = is_array($input['choice'] ?? null) ? $input['choice'] : [];
+        $xrefs   = is_array($input['xref'] ?? null) ? $input['xref'] : [];
+        $labels  = is_array($input['label'] ?? null) ? $input['label'] : [];
+        $added   = 0;
+
+        foreach ($matches as $index => $match) {
+            $choice = is_string($choices[$index] ?? null) ? $choices[$index] : 'skip';
+
+            if ($choice === 'skip') {
+                continue;
+            }
+
+            $other = null;
+            $name  = '';
+
+            if ($choice === 'name') {
+                $name = is_string($labels[$index] ?? null) ? trim($labels[$index]) : '';
+            } else {
+                $xref  = $choice === 'xref' ? (is_string($xrefs[$index] ?? null) ? trim($xrefs[$index]) : '') : $choice;
+                $other = preg_match('/^[A-Za-z0-9:_.-]{1,20}$/', $xref) === 1 ? Registry::individualFactory()->make($xref, $tree) : null;
+
+                if (!$other instanceof Individual || !$other->canShow() || $other->xref() === $individual->xref()) {
+                    continue;
+                }
+            }
+
+            if ($other === null && $name === '') {
+                continue;
+            }
+
+            // A match concerns two people: for managers only unless both are in the tree and dead.
+            $restriction = GedcomWriter::defaultRestriction($individual->isDead() && $other instanceof Individual && $other->isDead());
+
+            $individual->createFact(MatchData::toGedcom(
+                $match['cm'],
+                $other?->xref(),
+                $name,
+                $match['segments'],
+                $match['longest'],
+                $text('date'),
+                $provider,
+                '',
+                $restriction,
+                $match['table']
+            ), true);
+
+            $added++;
+        }
+
+        FlashMessages::addMessage(I18N::translate('Matches added: %s', I18N::number($added)), 'success');
+
+        return redirect($individual->url());
+    }
+
+    /**
+     * For each match of an imported list: who in the tree it could be, and whether it is recorded already.
+     *
+     * @param list<array{name:string,cm:float,segments:int|null,longest:float|null,table:SegmentTable|null}> $matches
+     *
+     * @return list<array{name:string,cm:float,segments:int|null,longest:float|null,segments_known:bool,candidates:list<Individual>,initials:string,exists:bool}>
+     */
+    private function importRows(Individual $individual, array $matches): array
+    {
+        $tree     = $individual->tree();
+        $search   = Registry::container()->get(SearchService::class);
+        $existing = (new DnaReader($tree))->matches($individual);
+        $rows     = [];
+
+        foreach ($matches as $index => $match) {
+            $words = array_values(array_filter(
+                preg_split('/[^\p{L}\p{N}]+/u', $match['name']) ?: [],
+                static fn (string $word): bool => mb_strlen($word) >= 2
+            ));
+
+            $candidates = [];
+
+            // Looking up names costs a query each, so only the first part of a long list gets proposals.
+            if ($words !== [] && $index < 150) {
+                foreach ($search->searchIndividualNames([$tree], $words, 0, 4) as $candidate) {
+                    if ($candidate instanceof Individual && $candidate->canShow() && $candidate->xref() !== $individual->xref()) {
+                        $candidates[$candidate->xref()] = $candidate;
+                    }
+                }
+            }
+
+            $exists = false;
+
+            foreach ($existing as $recorded) {
+                // A match outside the tree is stored under initials, so the amount is all there is to compare.
+                $same_person = $recorded->data->name === $match['name']
+                    || isset($candidates[$recorded->other?->xref() ?? ''])
+                    || ($recorded->data->xref === null && $candidates === []);
+
+                if ($same_person && $recorded->data->cm !== null && abs($recorded->data->cm - $match['cm']) < 0.06) {
+                    $exists = true;
+                }
+            }
+
+            $initials = implode(' ', array_map(static fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)) . '.', array_slice($words, 0, 4)));
+
+            $rows[] = [
+                'name'           => $match['name'],
+                'cm'             => $match['cm'],
+                'segments'       => $match['segments'],
+                'longest'        => $match['longest'],
+                'segments_known' => $match['table'] !== null,
+                'candidates'     => array_values(array_slice($candidates, 0, 3)),
+                'initials'       => $initials === '' ? $match['name'] : $initials,
+                'exists'         => $exists,
+            ];
+        }
+
+        return $rows;
     }
 
     // ------------------------------------------------------------------

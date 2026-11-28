@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Individual;
  * @var YLine          $mt_line
  * @var list<MatchView> $matches
  * @var string         $match_url
+ * @var string         $import_url
  * @var string         $testers_url
  * @var string         $map_url
  * @var Closure(Individual):string $relationship_url
@@ -314,6 +315,7 @@ $lines = [
         <p>
             <a class="btn btn-primary" href="<?= e($add_url) ?>"><?= I18N::translate('Add a DNA test') ?></a>
             <a class="btn btn-primary ms-2" href="<?= e($match_url) ?>"><?= I18N::translate('Add a DNA match') ?></a>
+            <a class="btn btn-secondary ms-2" href="<?= e($import_url) ?>"><?= I18N::translate('Import a list of matches') ?></a>
         </p>
     <?php endif ?>
 </div>

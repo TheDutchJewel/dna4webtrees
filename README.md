@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.11.0 |
+| Version | 0.12.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -162,6 +162,12 @@ number of segments and the longest segment are optional.
 The module also reads the form of Gramps and Gramps Web, an association `1 ASSO` with `2 RELA DNA` and the table
 of shared segments in the note. It takes the total, the number of segments and the longest segment from the
 table and tells whether a segment is on the X chromosome. It does not show or use the positions of the segments.
+
+A whole list can be read at once with "Import a list of matches": paste the file that the testing company lets
+you download, either a list with one line per match or a file with one line per shared segment. The module shows
+the list first and proposes for each line who in the tree it could be. You choose per match: an individual in
+the tree, somebody outside the tree (stored under initials) or leave out. Matches that are recorded already are
+marked. The columns are found by words in the header line, because the companies name them differently.
 
 For each match the tab shows:
 

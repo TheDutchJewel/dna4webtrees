@@ -313,4 +313,36 @@ return [
         => 'Die YFull-Bäume konnten nicht geladen werden: %s',
     'Shared cM tool'
         => 'Shared-cM-Werkzeug',
+    'Import a list of matches'
+        => 'Trefferliste einlesen',
+    'A list of matches contains the names of other people. Import it only for a test that you may use, and decide for each match whether it belongs in the family tree.'
+        => 'Eine Trefferliste enthält die Namen anderer Personen. Lesen Sie sie nur für einen Test ein, den Sie verwenden dürfen, und entscheiden Sie bei jedem Treffer, ob er in den Stammbaum gehört.',
+    'A match with somebody who is not in the tree is stored with the text you give, by default the initials, and is visible to managers only.'
+        => 'Ein Treffer mit jemandem, der nicht im Baum steht, wird mit dem Text gespeichert, den Sie angeben, in der Voreinstellung den Initialen, und ist nur für Verwalter sichtbar.',
+    'List of matches'
+        => 'Trefferliste',
+    'Paste the content of the file that the testing company lets you download, with its header line: either a list with one line per match (name and shared cM) or a file with one line per shared segment. Comma, semicolon or tab between the columns. Nothing is saved in this step; you see the list first.'
+        => 'Fügen Sie den Inhalt der Datei ein, die der Testanbieter zum Herunterladen anbietet, mit der Kopfzeile: entweder eine Liste mit einer Zeile je Treffer (Name und gemeinsame cM) oder eine Datei mit einer Zeile je gemeinsamem Segment. Komma, Semikolon oder Tabulator zwischen den Spalten. In diesem Schritt wird nichts gespeichert; Sie sehen die Liste zuerst.',
+    'Read the list'
+        => 'Liste lesen',
+    'The list could not be read. It needs a header line, a column with the name of the match and a column with the shared cM.'
+        => 'Die Liste konnte nicht gelesen werden. Nötig sind eine Kopfzeile, eine Spalte mit dem Namen des Treffers und eine Spalte mit den gemeinsamen cM.',
+    'Matches in the list: %s. Choose for each one what to do. Nothing has been saved yet.'
+        => 'Treffer in der Liste: %s. Wählen Sie für jeden, was geschehen soll. Gespeichert ist noch nichts.',
+    'What to do'
+        => 'Was geschehen soll',
+    'already recorded'
+        => 'schon eingetragen',
+    'with table of segments'
+        => 'mit Segmenttabelle',
+    'leave out'
+        => 'weglassen',
+    'individual in the tree'
+        => 'Person im Baum',
+    'not in the tree, store as'
+        => 'nicht im Baum, speichern als',
+    'Add the chosen matches'
+        => 'Gewählte Treffer eintragen',
+    'Matches added: %s'
+        => 'Treffer eingetragen: %s',
 ];

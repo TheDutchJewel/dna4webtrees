@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 (unreleased)
+
+- Import a whole list of matches from the file of a testing company, with a preview and a proposal for each match.
+
 ## 0.11.0 (unreleased)
 
 - JSON routes level 3: `ApiLines` gives the inheritance lines of an individual.

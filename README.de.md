@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.11.0 |
+| Version | 0.12.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -167,6 +167,13 @@ Notizzeile `Match: J. S.`. Segmentzahl und längstes Segment sind freiwillig.
 Das Modul liest auch die Schreibweise von Gramps und Gramps Web, eine Verbindung `1 ASSO` mit `2 RELA DNA` und der
 Tabelle der gemeinsamen Segmente in der Notiz. Es nimmt Summe, Segmentzahl und längstes Segment aus der Tabelle
 und stellt fest, ob ein Segment auf dem X-Chromosom liegt. Die Positionen der Segmente zeigt und nutzt es nicht.
+
+Eine ganze Liste lässt sich auf einmal einlesen ("Trefferliste einlesen"): die Datei einfügen, die der
+Testanbieter zum Herunterladen anbietet, entweder eine Liste mit einer Zeile je Treffer oder eine Datei mit einer
+Zeile je gemeinsamem Segment. Das Modul zeigt die Liste zuerst und schlägt zu jeder Zeile vor, wer im Baum gemeint
+sein könnte. Sie wählen je Treffer: eine Person im Baum, jemand außerhalb des Baums (gespeichert unter Initialen)
+oder weglassen. Schon eingetragene Treffer sind gekennzeichnet. Die Spalten werden an Wörtern in der Kopfzeile
+erkannt, weil die Anbieter sie unterschiedlich benennen.
 
 Zu jedem Treffer zeigt der Reiter:
 

@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var string            $date
+ * @var Individual        $individual
+ * @var string            $list
+ * @var string            $provider
+ * @var list<string>      $providers
+ * @var list<array{name:string,cm:float,segments:int|null,longest:float|null,segments_known:bool,candidates:list<Individual>,initials:string,exists:bool}>|null $rows
+ * @var string            $title
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p class="alert alert-warning">
+    <?= I18N::translate('A list of matches contains the names of other people. Import it only for a test that you may use, and decide for each match whether it belongs in the family tree.') ?>
+    <?= I18N::translate('A match with somebody who is not in the tree is stored with the text you give, by default the initials, and is visible to managers only.') ?>
+</p>
+
+<?php if ($rows === null) : ?>
+    <form method="post" class="wt-page-options wt-page-options-dna4webtrees">
+        <div class="row mb-3">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="list"><?= I18N::translate('List of matches') ?></label>
+            <div class="col-sm-9 wt-page-options-value">
+                <textarea class="form-control font-monospace" id="list" name="list" rows="10" required></textarea>
+                <div class="form-text">
+                    <?= I18N::translate('Paste the content of the file that the testing company lets you download, with its header line: either a list with one line per match (name and shared cM) or a file with one line per shared segment. Comma, semicolon or tab between the columns. Nothing is saved in this step; you see the list first.') ?>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="provider"><?= I18N::translate('Provider') ?></label>
+            <div class="col-sm-9 wt-page-options-value">
+                <select class="form-select" id="provider" name="provider">
+                    <option value=""><?= I18N::translate('other') ?></option>
+                    <?php foreach ($providers as $name) : ?>
+                        <option value="<?= e($name) ?>"><?= e($name) ?></option>
+                    <?php endforeach ?>
+                </select>
+                <input class="form-control mt-1" type="text" name="provider_other" maxlength="120" aria-label="<?= I18N::translate('Other provider') ?>" placeholder="<?= I18N::translate('Other provider') ?>">
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="date"><?= I18N::translate('Date') ?></label>
+            <div class="col-sm-9 wt-page-options-value">
+                <input class="form-control" type="text" id="date" name="date" maxlength="35" placeholder="2024">
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-sm-3 wt-page-options-label"></div>
+            <div class="col-sm-9 wt-page-options-value">
+                <button class="btn btn-primary" type="submit"><?= I18N::translate('Read the list') ?></button>
+                <a class="btn btn-link" href="<?= e($individual->url()) ?>"><?= I18N::translate('cancel') ?></a>
+            </div>
+        </div>
+
+        <input type="hidden" name="step" value="preview">
+        <?= csrf_field() ?>
+    </form>
+<?php else : ?>
+    <p>
+        <?= I18N::translate('Matches in the list: %s. Choose for each one what to do. Nothing has been saved yet.', I18N::number(count($rows))) ?>
+    </p>
+
+    <form method="post">
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Match') ?></th>
+                    <th><?= I18N::translate('Shared DNA') ?></th>
+                    <th><?= I18N::translate('What to do') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($rows as $index => $row) : ?>
+                    <?php $default = $row['exists'] ? 'skip' : (count($row['candidates']) === 1 ? $row['candidates'][0]->xref() : 'skip') ?>
+                    <tr>
+                        <td>
+                            <?= e($row['name']) ?>
+                            <?php if ($row['exists']) : ?>
+                                <div class="small text-muted"><?= I18N::translate('already recorded') ?></div>
+                            <?php endif ?>
+                        </td>
+                        <td>
+                            <?= I18N::translate('%s cM', I18N::number($row['cm'], 1)) ?>
+                            <div class="small text-muted">
+                                <?php if ($row['segments'] !== null) : ?>
+                                    <?= I18N::translate('Segments: %s', I18N::number($row['segments'])) ?>
+                                <?php endif ?>
+                                <?php if ($row['longest'] !== null) : ?>
+                                    · <?= I18N::translate('Longest segment: %s cM', I18N::number($row['longest'], 1)) ?>
+                                <?php endif ?>
+                                <?php if ($row['segments_known']) : ?>
+                                    · <?= I18N::translate('with table of segments') ?>
+                                <?php endif ?>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="choice[<?= $index ?>]" id="c<?= $index ?>s" value="skip" <?= $default === 'skip' ? 'checked' : '' ?>>
+                                <label class="form-check-label" for="c<?= $index ?>s"><?= I18N::translate('leave out') ?></label>
+                            </div>
+                            <?php foreach ($row['candidates'] as $number => $candidate) : ?>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="choice[<?= $index ?>]" id="c<?= $index ?>p<?= $number ?>" value="<?= e($candidate->xref()) ?>" <?= $default === $candidate->xref() ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="c<?= $index ?>p<?= $number ?>">
+                                        <?= $candidate->fullName() ?> <span class="small text-muted"><?= $candidate->lifespan() ?> · <?= e($candidate->xref()) ?></span>
+                                    </label>
+                                </div>
+                            <?php endforeach ?>
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="choice[<?= $index ?>]" id="c<?= $index ?>x" value="xref">
+                                <label class="form-check-label" for="c<?= $index ?>x"><?= I18N::translate('individual in the tree') ?></label>
+                                <input class="form-control form-control-sm w-auto" type="text" name="xref[<?= $index ?>]" maxlength="20" size="8" placeholder="I123" aria-label="XREF">
+                            </div>
+                            <div class="form-check d-flex align-items-center gap-2">
+                                <input class="form-check-input" type="radio" name="choice[<?= $index ?>]" id="c<?= $index ?>n" value="name">
+                                <label class="form-check-label" for="c<?= $index ?>n"><?= I18N::translate('not in the tree, store as') ?></label>
+                                <input class="form-control form-control-sm w-auto" type="text" name="label[<?= $index ?>]" maxlength="60" value="<?= e($row['initials']) ?>" aria-label="<?= I18N::translate('Name or initials, if the match is not in the tree') ?>">
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+
+        <textarea class="d-none" name="list" aria-hidden="true"><?= e($list) ?></textarea>
+        <input type="hidden" name="provider" value="">
+        <input type="hidden" name="provider_other" value="<?= e($provider) ?>">
+        <input type="hidden" name="date" value="<?= e($date) ?>">
+        <input type="hidden" name="step" value="save">
+
+        <button class="btn btn-primary" type="submit"><?= I18N::translate('Add the chosen matches') ?></button>
+        <a class="btn btn-link" href="<?= e($individual->url()) ?>"><?= I18N::translate('cancel') ?></a>
+        <?= csrf_field() ?>
+    </form>
+<?php endif ?>
