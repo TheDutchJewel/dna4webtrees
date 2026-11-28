@@ -353,6 +353,65 @@ final class DnaReader
     }
 
     /**
+     * Who could take a test for the Y-DNA line and the mtDNA line of an individual: the living individuals on the
+     * line that the current user may see. For the Y line of a woman this is the line of her father.
+     *
+     * @return array<string,array{ancestor:Individual|null,living:list<array{0:Individual,1:bool}>,total:int}>
+     */
+    public function testers(Individual $individual, int $generations): array
+    {
+        $rules = new Lines($this->pedigree);
+        $lines = [];
+
+        foreach ([Lines::Y, Lines::MT] as $line) {
+            $start = $individual->xref();
+
+            if ($line === Lines::Y && WebtreesPedigree::sexOf($individual) === 'F') {
+                $start = $this->pedigree->parents($start)->father;
+            }
+
+            $ancestor = $start === null ? null : $rules->earliestAncestor($start, $line);
+            $living   = [];
+            $total    = 0;
+
+            if ($ancestor !== null) {
+                $carriers = [$ancestor => true];
+                $stack    = [$rules->descendants($ancestor, $line, $generations)];
+
+                while ($stack !== []) {
+                    foreach (array_pop($stack)->children as $child) {
+                        $carriers[$child->id] = true;
+                        $stack[]              = $child;
+                    }
+                }
+
+                $total = count($carriers);
+
+                foreach (array_keys($carriers) as $xref) {
+                    $carrier = $this->pedigree->individual((string) $xref);
+
+                    if ($carrier instanceof Individual && $carrier->canShow() && !$carrier->isDead()) {
+                        $has_entry = array_filter(
+                            $this->entries($carrier),
+                            static fn (DnaEntry $entry): bool => $line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()
+                        ) !== [];
+
+                        $living[] = [$carrier, $has_entry];
+                    }
+                }
+            }
+
+            $lines[$line] = [
+                'ancestor' => $ancestor === null ? null : $this->pedigree->individual($ancestor),
+                'living'   => $living,
+                'total'    => $total,
+            ];
+        }
+
+        return $lines;
+    }
+
+    /**
      * Entries without a restriction notice, for the managers of the tree.
      *
      * @return list<DnaEntry>

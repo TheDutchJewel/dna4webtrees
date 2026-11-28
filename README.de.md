@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.8.1 |
+| Version | 0.9.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -236,6 +236,13 @@ Ob eine Haplogruppe oder die bloße Tatsache eines Tests "genetische Daten" nach
 Behörde und kein Gericht entschieden, soweit wir es finden konnten. Die Veröffentlichung auf einer öffentlichen
 Webseite fällt nicht unter die Haushaltsausnahme (EuGH, C-101/01 Lindqvist). Der Betreiber einer Seite bleibt für
 das verantwortlich, was sie zeigt. Dieses Modul ist keine Rechtsberatung.
+
+## Für andere Programme
+
+Das Modul beantwortet dieselben Fragen wie seine Seiten auch als JSON, für Apps und andere Programme: die Auswertung
+einer Person, die Testkandidaten, die Übersicht eines Baums, die Chromosomen-Karte und das Eintragen eines Tests
+oder Treffers. Die Routen sind in [docs/API.md](docs/API.md) beschrieben (englisch). Sie folgen den Rechten des
+webtrees-Benutzers, der sie aufruft.
 
 ## Datenschutz
 

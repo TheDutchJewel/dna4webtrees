@@ -297,12 +297,14 @@ return [
         => 'Positionen von Segmenten sind sensibel. Die Chromosomen-Karte zeigt sie nur Mitgliedern des Baums.',
     'The table of segments could not be read. It needs one line per segment with chromosome, start, end and cM.'
         => 'Die Segmenttabelle konnte nicht gelesen werden. Nötig ist eine Zeile je Segment mit Chromosom, Start, Ende und cM.',
-    'The table contains segments of %s matches. Paste only the lines of one match.'
-        => 'Die Tabelle enthält Segmente von %s Treffern. Fügen Sie nur die Zeilen eines Treffers ein.',
     'Cousin of degree %s, 1 generation removed'
         => 'Cousin %s. Grades, um 1 Generation versetzt',
     'Each chromosome has two tracks: above, tinted blue, the copy from the father; below, tinted pink, the copy from the mother. The side follows from the family tree. A third, grey track holds segments whose side the tree does not tell.'
         => 'Jedes Chromosom hat zwei Spuren: oben, blau getönt, die Kopie vom Vater; unten, rosa getönt, die Kopie von der Mutter. Die Seite ergibt sich aus dem Stammbaum. Eine dritte, graue Spur enthält Segmente, deren Seite der Baum nicht verrät.',
     'Covered by segments of known side: %1$s %% of the paternal and %2$s %% of the maternal chromosomes 1 to 22.'
         => 'Von Segmenten bekannter Seite abgedeckt: %1$s %% der väterlichen und %2$s %% der mütterlichen Chromosomen 1 bis 22.',
+    'The table contains segments of several matches. Paste only the lines of one match.'
+        => 'Die Tabelle enthält Segmente mehrerer Treffer. Fügen Sie nur die Zeilen eines Treffers ein.',
+    'The entry could not be saved.'
+        => 'Der Eintrag konnte nicht gespeichert werden.',
 ];

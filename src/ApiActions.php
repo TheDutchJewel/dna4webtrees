@@ -1,0 +1,409 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dna4Webtrees;
+
+use Dna4Webtrees\Dna\Classifier;
+use Dna4Webtrees\Dna\DnaEntry;
+use Dna4Webtrees\Dna\DnaReader;
+use Dna4Webtrees\Dna\MatchView;
+use Dna4Webtrees\Dna\SharedCm;
+use Dna4Webtrees\Haplo\YCladeResult;
+use Dna4Webtrees\Haplo\YLine;
+use Dna4Webtrees\Inheritance\Lines;
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validator;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use RuntimeException;
+use Throwable;
+
+use function response;
+
+/**
+ * The same evaluations as the pages of the module, as JSON for other programs (the apps wtWin and wtAnd).
+ *
+ * Conventions, shared with the modules api4webtrees and Sammlungen:
+ * - The caller comes with the session cookie of a webtrees user. Everything is read with the rights of that user,
+ *   so the answers never contain more than the pages show.
+ * - Individuals are given by their XREF only. Names, dates and pictures come from webtrees or api4webtrees.
+ * - Every answer has "ok". An error is answered with HTTP 200, "ok": false, "error" (a code) and "status"
+ *   (the HTTP status that is meant), because some web servers replace the body of a 4xx answer.
+ * - "level" rises when an answer gets new fields. Existing fields stay.
+ * - Warnings are codes; the caller has the words for them. The name of a relationship comes as text as well,
+ *   because webtrees has it in every language. ?lang=de asks for the language of the answer.
+ * - Writing needs POST and the CSRF token of the session, as a field "_csrf" or a header "X-CSRF-TOKEN".
+ *
+ * Routes: /module/_dna4webtrees_/<Action>/<tree>, with the actions below without "get", "post" and "Action".
+ */
+trait ApiActions
+{
+    public const API_LEVEL = 1;
+
+    public const WARNING_UNRESTRICTED     = 'unrestricted';
+    public const WARNING_OUTSIDE_RANGE    = 'outside-range';
+    public const WARNING_X_NO_ANCESTOR    = 'x-segment-without-common-x-ancestor';
+    public const WARNING_MULTIPLE         = 'multiple-relationships';
+    public const WARNING_DISTANT          = 'distant-second-relationship';
+
+    /**
+     * What this module can do. Needs no tree.
+     */
+    public function getApiInfoAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, fn (): array => [
+            'module'    => $this->name(),
+            'version'   => self::VERSION,
+            'ytree'     => YTreeStore::index()?->version(),
+            'providers' => self::PROVIDERS,
+            'testTypes' => Dna\GedcomWriter::TEST_TYPES,
+            'restrictions' => Dna\GedcomWriter::RESTRICTIONS,
+        ]);
+    }
+
+    /**
+     * Everything the tab "DNA" shows for an individual. ?xref=I1
+     */
+    public function getApiPersonAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+            $tree       = $individual->tree();
+            $reader     = new DnaReader($tree);
+            $y_line     = YTreeStore::line();
+            $can_edit   = $individual->canEdit();
+
+            $own = array_values(array_filter(
+                $reader->entries($individual),
+                static fn (DnaEntry $entry): bool => $entry->kind !== Classifier::MATCH
+            ));
+
+            $lines = [];
+
+            foreach ([Lines::Y => $y_line, Lines::MT => new YLine(null)] as $line => $check) {
+                $same   = $reader->entriesOnSameLine($individual, $line);
+                $mine   = array_values(array_filter($own, static fn (DnaEntry $entry): bool => $line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()));
+                $values = array_map(static fn (DnaEntry $entry): string => $entry->value(), [...$mine, ...$same]);
+
+                $lines[$line] = [
+                    'entries'       => array_map(fn (DnaEntry $entry): array => $this->apiEntry($entry, $y_line, false), $same),
+                    'contradiction' => $check->contradiction($values),
+                ];
+            }
+
+            return [
+                'xref'        => $individual->xref(),
+                'canEdit'     => $can_edit,
+                'entries'     => array_map(fn (DnaEntry $entry): array => $this->apiEntry($entry, $y_line, $can_edit), $own),
+                'lines'       => $lines,
+                'matches'     => array_map(fn (MatchView $match): array => $this->apiMatch($match, $can_edit), $reader->matches($individual)),
+                'unprotected' => Auth::isManager($tree) ? count($reader->unprotectedEntries()) : null,
+            ];
+        });
+    }
+
+    /**
+     * Who could take a test for the Y-DNA and the mtDNA line of an individual. ?xref=I1
+     */
+    public function getApiTestersAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+            $lines      = [];
+
+            foreach ((new DnaReader($individual->tree()))->testers($individual, self::MAXIMUM_GENERATIONS) as $line => $data) {
+                $ancestor = $data['ancestor'];
+
+                $lines[$line] = [
+                    'earliestAncestor' => $ancestor instanceof Individual && $ancestor->canShowName() ? $ancestor->xref() : null,
+                    'onLine'           => $data['total'],
+                    'living'           => array_map(static fn (array $row): array => ['xref' => $row[0]->xref(), 'hasEntry' => $row[1]], $data['living']),
+                ];
+            }
+
+            return ['xref' => $individual->xref(), 'lines' => $lines];
+        });
+    }
+
+    /**
+     * Everything the list "DNA" shows for a tree.
+     */
+    public function getApiOverviewAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $tree       = $this->apiTree($request);
+            $reader     = new DnaReader($tree);
+            $y_line     = YTreeStore::line();
+            $is_manager = Auth::isManager($tree);
+            $lines      = [];
+
+            foreach ([Lines::Y => $y_line, Lines::MT => new YLine(null)] as $line => $check) {
+                $lines[$line] = [];
+
+                foreach ($reader->entriesByLine($line) as $xref => $group) {
+                    $ancestor = $xref === '' ? null : $reader->pedigree()->individual((string) $xref);
+
+                    $lines[$line][] = [
+                        'earliestAncestor' => $ancestor instanceof Individual && $ancestor->canShowName() ? $ancestor->xref() : null,
+                        // Y-DNA recorded for a woman is on no Y line.
+                        'onLine'           => $xref !== '',
+                        'entries'          => array_map(fn (DnaEntry $entry): array => $this->apiEntry($entry, $y_line, $is_manager), $group),
+                        'contradiction'    => $check->contradiction(array_map(static fn (DnaEntry $entry): string => $entry->value(), $group)),
+                    ];
+                }
+            }
+
+            $entries = array_values(array_filter($reader->allEntries(), static fn (DnaEntry $entry): bool => $entry->kind !== Classifier::MATCH));
+
+            return [
+                'tree'        => $tree->name(),
+                'lines'       => $lines,
+                'matches'     => array_map(fn (MatchView $match): array => $this->apiMatch($match, $is_manager), $reader->allMatches()),
+                'entries'     => array_map(fn (DnaEntry $entry): array => $this->apiEntry($entry, $y_line, $is_manager), $entries),
+                'unprotected' => $is_manager ? count($reader->unprotectedEntries()) : null,
+            ];
+        });
+    }
+
+    /**
+     * The chromosome map of an individual: the image as SVG, the legend and the overlaps. ?xref=I1
+     * As on the page: never for visitors.
+     */
+    public function getApiChromosomesAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+
+            if (!Auth::isMember($individual->tree())) {
+                throw new RuntimeException(Auth::check() ? 'not-member' : 'not-logged-in', 403);
+            }
+
+            $data   = $this->chromosomeData($individual);
+            $legend = [];
+
+            foreach ($data['legend'] as $entry) {
+                $legend[] = [
+                    'colour'          => $entry['colour'],
+                    'commonAncestors' => array_map(static fn (Individual $ancestor): string => $ancestor->xref(), $entry['ancestors']),
+                    'matches'         => array_values(array_unique(array_filter($entry['xrefs'] ?? []))),
+                ];
+            }
+
+            return [
+                'xref'     => $individual->xref(),
+                'build'    => $data['build'],
+                'svg'      => $data['svg'],
+                'legend'   => $legend,
+                'coverage' => $data['coverage'],
+                'overlaps' => array_map(static fn (array $overlap): array => [
+                    'chromosome' => $overlap['chromosome'],
+                    'start'      => $overlap['start'],
+                    'end'        => $overlap['end'],
+                    'first'      => $overlap['first'],
+                    'second'     => $overlap['second'],
+                ], $data['overlaps']),
+                'overlapsLeftOut'        => $data['left_out'],
+                'matchesWithoutSegments' => $data['without'],
+            ];
+        });
+    }
+
+    /**
+     * Add a DNA test, with a haplogroup for Y-DNA and mtDNA. ?xref=I1, fields as in the form of the module:
+     * test_type, provider, date, haplogroup, note, restriction (optional).
+     */
+    public function postApiAddTestAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiEditable($request);
+            $error      = $this->saveTest($individual, (array) $request->getParsedBody());
+
+            if ($error !== null) {
+                throw new RuntimeException($error, 400);
+            }
+
+            return ['xref' => $individual->xref()];
+        });
+    }
+
+    /**
+     * Add a DNA match. ?xref=I1, fields as in the form of the module: other (XREF) or name, cm, segments, longest,
+     * provider, date, note, table (segments of one match), restriction (optional).
+     */
+    public function postApiAddMatchAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiEditable($request);
+            $error      = $this->saveMatch($individual, (array) $request->getParsedBody());
+
+            if ($error !== null) {
+                throw new RuntimeException($error, 400);
+            }
+
+            return ['xref' => $individual->xref()];
+        });
+    }
+
+    /**
+     * @param callable():array<string,mixed> $answer
+     */
+    private function api(ServerRequestInterface $request, callable $answer): ResponseInterface
+    {
+        $language = Validator::queryParams($request)->string('lang', '');
+
+        try {
+            if (preg_match('/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/', $language) === 1 && $language !== I18N::languageTag()) {
+                I18N::init($language);
+            }
+
+            $data = ['ok' => true, 'level' => self::API_LEVEL] + $answer();
+        } catch (RuntimeException $exception) {
+            $status = $exception->getCode() >= 400 ? $exception->getCode() : 500;
+            $data   = ['ok' => false, 'level' => self::API_LEVEL, 'error' => $status === 500 ? 'server-error' : $exception->getMessage(), 'status' => $status];
+        } catch (Throwable) {
+            $data = ['ok' => false, 'level' => self::API_LEVEL, 'error' => 'server-error', 'status' => 500];
+        }
+
+        return response($data, headers: ['Cache-Control' => 'private, no-store']);
+    }
+
+    private function apiTree(ServerRequestInterface $request): Tree
+    {
+        try {
+            return Validator::attributes($request)->tree();
+        } catch (Throwable) {
+            throw new RuntimeException('tree-not-found', 404);
+        }
+    }
+
+    private function apiIndividual(ServerRequestInterface $request): Individual
+    {
+        $tree       = $this->apiTree($request);
+        $xref       = Validator::queryParams($request)->string('xref', '');
+        $individual = preg_match('/^[A-Za-z0-9:_.-]{1,20}$/', $xref) === 1 ? Registry::individualFactory()->make($xref, $tree) : null;
+
+        if (!$individual instanceof Individual || !$individual->canShow()) {
+            throw new RuntimeException('individual-not-found', 404);
+        }
+
+        return $individual;
+    }
+
+    private function apiEditable(ServerRequestInterface $request): Individual
+    {
+        $individual = $this->apiIndividual($request);
+
+        if (!$individual->canEdit()) {
+            throw new RuntimeException(Auth::check() ? 'not-editor' : 'not-logged-in', 403);
+        }
+
+        return $individual;
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function apiEntry(DnaEntry $entry, YLine $y_line, bool $with_restriction): array
+    {
+        $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : null;
+
+        $data = [
+            'xref'       => $entry->individual->xref(),
+            'factId'     => $entry->fact->id(),
+            'kind'       => $entry->kind,
+            'value'      => $entry->value(),
+            'type'       => $entry->type(),
+            'provider'   => $entry->provider(),
+            'date'       => $entry->fact->attribute('DATE'),
+            'calculated' => $calculated instanceof YCladeResult ? [
+                'clade'   => $calculated->clade,
+                'lineage' => $calculated->lineage,
+                'tree'    => 'YFull ' . $calculated->version,
+                'tie'     => $calculated->tie,
+                'unknown' => $calculated->unknown,
+            ] : null,
+        ];
+
+        // How an entry is restricted is for those who can change it.
+        if ($with_restriction) {
+            $data['restriction'] = $entry->restriction();
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function apiMatch(MatchView $match, bool $with_restriction): array
+    {
+        $kinship  = $match->kinship;
+        $code     = $kinship?->code();
+        $range    = $code === null || $kinship === null || $kinship->multiple ? null : SharedCm::range($code);
+        $outside  = $range !== null && $match->data->cm !== null ? !SharedCm::isWithinRange((string) $code, $match->data->cm) : null;
+        $warnings = [];
+
+        if ($with_restriction && !$match->entry->hasRestriction()) {
+            $warnings[] = self::WARNING_UNRESTRICTED;
+        }
+
+        if ($outside === true) {
+            $warnings[] = self::WARNING_OUTSIDE_RANGE;
+        }
+
+        if ($kinship !== null && $kinship->multiple) {
+            $warnings[] = self::WARNING_MULTIPLE;
+        } elseif ($kinship !== null && $kinship->distant) {
+            $warnings[] = self::WARNING_DISTANT;
+        }
+
+        if (($match->data->onX ?? 0) > 0 && $match->commonX === []) {
+            $warnings[] = self::WARNING_X_NO_ANCESTOR;
+        }
+
+        $data = [
+            'recordedAt' => $match->entry->individual->xref(),
+            'factId'     => $match->entry->fact->id(),
+            'other'      => $match->other?->xref(),
+            // In the tree, but the user may not see who it is.
+            'private'    => $match->other === null && $match->data->xref !== null,
+            // Only for a match with somebody who is not in the tree.
+            'name'       => $match->data->xref === null ? $match->data->name : null,
+            'cm'         => $match->data->cm,
+            'segments'   => $match->data->segments,
+            'longest'    => $match->data->longest,
+            'segmentsOnX' => $match->data->onX,
+            'hasSegmentTable' => $match->data->positions !== [],
+            'provider'   => $match->entry->provider(),
+            'date'       => $match->entry->fact->attribute('DATE'),
+            'relationship' => $kinship === null ? null : [
+                'code'     => $code,
+                'text'     => $match->relationship !== '' ? $match->relationship : ($code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code)),
+                'half'     => $kinship->half,
+                'multiple' => $kinship->multiple,
+                'distant'  => $kinship->distant,
+            ],
+            'commonAncestors' => array_map(static fn (Individual $ancestor): string => $ancestor->xref(), $match->commonAncestors),
+            'usual'           => $range,
+            'outsideRange'    => $outside,
+            // For a match without a relationship in the tree: the relationships for which this amount was reported.
+            'candidates'      => array_map(static fn (string $candidate): array => ['code' => $candidate, 'text' => RelationshipLabel::of($candidate)], array_slice($match->candidates, 0, 8)),
+            'x' => $match->commonX === null ? null : [
+                'possible'              => $match->commonX !== [],
+                'nearestCommonAncestor' => $match->commonX === [] ? null : $match->commonX[0]->xref(),
+            ],
+            'warnings' => $warnings,
+        ];
+
+        if ($with_restriction) {
+            $data['restriction'] = $match->entry->restriction();
+        }
+
+        return $data;
+    }
+}

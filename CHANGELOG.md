@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 (unreleased)
+
+- JSON routes for other programs, see docs/API.md.
+- Faster with many matches in large trees.
+
 ## 0.8.0 (unreleased)
 
 - Chromosome map with a paternal and a maternal track per chromosome and the share covered on each side.

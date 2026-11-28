@@ -59,8 +59,9 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleTabTrait;
     use ModuleListTrait;
     use ModuleConfigTrait;
+    use ApiActions;
 
-    public const VERSION = '0.8.1';
+    public const VERSION = '0.9.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -307,30 +308,58 @@ class Dna4WebtreesModule extends AbstractModule implements
     {
         $tree       = Validator::attributes($request)->tree();
         $individual = $this->editableIndividual($request, $tree);
+        $error      = $this->saveTest($individual, (array) $request->getParsedBody());
 
-        $test_type   = Validator::parsedBody($request)->isInArray(GedcomWriter::TEST_TYPES)->string('test_type');
-        $restriction = Validator::parsedBody($request)->isInArray(GedcomWriter::RESTRICTIONS)->string('restriction');
-        $provider    = Validator::parsedBody($request)->string('provider', '');
-        $other       = Validator::parsedBody($request)->string('provider_other', '');
-        $date        = Validator::parsedBody($request)->string('date', '');
-        $haplogroup  = Validator::parsedBody($request)->string('haplogroup', '');
-        $note        = Validator::parsedBody($request)->string('note', '');
+        if ($error !== null) {
+            FlashMessages::addMessage($this->errorText($error), 'danger');
 
-        if (!in_array($provider, self::PROVIDERS, true)) {
-            $provider = $other;
-        }
-
-        $individual->createFact(GedcomWriter::test($test_type, $date, $provider, $note, $restriction), true);
-
-        $fact = GedcomWriter::haplogroup($test_type, $haplogroup, $date, $provider, $restriction);
-
-        if ($fact !== '') {
-            $individual->createFact($fact, true);
+            return redirect($this->actionUrl('AddTest', $tree, ['xref' => $individual->xref()]));
         }
 
         FlashMessages::addMessage(I18N::translate('The DNA test has been added.'), 'success');
 
         return redirect($individual->url());
+    }
+
+    /**
+     * Add a test, and a haplogroup for Y-DNA and mtDNA. Used by the form and by the JSON route.
+     *
+     * @param array<mixed> $input Fields test_type, provider, provider_other, date, haplogroup, note, restriction
+     *
+     * @return string|null An error code, or null if the entries were added
+     */
+    private function saveTest(Individual $individual, array $input): string|null
+    {
+        $text = static fn (string $key): string => is_string($input[$key] ?? null) ? $input[$key] : '';
+
+        $test_type = $text('test_type');
+
+        if (!in_array($test_type, GedcomWriter::TEST_TYPES, true)) {
+            return 'test-type-unknown';
+        }
+
+        // Without a valid choice the entry gets the restriction of the rules: managers for the living, members otherwise.
+        $restriction = $text('restriction');
+
+        if (!in_array($restriction, GedcomWriter::RESTRICTIONS, true)) {
+            $restriction = GedcomWriter::defaultRestriction($individual->isDead());
+        }
+
+        $provider = in_array($text('provider'), self::PROVIDERS, true) ? $text('provider') : $text('provider_other');
+
+        if ($provider === '') {
+            $provider = $text('provider');
+        }
+
+        $individual->createFact(GedcomWriter::test($test_type, $text('date'), $provider, $text('note'), $restriction), true);
+
+        $fact = GedcomWriter::haplogroup($test_type, $text('haplogroup'), $text('date'), $provider, $restriction);
+
+        if ($fact !== '') {
+            $individual->createFact($fact, true);
+        }
+
+        return null;
     }
 
     // ------------------------------------------------------------------
@@ -355,35 +384,45 @@ class Dna4WebtreesModule extends AbstractModule implements
     {
         $tree       = Validator::attributes($request)->tree();
         $individual = $this->editableIndividual($request, $tree);
+        $error      = $this->saveMatch($individual, (array) $request->getParsedBody());
 
-        $cm          = $this->number(Validator::parsedBody($request)->string('cm', ''));
-        $segments    = $this->number(Validator::parsedBody($request)->string('segments', ''));
-        $longest     = $this->number(Validator::parsedBody($request)->string('longest', ''));
-        $other_xref  = Validator::parsedBody($request)->string('other', '');
-        $name        = Validator::parsedBody($request)->string('name', '');
-        $provider    = Validator::parsedBody($request)->string('provider', '');
-        $other_name  = Validator::parsedBody($request)->string('provider_other', '');
-        $date        = Validator::parsedBody($request)->string('date', '');
-        $note        = Validator::parsedBody($request)->string('note', '');
-        $restriction = Validator::parsedBody($request)->string('restriction', '');
-        $pasted      = trim(Validator::parsedBody($request)->string('table', ''));
+        if ($error !== null) {
+            FlashMessages::addMessage($this->errorText($error), 'danger');
 
-        $back  = $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]);
-        $table = null;
+            return redirect($this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]));
+        }
 
-        if ($pasted !== '') {
-            $table = SegmentTable::parse($pasted);
+        FlashMessages::addMessage(I18N::translate('The DNA match has been added.'), 'success');
+
+        return redirect($individual->url());
+    }
+
+    /**
+     * Add a match. Used by the form and by the JSON route.
+     *
+     * @param array<mixed> $input Fields other (XREF), name, cm, segments, longest, provider, provider_other, date,
+     *                            note, table, restriction
+     *
+     * @return string|null An error code, or null if the entry was added
+     */
+    private function saveMatch(Individual $individual, array $input): string|null
+    {
+        $text = static fn (string $key): string => is_string($input[$key] ?? null) ? $input[$key] : '';
+
+        $cm       = $this->number($text('cm'));
+        $segments = $this->number($text('segments'));
+        $longest  = $this->number($text('longest'));
+        $table    = null;
+
+        if (trim($text('table')) !== '') {
+            $table = SegmentTable::parse($text('table'));
 
             if ($table === null || $table->rows === []) {
-                FlashMessages::addMessage(I18N::translate('The table of segments could not be read. It needs one line per segment with chromosome, start, end and cM.'), 'danger');
-
-                return redirect($back);
+                return 'table-unreadable';
             }
 
             if ($table->matches > 1) {
-                FlashMessages::addMessage(I18N::translate('The table contains segments of %s matches. Paste only the lines of one match.', I18N::number($table->matches)), 'danger');
-
-                return redirect($back);
+                return 'table-several-matches';
             }
 
             // The figures of the table are used where the form is empty.
@@ -392,43 +431,54 @@ class Dna4WebtreesModule extends AbstractModule implements
             $longest  ??= $table->longest;
         }
 
-        $other = $other_xref === '' ? null : Registry::individualFactory()->make($other_xref, $tree);
+        $other = $text('other') === '' ? null : Registry::individualFactory()->make($text('other'), $individual->tree());
 
         if ($other instanceof Individual && (!$other->canShow() || $other->xref() === $individual->xref())) {
             $other = null;
         }
 
-        if ($cm === null || $cm <= 0.0 || ($other === null && trim($name) === '')) {
-            FlashMessages::addMessage(I18N::translate('A match needs the shared cM and either an individual from the tree or a name.'), 'danger');
-
-            return redirect($back);
+        if ($cm === null || $cm <= 0.0 || ($other === null && trim($text('name')) === '')) {
+            return 'match-incomplete';
         }
+
+        $restriction = $text('restriction');
 
         if (!in_array($restriction, GedcomWriter::RESTRICTIONS, true)) {
             // A match concerns two people: for managers only unless both are in the tree and dead.
             $restriction = GedcomWriter::defaultRestriction($individual->isDead() && $other instanceof Individual && $other->isDead());
         }
 
-        if (!in_array($provider, [...self::PROVIDERS, 'GEDmatch'], true)) {
-            $provider = $other_name;
+        $providers = [...self::PROVIDERS, 'GEDmatch'];
+        $provider  = in_array($text('provider'), $providers, true) ? $text('provider') : $text('provider_other');
+
+        if ($provider === '') {
+            $provider = $text('provider');
         }
 
         $individual->createFact(MatchData::toGedcom(
             $cm,
             $other?->xref(),
-            $name,
+            $text('name'),
             $segments === null ? null : (int) $segments,
             $longest,
-            $date,
+            $text('date'),
             $provider,
-            $note,
+            $text('note'),
             $restriction,
             $table
         ), true);
 
-        FlashMessages::addMessage(I18N::translate('The DNA match has been added.'), 'success');
+        return null;
+    }
 
-        return redirect($individual->url());
+    private function errorText(string $code): string
+    {
+        return match ($code) {
+            'table-unreadable'      => I18N::translate('The table of segments could not be read. It needs one line per segment with chromosome, start, end and cM.'),
+            'table-several-matches' => I18N::translate('The table contains segments of several matches. Paste only the lines of one match.'),
+            'match-incomplete'      => I18N::translate('A match needs the shared cM and either an individual from the tree or a name.'),
+            default                 => I18N::translate('The entry could not be saved.'),
+        };
     }
 
     private function number(string $text): float|null
@@ -459,6 +509,22 @@ class Dna4WebtreesModule extends AbstractModule implements
 
         $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
         $individual = Auth::checkIndividualAccess($individual);
+
+        return $this->viewResponse($this->name() . '::chromosomes', $this->chromosomeData($individual) + [
+            'individual' => $individual,
+            'title'      => I18N::translate('Chromosome map') . ': ' . $individual->fullName(),
+            'tree'       => $tree,
+        ]);
+    }
+
+    /**
+     * Everything the chromosome map shows for an individual.
+     *
+     * @return array<string,mixed>
+     */
+    private function chromosomeData(Individual $individual): array
+    {
+        $tree = $individual->tree();
 
         $segments = [];
         $groups   = [];
@@ -492,9 +558,11 @@ class Dna4WebtreesModule extends AbstractModule implements
 
                 $legend[$group] ??= ['colour' => ChromosomeMap::COLOURS[$group % count(ChromosomeMap::COLOURS)], 'ancestors' => $match->commonAncestors, 'matches' => []];
                 $legend[$group]['matches'][] = $name;
+                $legend[$group]['xrefs'][]   = $match->other?->xref();
             } else {
                 $legend['none'] ??= ['colour' => ChromosomeMap::GREY, 'ancestors' => [], 'matches' => []];
                 $legend['none']['matches'][] = $name;
+                $legend['none']['xrefs'][]   = $match->other?->xref();
             }
 
             foreach ($match->data->positions as $position) {
@@ -528,21 +596,18 @@ class Dna4WebtreesModule extends AbstractModule implements
             }
         }
 
-        return $this->viewResponse($this->name() . '::chromosomes', [
-            'build'      => ChromosomeMap::BUILD,
-            'individual' => $individual,
-            'legend'     => $legend,
-            'left_out'   => $left_out,
-            'overlaps'   => $overlaps,
-            'coverage'   => [
+        return [
+            'build'    => ChromosomeMap::BUILD,
+            'coverage' => [
                 'paternal' => ChromosomeMap::coverage(array_values(array_filter($segments, static fn (array $segment): bool => $segment['side'] === ChromosomeMap::PATERNAL))),
                 'maternal' => ChromosomeMap::coverage(array_values(array_filter($segments, static fn (array $segment): bool => $segment['side'] === ChromosomeMap::MATERNAL))),
             ],
-            'svg'        => $segments === [] ? '' : ChromosomeMap::svg($segments, WebtreesPedigree::sexOf($individual) === 'M'),
-            'title'      => I18N::translate('Chromosome map') . ': ' . $individual->fullName(),
-            'tree'       => $tree,
-            'without'    => $without,
-        ]);
+            'left_out' => $left_out,
+            'legend'   => $legend,
+            'overlaps' => $overlaps,
+            'svg'      => $segments === [] ? '' : ChromosomeMap::svg($segments, WebtreesPedigree::sexOf($individual) === 'M'),
+            'without'  => $without,
+        ];
     }
 
     /**
@@ -616,47 +681,7 @@ class Dna4WebtreesModule extends AbstractModule implements
         $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
         $individual = Auth::checkIndividualAccess($individual);
 
-        $pedigree = new WebtreesPedigree($tree);
-        $rules    = new Lines($pedigree);
-        $reader   = new DnaReader($tree);
-        $lines    = [];
-
-        foreach ([Lines::Y, Lines::MT] as $line) {
-            $start = $individual->xref();
-
-            if ($line === Lines::Y && WebtreesPedigree::sexOf($individual) === 'F') {
-                $start = $pedigree->parents($start)->father;
-            }
-
-            $ancestor = $start === null ? null : $rules->earliestAncestor($start, $line);
-            $living   = [];
-            $total    = 0;
-
-            if ($ancestor !== null) {
-                $carriers = [$ancestor => true];
-                $this->collect($rules->descendants($ancestor, $line, self::MAXIMUM_GENERATIONS), $carriers);
-                $total = count($carriers);
-
-                foreach (array_keys($carriers) as $xref) {
-                    $carrier = $pedigree->individual((string) $xref);
-
-                    if ($carrier instanceof Individual && $carrier->canShow() && !$carrier->isDead()) {
-                        $has_entry = array_filter(
-                            $reader->entries($carrier),
-                            static fn (DnaEntry $entry): bool => $line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()
-                        ) !== [];
-
-                        $living[] = [$carrier, $has_entry];
-                    }
-                }
-            }
-
-            $lines[$line] = [
-                'ancestor' => $ancestor === null ? null : $pedigree->individual($ancestor),
-                'living'   => $living,
-                'total'    => $total,
-            ];
-        }
+        $lines = (new DnaReader($tree))->testers($individual, self::MAXIMUM_GENERATIONS);
 
         return $this->viewResponse($this->name() . '::testers', [
             'individual' => $individual,
@@ -664,17 +689,6 @@ class Dna4WebtreesModule extends AbstractModule implements
             'title'      => I18N::translate('Who could take a test?') . ' ' . $individual->fullName(),
             'tree'       => $tree,
         ]);
-    }
-
-    /**
-     * @param array<string,true> $carriers
-     */
-    private function collect(Inheritance\DescendantNode $node, array &$carriers): void
-    {
-        foreach ($node->children as $child) {
-            $carriers[$child->id] = true;
-            $this->collect($child, $carriers);
-        }
     }
 
     // ------------------------------------------------------------------

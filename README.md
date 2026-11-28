@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.8.1 |
+| Version | 0.9.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -225,6 +225,12 @@ tab, in exports with privacy, and for other modules. It keeps working if this mo
 Whether a haplogroup or the mere fact of a test is "genetic data" under Article 9 GDPR has not been decided by any
 authority or court we could find. Publishing on a public website is not covered by the household exemption (CJEU,
 C-101/01 Lindqvist). The operator of a site remains responsible for what it shows. This module is not legal advice.
+
+## For other programs
+
+The module answers the same questions as its pages in JSON, for apps and other programs: the evaluation of an
+individual, the test candidates, the overview of a tree, the chromosome map, and adding a test or a match. The
+routes are described in [docs/API.md](docs/API.md). They follow the rights of the webtrees user who calls them.
 
 ## Privacy
 

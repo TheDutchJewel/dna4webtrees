@@ -1,0 +1,109 @@
+# JSON routes
+
+The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
+these routes. Level 1, since version 0.9.0.
+
+## Conventions
+
+- Address: `/module/_dna4webtrees_/<Action>/<tree>`, or with `index.php?route=` in front if the site has no
+  pretty URLs. `ApiInfo` needs no tree.
+- The caller comes with the session cookie of a webtrees user. Everything is read with the rights of that user.
+  An answer never contains more than the pages of the module show to the same user.
+- Individuals are given by their XREF only. Names, dates and pictures are a matter of webtrees.
+- Every answer has `ok` and `level`. An error is answered with HTTP 200, `"ok": false`, `error` (a code) and
+  `status` (the HTTP status that is meant). Some web servers replace the body of a 4xx answer, so the status
+  code itself is not used. Two cases are answered by webtrees before the module is asked: an unknown tree
+  (HTTP 404) and a POST without a valid CSRF token (redirect).
+- `level` rises when an answer gets new fields. Existing fields stay.
+- Warnings are codes. The name of a relationship comes as a code and as text; the text is the one of webtrees.
+  `?lang=de` asks for the language of the answer.
+- Writing needs POST and the CSRF token of the session, as a field `_csrf` or a header `X-CSRF-TOKEN`.
+
+Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`, `test-type-unknown`,
+`match-incomplete`, `table-unreadable`, `table-several-matches`, `server-error`.
+
+## Reading
+
+| Action | Parameters | Answer |
+|-|-|-|
+| `ApiInfo` | | `module`, `version`, `ytree` (version of the YFull tree or null), `providers`, `testTypes`, `restrictions` |
+| `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected` |
+| `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
+| `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
+| `ApiChromosomes` | `xref` | `svg`, `legend`, `coverage`, `overlaps`, `overlapsLeftOut`, `matchesWithoutSegments`, `build`. Members only. |
+
+An entry (test, haplogroup, other DNA entry):
+
+```json
+{
+  "xref": "I1",
+  "factId": "7fb3c72c37dde5dcaf2b0eb9ac37a956",
+  "kind": "y-other",
+  "value": "M269+, U106+, Z381+, Z301-",
+  "type": "Y-DNA",
+  "provider": "",
+  "date": "",
+  "calculated": {"clade": "R-S263", "lineage": ["…", "R-U106", "R-S263"], "tree": "YFull 14.06.0", "tie": false, "unknown": []},
+  "restriction": ""
+}
+```
+
+`kind` is one of `test`, `y-haplogroup`, `mt-haplogroup`, `y-other`, `mt-other`, `autosomal`, `other`.
+`calculated` is null unless the value is a list of SNPs and the YFull tree has been fetched.
+`restriction` (`confidential`, `privacy`, `none` or empty) is given only to users who can change the entry.
+
+`lines` has `y` and `mt`, each with the `entries` of other individuals on the same line and `contradiction`:
+null, or `{"by": "tree", "names": ["R-S263", "I-DF29"]}`, or `{"by": "letter", "names": ["I", "R"]}`.
+
+A match:
+
+```json
+{
+  "recordedAt": "I1",
+  "factId": "9ed14462bf60354d3f17794e8fd5f212",
+  "other": "I12",
+  "private": false,
+  "name": null,
+  "cm": 849.9,
+  "segments": 25,
+  "longest": 46.9,
+  "segmentsOnX": 0,
+  "hasSegmentTable": true,
+  "provider": "",
+  "date": "",
+  "relationship": {"code": "1C", "text": "first cousin", "half": false, "multiple": false, "distant": false},
+  "commonAncestors": ["I15", "I16"],
+  "usual": {"average": 866, "minimum": 396, "maximum": 1397},
+  "outsideRange": false,
+  "candidates": [],
+  "x": {"possible": false, "nearestCommonAncestor": null},
+  "warnings": ["unrestricted"]
+}
+```
+
+- `other` is null and `name` is set for a match with somebody who is not in the tree. `other` is null and
+  `private` is true if the individual is in the tree but the user may not see who it is.
+- `relationship.code`: `PC` parent or child, `GP` grandparent, `GGP` great-grandparent, `SIB` sibling,
+  `AUNT`, `GAUNT`, `GGAUNT` aunt or uncle and their greats, `1C`, `1C1R`, `2C` and so on for cousins; a leading
+  `H` means half. Null for a direct line beyond great-grandparents.
+- `usual` is the range of the Shared cM Project 4.0 for this relationship, null if the two are related in more
+  than one way of similar closeness or the relationship is not in the table.
+- `candidates` lists, for a match without a relationship in the tree, the relationships for which this amount
+  has been reported, as `code` and `text`.
+- `segmentsOnX` is null if no table of segments is recorded.
+- `warnings`: `unrestricted` (only for users who can change the entry), `outside-range`,
+  `multiple-relationships`, `distant-second-relationship`, `x-segment-without-common-x-ancestor`.
+
+## Writing
+
+Both actions take `xref` in the address and the fields of the forms of the module. The user needs the right to
+edit the individual. The entries are written as described in the README; the restriction follows the rules of
+the module unless `restriction` is given.
+
+| Action | Fields |
+|-|-|
+| `ApiAddTest` | `test_type` (`Autosomal`, `Y-DNA`, `mtDNA`), `provider`, `date`, `haplogroup`, `note`, `restriction` |
+| `ApiAddMatch` | `other` (XREF) or `name`, `cm`, `segments`, `longest`, `provider`, `date`, `note`, `table`, `restriction` |
+
+`table` takes the lines of one match from the segment file of a testing company. Changing and deleting an entry
+is done with the normal editing of webtrees.
