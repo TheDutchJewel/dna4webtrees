@@ -94,6 +94,16 @@ class Dna4WebtreesModule extends AbstractModule implements
         return self::VERSION;
     }
 
+    public function customModuleLatestVersionUrl(): string
+    {
+        return 'https://raw.githubusercontent.com/thobgg/dna4webtrees/main/latest-version.txt';
+    }
+
+    public function customModuleSupportUrl(): string
+    {
+        return 'https://github.com/thobgg/dna4webtrees/issues';
+    }
+
     public function resourcesFolder(): string
     {
         return dirname(__DIR__) . '/resources/';
