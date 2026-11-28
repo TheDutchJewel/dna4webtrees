@@ -48,7 +48,7 @@ Rückmeldungen aus der Praxis, Fehlermeldungen und Hinweise auf Unklares sind al
 
 ## Installation
 
-Die ZIP-Datei der [neuesten Fassung](https://github.com/thobgg/dna4webtrees/releases/latest) herunterladen und im Ordner `modules_v4` von webtrees entpacken.
+Die ZIP-Datei der [neuesten Fassung](https://github.com/thobgg/dna4webtrees/releases) herunterladen und im Ordner `modules_v4` von webtrees entpacken.
 Danach liegt dort `modules_v4/dna4webtrees/module.php`. Das Diagramm erscheint im Menü Diagramme, der Reiter auf der
 Personenseite, die Liste im Menü Listen. Die Zugriffsstufen je Baum werden in der Verwaltung unter Module
 eingestellt wie bei jedem anderen Modul.

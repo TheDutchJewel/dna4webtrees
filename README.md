@@ -46,7 +46,7 @@ Reports from practice, of errors and of anything that is unclear, are welcome as
 
 ## Installation
 
-Download the ZIP file of the [latest version](https://github.com/thobgg/dna4webtrees/releases/latest) and unpack it in the folder `modules_v4` of webtrees, so that
+Download the ZIP file of the [latest version](https://github.com/thobgg/dna4webtrees/releases) and unpack it in the folder `modules_v4` of webtrees, so that
 there is `modules_v4/dna4webtrees/module.php`. The chart appears in the Charts menu, the tab on the page of an
 individual, the list in the Lists menu. The access levels per tree are set in the control panel under Modules, as
 for any other module.
