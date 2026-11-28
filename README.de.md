@@ -194,6 +194,30 @@ berücksichtigen weder Ahnenschwund noch Endogamie und sind ein Hinweis, kein Be
 "Wer könnte testen?" nennt die lebenden Personen auf der Y-DNA- und der mtDNA-Linie einer Person, soweit der
 Benutzer sie sehen darf, und kennzeichnet, wer schon einen Eintrag für die Linie hat.
 
+### Einschätzung des Verwandtschaftsgrads
+
+Ist bei einem Treffer die Segmentzahl eingetragen (oder eine Segmenttabelle), zeigt die Karte des Treffers, wie
+wahrscheinlich jeder Verwandtschaftsgrad ist. Das Modul rechnet dafür das Modell naher Abstammung aus ERSA
+(Huff et al., [Maximum-likelihood estimation of recent shared ancestry](https://pmc.ncbi.nlm.nih.gov/articles/PMC3083094/),
+Genome Research 2011, Gleichungen 5 bis 8): Die Zahl der Segmente ist Poisson-verteilt, ihre Länge exponentiell,
+beides abhängig von der Zahl der Generationen zwischen den beiden. Gramps Web schätzt mit demselben Modell. Fertige
+Tabellen mit Wahrscheinlichkeiten (DNA Painter, AncestryDNA) nutzt das Modul nicht; sie sind nicht frei verwendbar.
+
+Grade: zweiter Grad sind Halbgeschwister, Großeltern, Onkel und Tanten; dritter Cousins ersten Grades; fünfter
+Cousins zweiten Grades; siebter Cousins dritten Grades. Passen Segmentzahl und Menge schlecht zur Verwandtschaft im
+Baum (weniger als ein Hundertstel der Wahrscheinlichkeit des besten Grades), steht ein Hinweis am Treffer.
+
+Grenzen:
+
+- Es ist ein Modell, kein Testergebnis, und es unterscheidet nur Grade.
+- Jede Art von Verwandtschaft gilt vorab als gleich wahrscheinlich.
+- Eltern und Kind sowie Vollgeschwister erkennt es nicht; über 2300 cM gibt es keine Einschätzung.
+- Bei Endogamie, Ahnenschwund und Mehrfachverwandtschaft gilt es nicht.
+- Der zweite Teil von ERSA, die DNA, die Unverwandte einer Bevölkerung teilen, fehlt. Jenseits des siebten Grades
+  ist die Einschätzung unzuverlässig. Huff et al. nennen für das volle Verfahren: auf einen Grad genau bei 97 % der
+  Verwandten ersten bis fünften Grades und bei 80 % im sechsten und siebten.
+- Das Modell nimmt an, dass Segmente ab 7 cM gemeldet werden. Die Anbieter zählen verschieden.
+
 ## Übersicht eines Baums
 
 Listen > DNA zeigt alles, was der Benutzer in einem Baum sehen darf:

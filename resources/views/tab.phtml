@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Dna4Webtrees\Dna\Classifier;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\MatchView;
+use Dna4Webtrees\Dna\Estimate;
 use Dna4Webtrees\Dna\SharedCm;
 use Dna4Webtrees\Haplo\ExternalLinks;
 use Dna4Webtrees\Haplo\YLine;
@@ -195,6 +196,17 @@ $lines = [
     <?php if ($matches !== []) : ?>
         <h3 class="h5 mt-4"><?= I18N::translate('DNA matches') ?></h3>
 
+        <?php $has_estimate = false ?>
+        <?php $degree_examples = static fn (int $degree): string => match ($degree) {
+            2       => I18N::translate('Second degree: half siblings, grandparents, uncles and aunts'),
+            3       => I18N::translate('Third degree: first cousins, great-grandparents, half uncles and aunts'),
+            4       => I18N::translate('Fourth degree: first cousins once removed, half first cousins'),
+            5       => I18N::translate('Fifth degree: second cousins, first cousins twice removed'),
+            6       => I18N::translate('Sixth degree: second cousins once removed, half second cousins'),
+            7       => I18N::translate('Seventh degree: third cousins, second cousins twice removed'),
+            8       => I18N::translate('Eighth degree: third cousins once removed, half third cousins'),
+            default => I18N::translate('Ninth degree or more distant: fourth cousins and beyond'),
+        } ?>
         <?php foreach ($matches as $match) : ?>
             <?php $code = $match->kinship?->code() ?>
             <?php $range = $code === null ? null : SharedCm::range($code) ?>
@@ -276,6 +288,25 @@ $lines = [
                         <?php endif ?>
                     </div>
 
+                    <?php $estimate = $match->estimate() ?>
+                    <?php if ($estimate !== null) : ?>
+                        <?php $has_estimate = true ?>
+                        <div class="small mt-1">
+                            <?= I18N::translate('Estimate from the segments') ?>:
+                            <?php foreach ($estimate['degrees'] as $degree => $probability) : ?>
+                                <?php if ($probability >= 0.01) : ?>
+                                    <span class="me-2<?= $degree === $estimate['treeDegree'] ? ' fw-bold' : '' ?>" title="<?= e($degree_examples($degree)) ?>">
+                                        <?= $degree === Estimate::MAXIMUM_DEGREE ? I18N::translate('degree %s or more distant', I18N::number($degree)) : I18N::translate('degree %s', I18N::number($degree)) ?>
+                                        <?= I18N::percentage($probability, 0) ?>
+                                    </span>
+                                <?php endif ?>
+                            <?php endforeach ?>
+                            <?php if ($estimate['conflict']) : ?>
+                                <div class="text-danger"><?= I18N::translate('Number and length of the segments are unlikely for the relationship in the tree (degree %s). Check the relationship and the entry.', I18N::number((int) $estimate['treeDegree'])) ?></div>
+                            <?php endif ?>
+                        </div>
+                    <?php endif ?>
+
                     <?php if ($match->commonX !== null) : ?>
                         <div class="small mt-1">
                             <?= I18N::translate('X-DNA') ?>:
@@ -305,6 +336,11 @@ $lines = [
         <p class="small text-muted">
             <?= I18N::translate('The relationship is derived from the tree. The usual amounts are from the Shared cM Project 4.0 by Blaine T. Bettinger (CC BY 4.0). They are reported by test-takers and are a hint, not proof.') ?>
         </p>
+        <?php if ($has_estimate) : ?>
+            <p class="small text-muted">
+                <?= I18N::translate('The estimate works out, from the number of shared segments and their total length, how likely each degree of relationship is (model of Huff et al. 2011, as in Gramps Web; every kind of relationship counts as equally likely beforehand, segments are assumed to be reported from %s cM). It is a model, not a test result. It tells degrees apart, not relationships: half siblings, grandparents and aunts are all of the second degree. It does not recognise parent and child or full siblings, it is not valid where ancestors are related to each other in many ways, and beyond the seventh degree it is unreliable. Point at a degree for examples.', I18N::number(Estimate::THRESHOLD)) ?>
+            </p>
+        <?php endif ?>
     <?php endif ?>
 
     <p class="mt-4">

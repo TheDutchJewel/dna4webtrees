@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 (unreleased)
+
+- Estimate at a match: how likely each degree of relationship is for the number of segments and their total
+  length, and a note if they are unlikely for the relationship in the tree.
+- JSON routes level 7: `estimate` and the warning `unlikely-for-relationship` at matches.
+
 ## 0.15.0 (unreleased)
 
 - Groups of shared matches: the matches of an individual sorted by who also matches whom (Leeds method).

@@ -188,6 +188,30 @@ for pedigree collapse or endogamy, and are a hint, not proof.
 "Who could take a test?" lists the living individuals on the Y-DNA and mtDNA line of an individual, as far as
 the user may see them, and marks those who have an entry for the line.
 
+### Estimate of the degree of relationship
+
+If the number of segments is recorded for a match (or a table of segments), the card of the match shows how
+likely each degree of relationship is. The module computes the model of recent ancestry of ERSA
+(Huff et al., [Maximum-likelihood estimation of recent shared ancestry](https://pmc.ncbi.nlm.nih.gov/articles/PMC3083094/),
+Genome Research 2011, equations 5 to 8): the number of segments is Poisson distributed, their length exponential,
+both depending on the number of generations between the two. Gramps Web estimates with the same model. Ready-made
+tables of probabilities (DNA Painter, AncestryDNA) are not used; they are not free to use.
+
+Degrees: the second degree are half siblings, grandparents, uncles and aunts; the third first cousins; the fifth
+second cousins; the seventh third cousins. If number and amount fit the relationship in the tree badly (less than
+a hundredth of the likelihood of the best degree), the match carries a note.
+
+Limits:
+
+- It is a model, not a test result, and it tells degrees apart only.
+- Every kind of relationship counts as equally likely beforehand.
+- It does not recognise parent and child or full siblings; above 2300 cM there is no estimate.
+- It is not valid with endogamy, pedigree collapse or more than one relationship.
+- The second half of ERSA, the DNA that unrelated people of one population share, is left out. Beyond the seventh
+  degree the estimate is unreliable. Huff et al. report for the full method: within one degree for 97 % of
+  relatives of the first to fifth degree and for 80 % of the sixth and seventh.
+- The model assumes that segments are reported from 7 cM. The companies count differently.
+
 ## Overview of a tree
 
 Lists > DNA shows everything the user may see in one tree:

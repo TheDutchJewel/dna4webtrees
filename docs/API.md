@@ -2,7 +2,8 @@
 
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
 these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0, level 5 since
-0.14.0, level 6 since 0.15.0.
+0.14.0, level 6 since 0.15.0, level 7 since
+0.16.0.
 
 ## Conventions
 
@@ -124,8 +125,15 @@ A match:
   has been reported, as `code` and `text`.
 - `segmentsOnX` is null if no table of segments is recorded.
 - `sharedCmUrl` (since level 2) is the address of the Shared cM tool at DNA Painter with this amount, or null.
+- `estimate` (since level 7) is null unless the number of segments is recorded and the model applies (not above
+  2300 cM). Else: `model` (`ersa-recent-ancestry`, Huff et al. 2011), the figures used (`segments`, `cm`,
+  `threshold`), `degrees` as a list of `degree`, `orMore` (true for the ninth degree, which stands for all more
+  distant ones) and `probability`, `treeDegree` (the degree of the relationship in the tree, or null) and
+  `conflict` (the figures are unlikely for that relationship). Degrees: 2 half siblings, grandparents, aunts;
+  3 first cousins; 5 second cousins; 7 third cousins. See the README for the limits of the model.
 - `warnings`: `unrestricted` (only for users who can change the entry), `outside-range`,
-  `multiple-relationships`, `distant-second-relationship`, `x-segment-without-common-x-ancestor`.
+  `multiple-relationships`, `distant-second-relationship`, `x-segment-without-common-x-ancestor`,
+  `unlikely-for-relationship` (since level 7).
 
 ## Writing
 

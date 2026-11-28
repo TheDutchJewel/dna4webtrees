@@ -441,4 +441,30 @@ return [
         => 'Gemeinsame Treffer',
     'Optional. Other matches of %s who also match this match, as the testing company lists them, separated by semicolons. For an individual in the tree give the ID, as in I88; for anybody else the name exactly as it is recorded at their own match. The groups of shared matches are formed from this.'
         => 'Freiwillig. Andere Treffer von %s, die auch mit diesem Treffer übereinstimmen, wie der Testanbieter sie auflistet, durch Semikolon getrennt. Für eine Person im Baum die Kennung angeben, etwa I88; für alle anderen den Namen genau so, wie er bei ihrem eigenen Treffer eingetragen ist. Daraus entstehen die Gruppen gemeinsamer Treffer.',
+    'The estimate works out, from the number of shared segments and their total length, how likely each degree of relationship is (model of Huff et al. 2011, as in Gramps Web; every kind of relationship counts as equally likely beforehand, segments are assumed to be reported from %s cM). It is a model, not a test result. It tells degrees apart, not relationships: half siblings, grandparents and aunts are all of the second degree. It does not recognise parent and child or full siblings, it is not valid where ancestors are related to each other in many ways, and beyond the seventh degree it is unreliable. Point at a degree for examples.'
+        => 'Die Einschätzung rechnet aus der Zahl der gemeinsamen Segmente und ihrer Gesamtlänge, wie wahrscheinlich jeder Verwandtschaftsgrad ist (Modell von Huff et al. 2011, wie in Gramps Web; jede Art von Verwandtschaft gilt vorab als gleich wahrscheinlich, Segmente werden ab %s cM als gemeldet angenommen). Sie ist ein Modell, kein Testergebnis. Sie unterscheidet Grade, nicht Verwandtschaften: Halbgeschwister, Großeltern und Tanten sind alle zweiten Grades. Eltern und Kind sowie Vollgeschwister erkennt sie nicht, bei vielfach untereinander verwandten Vorfahren gilt sie nicht, und jenseits des siebten Grades ist sie unzuverlässig. Zeigen Sie auf einen Grad für Beispiele.',
+    'Estimate from the segments'
+        => 'Einschätzung aus den Segmenten',
+    'degree %s or more distant'
+        => '%s. Grad oder entfernter',
+    'degree %s'
+        => '%s. Grad',
+    'Number and length of the segments are unlikely for the relationship in the tree (degree %s). Check the relationship and the entry.'
+        => 'Zahl und Länge der Segmente sind für die Verwandtschaft im Baum (%s. Grad) unwahrscheinlich. Prüfen Sie die Verwandtschaft und den Eintrag.',
+    'Second degree: half siblings, grandparents, uncles and aunts'
+        => 'Zweiter Grad: Halbgeschwister, Großeltern, Onkel und Tanten',
+    'Third degree: first cousins, great-grandparents, half uncles and aunts'
+        => 'Dritter Grad: Cousins ersten Grades, Urgroßeltern, Halbonkel und Halbtanten',
+    'Fourth degree: first cousins once removed, half first cousins'
+        => 'Vierter Grad: Cousins ersten Grades um eine Generation versetzt, Halbcousins ersten Grades',
+    'Fifth degree: second cousins, first cousins twice removed'
+        => 'Fünfter Grad: Cousins zweiten Grades, Cousins ersten Grades um zwei Generationen versetzt',
+    'Sixth degree: second cousins once removed, half second cousins'
+        => 'Sechster Grad: Cousins zweiten Grades um eine Generation versetzt, Halbcousins zweiten Grades',
+    'Seventh degree: third cousins, second cousins twice removed'
+        => 'Siebter Grad: Cousins dritten Grades, Cousins zweiten Grades um zwei Generationen versetzt',
+    'Eighth degree: third cousins once removed, half third cousins'
+        => 'Achter Grad: Cousins dritten Grades um eine Generation versetzt, Halbcousins dritten Grades',
+    'Ninth degree or more distant: fourth cousins and beyond'
+        => 'Neunter Grad oder entfernter: Cousins vierten Grades und darüber hinaus',
 ];

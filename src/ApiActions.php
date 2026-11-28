@@ -9,6 +9,7 @@ use Dna4Webtrees\Dna\Classifier;
 use Dna4Webtrees\Dna\Clusters;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
+use Dna4Webtrees\Dna\Estimate;
 use Dna4Webtrees\Dna\MatchView;
 use Dna4Webtrees\Dna\SharedCm;
 use Dna4Webtrees\Dna\Triangulation;
@@ -47,13 +48,14 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 6;
+    public const API_LEVEL = 7;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
     public const WARNING_X_NO_ANCESTOR    = 'x-segment-without-common-x-ancestor';
     public const WARNING_MULTIPLE         = 'multiple-relationships';
     public const WARNING_DISTANT          = 'distant-second-relationship';
+    public const WARNING_UNLIKELY         = 'unlikely-for-relationship';
 
     /**
      * What this module can do. Needs no tree.
@@ -562,6 +564,11 @@ trait ApiActions
         $range    = $code === null || $kinship === null || $kinship->multiple ? null : SharedCm::range($code);
         $outside  = $range !== null && $match->data->cm !== null ? !SharedCm::isWithinRange((string) $code, $match->data->cm) : null;
         $warnings = [];
+        $estimate = $match->estimate();
+
+        if ($estimate !== null && $estimate['conflict']) {
+            $warnings[] = self::WARNING_UNLIKELY;
+        }
 
         if ($with_restriction && !$match->entry->hasRestriction()) {
             $warnings[] = self::WARNING_UNRESTRICTED;
@@ -617,6 +624,20 @@ trait ApiActions
             'sharedCmUrl' => $match->data->cm === null ? null : ExternalLinks::sharedCm($match->data->cm),
             // Other matches who also match this match, as recorded: an XREF or a name. Since level 6.
             'sharedMatches' => $match->data->shared,
+            // How likely each degree of relationship is for these figures (model of Huff et al. 2011). Since level 7.
+            'estimate' => $estimate === null ? null : [
+                'model'      => 'ersa-recent-ancestry',
+                'segments'   => $estimate['segments'],
+                'cm'         => round($estimate['total'], 1),
+                'threshold'  => $estimate['threshold'],
+                'degrees'    => array_map(static fn (int $degree, float $probability): array => [
+                    'degree'      => $degree,
+                    'orMore'      => $degree === Estimate::MAXIMUM_DEGREE,
+                    'probability' => round($probability, 4),
+                ], array_keys($estimate['degrees']), array_values($estimate['degrees'])),
+                'treeDegree' => $estimate['treeDegree'],
+                'conflict'   => $estimate['conflict'],
+            ],
         ];
 
         if ($with_restriction) {
