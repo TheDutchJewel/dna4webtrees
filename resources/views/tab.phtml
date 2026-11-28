@@ -6,6 +6,7 @@ use Dna4Webtrees\Dna\Classifier;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\MatchView;
 use Dna4Webtrees\Dna\SharedCm;
+use Dna4Webtrees\Haplo\ExternalLinks;
 use Dna4Webtrees\Haplo\YLine;
 use Dna4Webtrees\RelationshipLabel;
 use Fisharebest\Webtrees\I18N;
@@ -20,6 +21,7 @@ use Fisharebest\Webtrees\Individual;
  * @var bool           $is_manager
  * @var list<DnaEntry> $own
  * @var YLine          $y_line
+ * @var YLine          $mt_line
  * @var list<MatchView> $matches
  * @var string         $match_url
  * @var string         $testers_url
@@ -53,8 +55,7 @@ $own_mt = array_values(array_filter($own, static fn (DnaEntry $entry): bool => $
 
 $lines = [
     [I18N::translate('Same Y-DNA line'), $same_y, $y_line->contradiction($values([...$own_y, ...$same_y]))],
-    // There is no tree for mtDNA in the module; the first letters are compared.
-    [I18N::translate('Same mtDNA line'), $same_mt, (new YLine(null))->contradiction($values([...$own_mt, ...$same_mt]))],
+    [I18N::translate('Same mtDNA line'), $same_mt, $mt_line->contradiction($values([...$own_mt, ...$same_mt]))],
 ];
 
 ?>
@@ -98,7 +99,7 @@ $lines = [
                             <?php if ($calculated !== null) : ?>
                                 <div class="small text-muted">
                                     <?= I18N::translate('Calculated:') ?>
-                                    <a href="https://www.yfull.com/tree/<?= e(rawurlencode($calculated->clade)) ?>/" rel="noopener noreferrer"><?= e($calculated->clade) ?></a>
+                                    <?= e($calculated->clade) ?>
                                     (YFull v<?= e($calculated->version) ?>)
                                     <?php if ($calculated->tie) : ?>
                                         · <?= I18N::translate('another clade fits equally well') ?>
@@ -106,6 +107,14 @@ $lines = [
                                     <?php if ($calculated->unknown !== []) : ?>
                                         · <?= I18N::translate('SNPs not in the tree: %s', e(implode(', ', $calculated->unknown))) ?>
                                     <?php endif ?>
+                                </div>
+                            <?php endif ?>
+                            <?php $links = $entry->isOnYLine() ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null) : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($entry->value()) : []) ?>
+                            <?php if ($links !== []) : ?>
+                                <div class="small">
+                                    <?php foreach ($links as $site => $url) : ?>
+                                        <a class="me-2" href="<?= e($url) ?>" rel="noopener noreferrer"><?= e($site) ?></a>
+                                    <?php endforeach ?>
                                 </div>
                             <?php endif ?>
                         </td>
@@ -163,6 +172,14 @@ $lines = [
                                         <?php endif ?>
                                     </div>
                                 <?php endif ?>
+                            <?php $links = $entry->isOnYLine() ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null) : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($entry->value()) : []) ?>
+                            <?php if ($links !== []) : ?>
+                                <div class="small">
+                                    <?php foreach ($links as $site => $url) : ?>
+                                        <a class="me-2" href="<?= e($url) ?>" rel="noopener noreferrer"><?= e($site) ?></a>
+                                    <?php endforeach ?>
+                                </div>
+                            <?php endif ?>
                             </td>
                         </tr>
                     <?php endforeach ?>
@@ -209,6 +226,9 @@ $lines = [
                                     · <?= I18N::translate('Longest segment: %s cM', I18N::number($match->data->longest, 1)) ?>
                                 <?php endif ?>
                             </span>
+                            <?php if ($match->data->cm !== null) : ?>
+                                <a class="small ms-2" href="<?= e(ExternalLinks::sharedCm($match->data->cm)) ?>" rel="noopener noreferrer"><?= I18N::translate('Shared cM tool') ?></a>
+                            <?php endif ?>
                         </div>
                     </div>
 

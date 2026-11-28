@@ -21,8 +21,11 @@ use RuntimeException;
  */
 final class YTreeIndex
 {
-    public const NODES_FILE = 'ytree-nodes.json';
-    public const SNPS_FILE  = 'ytree-snps.txt';
+    public const Y  = 'ytree';
+    public const MT = 'mtree';
+
+    private const NODES_FILE = '-nodes.json';
+    private const SNPS_FILE  = '-snps.txt';
 
     /** @var array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>}|null */
     private array|null $nodes = null;
@@ -35,13 +38,16 @@ final class YTreeIndex
 
     private int $snps_size = 0;
 
-    public function __construct(private readonly string $directory)
+    /**
+     * @param string $name Y for the tree of Y-DNA, MT for the tree of mitochondrial DNA; both have the same form
+     */
+    public function __construct(private readonly string $directory, private readonly string $name = self::Y)
     {
     }
 
     public function exists(): bool
     {
-        return is_file($this->directory . self::NODES_FILE) && is_file($this->directory . self::SNPS_FILE);
+        return is_file($this->directory . $this->name . self::NODES_FILE) && is_file($this->directory . $this->name . self::SNPS_FILE);
     }
 
     /**
@@ -49,7 +55,7 @@ final class YTreeIndex
      *
      * @return array{clades:int,snps:int}
      */
-    public static function build(string $json, string $version, string $directory): array
+    public static function build(string $json, string $version, string $directory, string $tree_name = self::Y): array
     {
         $tree = json_decode($json, true, 512);
 
@@ -75,8 +81,8 @@ final class YTreeIndex
             $index           = count($names);
             $names[]         = (string) ($node['id'] ?? '');
             $parents[]       = $parent;
-            $formed[]        = is_int($node['formed'] ?? null) ? $node['formed'] : null;
-            $tmrca[]         = is_int($node['tmrca'] ?? null) ? $node['tmrca'] : null;
+            $formed[]        = is_numeric($node['formed'] ?? null) ? (int) $node['formed'] : null;
+            $tmrca[]         = is_numeric($node['tmrca'] ?? null) ? (int) $node['tmrca'] : null;
 
             foreach (explode(',', (string) ($node['snps'] ?? '')) as $snp) {
                 $snp = trim($snp);
@@ -118,7 +124,7 @@ final class YTreeIndex
 
         $nodes = json_encode(['version' => $version, 'names' => $names, 'parents' => $parents, 'formed' => $formed, 'tmrca' => $tmrca]);
 
-        if ($nodes === false || file_put_contents($directory . self::SNPS_FILE, $lines) === false || file_put_contents($directory . self::NODES_FILE, $nodes) === false) {
+        if ($nodes === false || file_put_contents($directory . $tree_name . self::SNPS_FILE, $lines) === false || file_put_contents($directory . $tree_name . self::NODES_FILE, $nodes) === false) {
             throw new RuntimeException('Cannot write the tree.');
         }
 
@@ -175,14 +181,14 @@ final class YTreeIndex
     public function snp(string $name): array|null
     {
         if ($this->snps === null) {
-            $handle = fopen($this->directory . self::SNPS_FILE, 'rb');
+            $handle = fopen($this->directory . $this->name . self::SNPS_FILE, 'rb');
 
             if ($handle === false) {
                 return null;
             }
 
             $this->snps      = $handle;
-            $this->snps_size = (int) filesize($this->directory . self::SNPS_FILE);
+            $this->snps_size = (int) filesize($this->directory . $this->name . self::SNPS_FILE);
         }
 
         $low  = 0;
@@ -234,7 +240,7 @@ final class YTreeIndex
     private function nodes(): array
     {
         if ($this->nodes === null) {
-            $nodes = json_decode((string) file_get_contents($this->directory . self::NODES_FILE), true);
+            $nodes = json_decode((string) file_get_contents($this->directory . $this->name . self::NODES_FILE), true);
 
             if (!is_array($nodes) || !isset($nodes['names'], $nodes['parents'])) {
                 throw new RuntimeException('The tree cannot be read.');

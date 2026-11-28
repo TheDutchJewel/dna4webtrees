@@ -9,6 +9,7 @@ use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
 use Dna4Webtrees\Dna\MatchView;
 use Dna4Webtrees\Dna\SharedCm;
+use Dna4Webtrees\Haplo\ExternalLinks;
 use Dna4Webtrees\Haplo\YCladeResult;
 use Dna4Webtrees\Haplo\YLine;
 use Dna4Webtrees\Inheritance\Lines;
@@ -43,7 +44,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 1;
+    public const API_LEVEL = 2;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -60,6 +61,7 @@ trait ApiActions
             'module'    => $this->name(),
             'version'   => self::VERSION,
             'ytree'     => YTreeStore::index()?->version(),
+            'mtree'     => YTreeStore::mtIndex()?->version(),
             'providers' => self::PROVIDERS,
             'testTypes' => Dna\GedcomWriter::TEST_TYPES,
             'restrictions' => Dna\GedcomWriter::RESTRICTIONS,
@@ -85,7 +87,7 @@ trait ApiActions
 
             $lines = [];
 
-            foreach ([Lines::Y => $y_line, Lines::MT => new YLine(null)] as $line => $check) {
+            foreach ([Lines::Y => $y_line, Lines::MT => YTreeStore::mtLine()] as $line => $check) {
                 $same   = $reader->entriesOnSameLine($individual, $line);
                 $mine   = array_values(array_filter($own, static fn (DnaEntry $entry): bool => $line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()));
                 $values = array_map(static fn (DnaEntry $entry): string => $entry->value(), [...$mine, ...$same]);
@@ -142,7 +144,7 @@ trait ApiActions
             $is_manager = Auth::isManager($tree);
             $lines      = [];
 
-            foreach ([Lines::Y => $y_line, Lines::MT => new YLine(null)] as $line => $check) {
+            foreach ([Lines::Y => $y_line, Lines::MT => YTreeStore::mtLine()] as $line => $check) {
                 $lines[$line] = [];
 
                 foreach ($reader->entriesByLine($line) as $xref => $group) {
@@ -329,6 +331,13 @@ trait ApiActions
             ] : null,
         ];
 
+        // Pages on other websites about the haplogroup. Since level 2.
+        $links = $entry->isOnYLine()
+            ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null)
+            : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($entry->value()) : []);
+
+        $data['links'] = array_map(static fn (string $site, string $url): array => ['site' => $site, 'url' => $url], array_keys($links), $links);
+
         // How an entry is restricted is for those who can change it.
         if ($with_restriction) {
             $data['restriction'] = $entry->restriction();
@@ -398,6 +407,8 @@ trait ApiActions
                 'nearestCommonAncestor' => $match->commonX === [] ? null : $match->commonX[0]->xref(),
             ],
             'warnings' => $warnings,
+            // The tool for the Shared cM Project at DNA Painter with this amount. Since level 2.
+            'sharedCmUrl' => $match->data->cm === null ? null : ExternalLinks::sharedCm($match->data->cm),
         ];
 
         if ($with_restriction) {

@@ -21,6 +21,7 @@ use Fisharebest\Webtrees\Individual;
  * @var Closure(Individual,Individual):string                                             $relationship_url
  * @var string                                                                            $title
  * @var YLine                                                                             $y_line
+ * @var YLine                                                                             $mt_line
  * @var int                                                                               $unprotected
  */
 
@@ -79,7 +80,7 @@ $name = static fn (Individual $individual): string => '<a href="' . e($individua
             </thead>
             <tbody>
                 <?php foreach ($lines[$line] as $group) : ?>
-                    <?php $line_check = $line === Lines::Y ? $y_line : new YLine(null) ?>
+                    <?php $line_check = $line === Lines::Y ? $y_line : $mt_line ?>
                     <?php $contradiction = $line_check->contradiction(array_map(static fn (DnaEntry $entry): string => $entry->value(), $group['entries'])) ?>
                     <tr>
                         <td>

@@ -1,7 +1,7 @@
 # JSON routes
 
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
-these routes. Level 1, since version 0.9.0.
+these routes. Level 1 since version 0.9.0, level 2 since 0.10.0.
 
 ## Conventions
 
@@ -26,7 +26,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 
 | Action | Parameters | Answer |
 |-|-|-|
-| `ApiInfo` | | `module`, `version`, `ytree` (version of the YFull tree or null), `providers`, `testTypes`, `restrictions` |
+| `ApiInfo` | | `module`, `version`, `ytree` and `mtree` (versions of the YFull trees or null; `mtree` since level 2), `providers`, `testTypes`, `restrictions` |
 | `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected` |
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
 | `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
@@ -51,6 +51,7 @@ An entry (test, haplogroup, other DNA entry):
 `kind` is one of `test`, `y-haplogroup`, `mt-haplogroup`, `y-other`, `mt-other`, `autosomal`, `other`.
 `calculated` is null unless the value is a list of SNPs and the YFull tree has been fetched.
 `restriction` (`confidential`, `privacy`, `none` or empty) is given only to users who can change the entry.
+Since level 2 an entry has `links`, a list of `site` and `url` with pages about the haplogroup on other websites.
 
 `lines` has `y` and `mt`, each with the `entries` of other individuals on the same line and `contradiction`:
 null, or `{"by": "tree", "names": ["R-S263", "I-DF29"]}`, or `{"by": "letter", "names": ["I", "R"]}`.
@@ -91,6 +92,7 @@ A match:
 - `candidates` lists, for a match without a relationship in the tree, the relationships for which this amount
   has been reported, as `code` and `text`.
 - `segmentsOnX` is null if no table of segments is recorded.
+- `sharedCmUrl` (since level 2) is the address of the Shared cM tool at DNA Painter with this amount, or null.
 - `warnings`: `unrestricted` (only for users who can change the entry), `outside-range`,
   `multiple-relationships`, `distant-second-relationship`, `x-segment-without-common-x-ancestor`.
 

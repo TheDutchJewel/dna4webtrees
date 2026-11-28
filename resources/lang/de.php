@@ -235,24 +235,6 @@ return [
         => 'Nur Männer haben ein Y-Chromosom. Prüfen Sie den Eintrag.',
     'Tests and haplogroups'
         => 'Tests und Haplogruppen',
-    'Y-DNA haplogroup tree'
-        => 'Baum der Y-DNA-Haplogruppen',
-    'With the YTree of YFull the module can work out the haplogroup from a list of tested SNPs, and it can tell whether the Y-DNA entries of one paternal line fit together. The tree is not part of the module. It is fetched from %s and stored in the data folder of webtrees. No data from your family trees is sent.'
-        => 'Mit dem YTree von YFull kann das Modul die Haplogruppe aus einer Liste getesteter SNPs bestimmen und feststellen, ob die Y-DNA-Einträge einer väterlichen Linie zusammenpassen. Der Baum gehört nicht zum Modul. Er wird von %s geladen und im Datenordner von webtrees abgelegt. Daten aus Ihren Stammbäumen werden dabei nicht übertragen.',
-    'YFull publishes the tree under the licence CC BY 4.0 and updates it about once a month.'
-        => 'YFull veröffentlicht den Baum unter der Lizenz CC BY 4.0 und aktualisiert ihn etwa monatlich.',
-    'The tree has not been fetched yet.'
-        => 'Der Baum wurde noch nicht geladen.',
-    'Stored: version %1$s with %2$s clades.'
-        => 'Gespeichert: Fassung %1$s mit %2$s Zweigen.',
-    'Fetch the tree'
-        => 'Baum laden',
-    'Fetch the current tree'
-        => 'Aktuellen Baum laden',
-    'The YFull tree %1$s has been fetched: %2$s clades.'
-        => 'Der YFull-Baum %1$s wurde geladen: %2$s Zweige.',
-    'The YFull tree could not be fetched: %s'
-        => 'Der YFull-Baum konnte nicht geladen werden: %s',
     'The entries on this line do not fit one line in the YFull tree (%s). This can point to a wrong relationship in the family tree or a wrong entry.'
         => 'Die Einträge dieser Linie passen im YFull-Baum nicht auf eine Linie (%s). Das kann auf eine falsche Verwandtschaft im Stammbaum oder einen falschen Eintrag hinweisen.',
     'Calculated:'
@@ -307,4 +289,28 @@ return [
         => 'Die Tabelle enthält Segmente mehrerer Treffer. Fügen Sie nur die Zeilen eines Treffers ein.',
     'The entry could not be saved.'
         => 'Der Eintrag konnte nicht gespeichert werden.',
+    'Haplogroup trees'
+        => 'Haplogruppen-Bäume',
+    'With the trees of YFull the module can work out a Y-DNA haplogroup from a list of tested SNPs, and it can tell whether the haplogroups recorded on one paternal or maternal line fit together. The trees are not part of the module. They are fetched from %1$s and %2$s and stored in the data folder of webtrees. No data from your family trees is sent.'
+        => 'Mit den Bäumen von YFull kann das Modul eine Y-DNA-Haplogruppe aus einer Liste getesteter SNPs bestimmen und feststellen, ob die Haplogruppen einer väterlichen oder mütterlichen Linie zusammenpassen. Die Bäume gehören nicht zum Modul. Sie werden von %1$s und %2$s geladen und im Datenordner von webtrees abgelegt. Daten aus Ihren Stammbäumen werden dabei nicht übertragen.',
+    'YFull publishes the trees under the licence CC BY 4.0 and updates them several times a year.'
+        => 'YFull veröffentlicht die Bäume unter der Lizenz CC BY 4.0 und aktualisiert sie mehrmals im Jahr.',
+    'The trees have not been fetched yet.'
+        => 'Die Bäume wurden noch nicht geladen.',
+    'Stored: Y-DNA version %1$s with %2$s clades.'
+        => 'Gespeichert: Y-DNA Fassung %1$s mit %2$s Zweigen.',
+    'mtDNA version %1$s with %2$s clades.'
+        => 'mtDNA Fassung %1$s mit %2$s Zweigen.',
+    'The tree of mtDNA is missing; fetch the trees again.'
+        => 'Der mtDNA-Baum fehlt; bitte die Bäume erneut laden.',
+    'Fetch the trees'
+        => 'Bäume laden',
+    'Fetch the current trees'
+        => 'Aktuelle Bäume laden',
+    'The YFull trees have been fetched: Y-DNA %1$s with %2$s clades, mtDNA %3$s with %4$s clades.'
+        => 'Die YFull-Bäume wurden geladen: Y-DNA %1$s mit %2$s Zweigen, mtDNA %3$s mit %4$s Zweigen.',
+    'The YFull trees could not be fetched: %s'
+        => 'Die YFull-Bäume konnten nicht geladen werden: %s',
+    'Shared cM tool'
+        => 'Shared-cM-Werkzeug',
 ];

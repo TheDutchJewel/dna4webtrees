@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.9.0 |
+| Version | 0.10.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -110,23 +110,34 @@ Eine Y-DNA-Haplogruppe bitte in der Kurzform mit dem SNP schreiben, zum Beispiel
 ändert sich mit dem Baum. Die Namen von mtDNA-Haplogruppen hängen vom Baum und seiner Fassung ab, deshalb das Datum
 des Ergebnisses angeben.
 
-### Y-DNA-Haplogruppe aus einer SNP-Liste
+### Haplogruppen-Bäume und Verweise
 
-Manche Tests liefern statt einer Haplogruppe eine Liste getesteter SNPs, zum Beispiel `M269+, U106+, Z381+, Z301-`
-(die Schreibweise von Gramps Web). Hat ein Administrator den YTree von YFull geladen (Verwaltung > Module > DNA),
-bestimmt das Modul zu einer solchen Liste den Zweig und zeigt ihn mit der Fassung des Baums und einem Verweis auf
-yfull.com. Es ordnet auch eingetragene Haplogruppen in den Baum ein: Zwei Einträge einer väterlichen Linie
-widersprechen sich, wenn keiner der beiden Zweige über dem anderen liegt. So wird auch R-U106 gegen R-L21 als
-Widerspruch erkannt.
+Ein Administrator kann in der Verwaltung (Module > DNA) die Bäume von YFull für Y-DNA und mtDNA laden. Damit kann
+das Modul zweierlei:
 
-- Der Baum gehört nicht zum Modul. Er wird von https://github.com/YFullTeam/YTree geladen und im Datenordner von
-  webtrees abgelegt (rund 12 MB). Daten aus den Stammbäumen werden dabei nicht übertragen. YFull veröffentlicht ihn
-  unter CC BY 4.0 und aktualisiert ihn etwa monatlich; zum Aktualisieren erneut laden.
-- Das Verfahren ist das von [yclade](https://github.com/DavidMStraub/yclade) von David Straub, das Gramps Web nutzt:
-  der Zweig mit den meisten positiven und wenigsten negativen SNPs auf dem Weg von der Wurzel. Es ist eine
-  Berechnung aus den angegebenen SNPs und keine Aussage des Testanbieters.
-- Ohne den Baum vergleicht das Modul nur den Anfangsbuchstaben der Haplogruppen.
-- Für mtDNA gibt es keine solche Berechnung; die Haplogruppe wird so eingetragen, wie der Anbieter sie nennt.
+- Manche Tests liefern statt einer Y-DNA-Haplogruppe eine Liste getesteter SNPs, zum Beispiel
+  `M269+, U106+, Z381+, Z301-` (die Schreibweise von Gramps Web). Das Modul bestimmt zu einer solchen Liste den Zweig
+  und zeigt ihn mit der Fassung des Baums.
+- Es ordnet eingetragene Haplogruppen in den Baum ein. Zwei Einträge einer väterlichen oder mütterlichen Linie
+  widersprechen sich, wenn keiner der beiden Zweige über dem anderen liegt. So werden R-U106 gegen R-L21 und H1a1
+  gegen H3 erkannt. Ohne die Bäume und bei Namen, die die Bäume nicht kennen, wird nur der Anfangsbuchstabe
+  verglichen.
+
+Zu den Bäumen:
+
+- Sie gehören nicht zum Modul. Sie werden von https://github.com/YFullTeam/YTree und
+  https://github.com/YFullTeam/MTree geladen und im Datenordner von webtrees abgelegt (rund 15 MB). Daten aus den
+  Stammbäumen werden dabei nicht übertragen. YFull veröffentlicht sie unter CC BY 4.0 und aktualisiert sie mehrmals
+  im Jahr; zum Aktualisieren erneut laden.
+- Das Verfahren für SNP-Listen ist das von [yclade](https://github.com/DavidMStraub/yclade) von David Straub, das
+  Gramps Web nutzt: der Zweig mit den meisten positiven und wenigsten negativen SNPs auf dem Weg von der Wurzel. Es
+  ist eine Berechnung aus den angegebenen SNPs und keine Aussage des Testanbieters.
+- Für mtDNA wird nichts aus Mutationen berechnet; die Haplogruppe wird so eingetragen, wie der Anbieter sie nennt.
+
+Neben einer Haplogruppe verweist der Reiter auf ihre Seite bei YFull und bei FamilyTreeDNA Discover, neben einem
+Treffer auf das Werkzeug zum Shared cM Project bei DNA Painter. Das sind gewöhnliche Verweise: Die andere Website
+erfährt den Namen der Haplogruppe oder die Zahl der Centimorgan erst, wenn jemand dem Verweis folgt. Eine Seite gibt
+es dort nur, wenn die Website die Haplogruppe unter diesem Namen kennt.
 
 "Dieselbe Linie" nennt andere Personen mit einem Eintrag, die nach dem Baum dieselbe Y-DNA- oder mtDNA-Linie haben.
 Beginnen Haplogruppen einer Linie mit verschiedenen Buchstaben, weist der Reiter darauf hin. Das kann an einer

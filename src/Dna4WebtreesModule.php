@@ -61,7 +61,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.9.0';
+    public const VERSION = '0.10.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -212,6 +212,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'is_manager'  => $is_manager,
             'own'         => $own,
             'y_line'      => YTreeStore::line(),
+            'mt_line'     => YTreeStore::mtLine(),
             'matches'     => $reader->matches($individual),
             'match_url'   => $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
@@ -276,6 +277,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'is_manager'       => $is_manager,
             'lines'            => $lines,
             'y_line'           => YTreeStore::line(),
+            'mt_line'          => YTreeStore::mtLine(),
             'matches'          => $reader->allMatches(),
             'relationship_url' => fn (Individual $first, Individual $second): string => $this->relationshipUrl($first, $second),
             'title'            => I18N::translate('DNA') . ': ' . e($tree->title()),
@@ -712,7 +714,8 @@ class Dna4WebtreesModule extends AbstractModule implements
             ];
         }
 
-        $index = YTreeStore::index();
+        $index    = YTreeStore::index();
+        $mt_index = YTreeStore::mtIndex();
 
         return $this->viewResponse($this->name() . '::admin', [
             'title'         => $this->title(),
@@ -721,6 +724,9 @@ class Dna4WebtreesModule extends AbstractModule implements
             'ytree_source'  => YTreeStore::SOURCE,
             'ytree_url'     => $this->moduleUrl('AdminYTree'),
             'ytree_version' => $index?->version() ?? '',
+            'mtree_clades'  => $mt_index?->count() ?? 0,
+            'mtree_source'  => YTreeStore::MT_SOURCE,
+            'mtree_version' => $mt_index?->version() ?? '',
         ]);
     }
 
@@ -732,9 +738,9 @@ class Dna4WebtreesModule extends AbstractModule implements
         try {
             $result = YTreeStore::fetch();
 
-            FlashMessages::addMessage(I18N::translate('The YFull tree %1$s has been fetched: %2$s clades.', e($result['version']), I18N::number($result['clades'])), 'success');
+            FlashMessages::addMessage(I18N::translate('The YFull trees have been fetched: Y-DNA %1$s with %2$s clades, mtDNA %3$s with %4$s clades.', e($result['version']), I18N::number($result['clades']), e($result['mt_version']), I18N::number($result['mt_clades'])), 'success');
         } catch (Throwable $exception) {
-            FlashMessages::addMessage(I18N::translate('The YFull tree could not be fetched: %s', e($exception->getMessage())), 'danger');
+            FlashMessages::addMessage(I18N::translate('The YFull trees could not be fetched: %s', e($exception->getMessage())), 'danger');
         }
 
         return redirect($this->moduleUrl('Admin'));

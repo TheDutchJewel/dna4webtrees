@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (unreleased)
+
+- The tree of mitochondrial DNA of YFull is fetched as well; mtDNA haplogroups of one line are checked against it.
+- Links from a haplogroup to YFull and FamilyTreeDNA Discover, and from a match to the Shared cM tool.
+- JSON routes level 2: `links` at entries, `sharedCmUrl` at matches, `mtree` in `ApiInfo`.
+
 ## 0.9.0 (unreleased)
 
 - JSON routes for other programs, see docs/API.md.

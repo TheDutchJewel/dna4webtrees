@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.9.0 |
+| Version | 0.10.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -106,22 +106,33 @@ GEDCOM has no structure for DNA. The module also reads the forms that are in use
 Write a Y-DNA haplogroup in the short form with the SNP, for example R-U106; the long form (R1b1a...) changes with
 the tree. Names of mtDNA haplogroups depend on the tree and its version, so give the date of the result.
 
-### Y-DNA haplogroup from a list of SNPs
+### Haplogroup trees and links
 
-Some tests give a list of tested SNPs instead of a haplogroup, for example `M269+, U106+, Z381+, Z301-` (the form
-Gramps Web uses). If an administrator has fetched the YTree of YFull (control panel > Modules > DNA), the module
-works out the clade for such a list and shows it with the version of the tree and a link to yfull.com. It also
-places recorded haplogroups in the tree: two entries of one paternal line contradict each other if neither clade
-is above the other, so R-U106 and R-L21 are recognised as a contradiction.
+An administrator can fetch the trees of YFull for Y-DNA and mtDNA in the control panel (Modules > DNA). With them
+the module does two things:
 
-- The tree is not part of the module. It is fetched from https://github.com/YFullTeam/YTree and stored in the
-  data folder of webtrees (about 12 MB). No data from the family trees is sent. YFull publishes it under CC BY 4.0
-  and updates it about once a month; fetch it again to update.
-- The method is that of [yclade](https://github.com/DavidMStraub/yclade) by David Straub, which Gramps Web uses:
-  the clade with the most positive and fewest negative SNPs on its way from the root. It is a calculation from
-  the SNPs given, not a statement of the testing company.
-- Without the tree the module compares only the first letter of the haplogroups.
-- For mtDNA there is no such calculation; the haplogroup is recorded as the company gives it.
+- Some tests give a list of tested SNPs instead of a Y-DNA haplogroup, for example `M269+, U106+, Z381+, Z301-`
+  (the form Gramps Web uses). The module works out the clade for such a list and shows it with the version of the
+  tree.
+- It places recorded haplogroups in the tree. Two entries of one paternal or maternal line contradict each other
+  if neither clade is above the other, so R-U106 against R-L21 and H1a1 against H3 are recognised. Without the
+  trees, and for names the trees do not know, only the first letter is compared.
+
+About the trees:
+
+- They are not part of the module. They are fetched from https://github.com/YFullTeam/YTree and
+  https://github.com/YFullTeam/MTree and stored in the data folder of webtrees (about 15 MB). No data from the
+  family trees is sent. YFull publishes them under CC BY 4.0 and updates them several times a year; fetch them
+  again to update.
+- The method for SNP lists is that of [yclade](https://github.com/DavidMStraub/yclade) by David Straub, which
+  Gramps Web uses: the clade with the most positive and fewest negative SNPs on its way from the root. It is a
+  calculation from the SNPs given, not a statement of the testing company.
+- For mtDNA nothing is calculated from mutations; the haplogroup is recorded as the company gives it.
+
+Next to a haplogroup the tab links to its page at YFull and at FamilyTreeDNA Discover, and next to a match to the
+tool for the Shared cM Project at DNA Painter. These are plain links: the other website learns the name of the
+haplogroup or the number of centimorgans only when somebody follows the link. A page exists only if that website
+knows the haplogroup under this name.
 
 "Same line" lists other individuals with an entry who, according to the tree, share the Y-DNA or mtDNA line. If
 haplogroups on one line begin with different letters the tab says so. That can point to a wrong relationship or a

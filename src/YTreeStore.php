@@ -7,6 +7,7 @@ namespace Dna4Webtrees;
 use Dna4Webtrees\Haplo\YClade;
 use Dna4Webtrees\Haplo\YLine;
 use Dna4Webtrees\Haplo\YTreeIndex;
+use Dna4Webtrees\Haplo\Zip;
 use Fisharebest\Webtrees\Registry;
 use RuntimeException;
 
@@ -22,7 +23,13 @@ final class YTreeStore
     public const TREE_URL    = 'https://raw.githubusercontent.com/YFullTeam/YTree/master/current_tree.json';
     public const VERSION_URL = 'https://raw.githubusercontent.com/YFullTeam/YTree/master/current_version.txt';
 
+    public const MT_SOURCE      = 'https://github.com/YFullTeam/MTree';
+    public const MT_VERSION_URL = 'https://raw.githubusercontent.com/YFullTeam/MTree/master/current_version.txt';
+    public const MT_TREE_URL    = 'https://raw.githubusercontent.com/YFullTeam/MTree/master/mtree/mtree_%s.zip';
+
     private static YTreeIndex|null $index = null;
+
+    private static YTreeIndex|null $mt_index = null;
 
     public static function directory(): string
     {
@@ -54,10 +61,36 @@ final class YTreeStore
         return new YLine($index === null ? null : new YClade($index));
     }
 
+    public static function mtIndex(): YTreeIndex|null
+    {
+        if (self::$mt_index === null) {
+            $index = new YTreeIndex(self::directory(), YTreeIndex::MT);
+
+            if (!$index->exists()) {
+                return null;
+            }
+
+            self::$mt_index = $index;
+        }
+
+        return self::$mt_index;
+    }
+
     /**
-     * Fetch the current tree and convert it.
+     * The check of the entries on a maternal line. The tree of mitochondrial DNA is used for the names of
+     * haplogroups only; nothing is calculated from mutations.
+     */
+    public static function mtLine(): YLine
+    {
+        $index = self::mtIndex();
+
+        return new YLine($index === null ? null : new YClade($index));
+    }
+
+    /**
+     * Fetch the current trees and convert them.
      *
-     * @return array{version:string,clades:int,snps:int}
+     * @return array{version:string,clades:int,mt_version:string,mt_clades:int}
      */
     public static function fetch(): array
     {
@@ -73,9 +106,19 @@ final class YTreeStore
 
         $result = YTreeIndex::build(self::get(self::TREE_URL), $version, self::directory());
 
-        self::$index = null;
+        // The tree of mitochondrial DNA: the version is also the name of the file, for example 1.02.24043_2026-09-22.
+        $mt_version = trim(self::get(self::MT_VERSION_URL));
 
-        return ['version' => $version] + $result;
+        if (preg_match('/^[0-9A-Za-z._-]{1,40}$/', $mt_version) !== 1) {
+            throw new RuntimeException('The version of the tree of mitochondrial DNA could not be read.');
+        }
+
+        $mt = YTreeIndex::build(Zip::firstFile(self::get(sprintf(self::MT_TREE_URL, $mt_version))), $mt_version, self::directory(), YTreeIndex::MT);
+
+        self::$index    = null;
+        self::$mt_index = null;
+
+        return ['version' => $version, 'clades' => $result['clades'], 'mt_version' => $mt_version, 'mt_clades' => $mt['clades']];
     }
 
     private static function get(string $url): string
