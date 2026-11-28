@@ -8,6 +8,7 @@ use Dna4Webtrees\Dna\Classifier;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
 use Dna4Webtrees\Dna\GedcomWriter;
+use Dna4Webtrees\Dna\MatchData;
 use Dna4Webtrees\Inheritance\Lines;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\FlashMessages;
@@ -25,7 +26,9 @@ use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomTrait;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Fisharebest\Webtrees\Module\ModuleTabTrait;
+use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -49,7 +52,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleTabTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.2.0';
+    public const VERSION = '0.3.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -189,9 +192,13 @@ class Dna4WebtreesModule extends AbstractModule implements
             'individual'  => $individual,
             'is_manager'  => $is_manager,
             'own'         => $own,
+            'matches'     => $reader->matches($individual),
+            'match_url'   => $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]),
+            'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
+            'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
             'same_y'      => $reader->entriesOnSameLine($individual, Lines::Y),
             'same_mt'     => $reader->entriesOnSameLine($individual, Lines::MT),
-            'unprotected' => $is_manager ? count($this->fixable($reader->unprotectedEntries())) : 0,
+            'unprotected' => $is_manager ? count($reader->unprotectedEntries()) : 0,
         ]);
     }
 
@@ -246,6 +253,160 @@ class Dna4WebtreesModule extends AbstractModule implements
     }
 
     // ------------------------------------------------------------------
+    // Form: add a DNA match
+    // ------------------------------------------------------------------
+
+    public function getAddMatchAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree       = Validator::attributes($request)->tree();
+        $individual = $this->editableIndividual($request, $tree);
+
+        return $this->viewResponse($this->name() . '::add-match', [
+            'individual'   => $individual,
+            'providers'    => [...self::PROVIDERS, 'GEDmatch'],
+            'restrictions' => $this->restrictions(),
+            'title'        => I18N::translate('Add a DNA match') . ' — ' . $individual->fullName(),
+            'tree'         => $tree,
+        ]);
+    }
+
+    public function postAddMatchAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree       = Validator::attributes($request)->tree();
+        $individual = $this->editableIndividual($request, $tree);
+
+        $cm          = $this->number(Validator::parsedBody($request)->string('cm', ''));
+        $segments    = $this->number(Validator::parsedBody($request)->string('segments', ''));
+        $longest     = $this->number(Validator::parsedBody($request)->string('longest', ''));
+        $other_xref  = Validator::parsedBody($request)->string('other', '');
+        $name        = Validator::parsedBody($request)->string('name', '');
+        $provider    = Validator::parsedBody($request)->string('provider', '');
+        $other_name  = Validator::parsedBody($request)->string('provider_other', '');
+        $date        = Validator::parsedBody($request)->string('date', '');
+        $note        = Validator::parsedBody($request)->string('note', '');
+        $restriction = Validator::parsedBody($request)->string('restriction', '');
+
+        $other = $other_xref === '' ? null : Registry::individualFactory()->make($other_xref, $tree);
+
+        if ($other instanceof Individual && (!$other->canShow() || $other->xref() === $individual->xref())) {
+            $other = null;
+        }
+
+        if ($cm === null || $cm <= 0.0 || ($other === null && trim($name) === '')) {
+            FlashMessages::addMessage(I18N::translate('A match needs the shared cM and either an individual from the tree or a name.'), 'danger');
+
+            return redirect($this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]));
+        }
+
+        if (!in_array($restriction, GedcomWriter::RESTRICTIONS, true)) {
+            // A match concerns two people: for managers only unless both are in the tree and dead.
+            $restriction = GedcomWriter::defaultRestriction($individual->isDead() && $other instanceof Individual && $other->isDead());
+        }
+
+        if (!in_array($provider, [...self::PROVIDERS, 'GEDmatch'], true)) {
+            $provider = $other_name;
+        }
+
+        $individual->createFact(MatchData::toGedcom(
+            $cm,
+            $other?->xref(),
+            $name,
+            $segments === null ? null : (int) $segments,
+            $longest,
+            $date,
+            $provider,
+            $note,
+            $restriction
+        ), true);
+
+        FlashMessages::addMessage(I18N::translate('The DNA match has been added.'), 'success');
+
+        return redirect($individual->url());
+    }
+
+    private function number(string $text): float|null
+    {
+        $text = str_replace(',', '.', trim($text));
+
+        return preg_match('/^\d{1,5}(?:\.\d+)?$/', $text) === 1 ? (float) $text : null;
+    }
+
+    // ------------------------------------------------------------------
+    // Who could take a test for a line
+    // ------------------------------------------------------------------
+
+    public function getTestersAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
+        $individual = Auth::checkIndividualAccess($individual);
+
+        $pedigree = new WebtreesPedigree($tree);
+        $rules    = new Lines($pedigree);
+        $reader   = new DnaReader($tree);
+        $lines    = [];
+
+        foreach ([Lines::Y, Lines::MT] as $line) {
+            $start = $individual->xref();
+
+            if ($line === Lines::Y && WebtreesPedigree::sexOf($individual) === 'F') {
+                $start = $pedigree->parents($start)->father;
+            }
+
+            $ancestor = $start === null ? null : $rules->earliestAncestor($start, $line);
+            $living   = [];
+            $total    = 0;
+
+            if ($ancestor !== null) {
+                $carriers = [$ancestor => true];
+                $this->collect($rules->descendants($ancestor, $line, self::MAXIMUM_GENERATIONS), $carriers);
+                $total = count($carriers);
+
+                foreach (array_keys($carriers) as $xref) {
+                    $carrier = $pedigree->individual((string) $xref);
+
+                    if ($carrier instanceof Individual && $carrier->canShow() && !$carrier->isDead()) {
+                        $has_entry = array_filter(
+                            $reader->entries($carrier),
+                            static fn (DnaEntry $entry): bool => $line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()
+                        ) !== [];
+
+                        $living[] = [$carrier, $has_entry];
+                    }
+                }
+            }
+
+            $lines[$line] = [
+                'ancestor' => $ancestor === null ? null : $pedigree->individual($ancestor),
+                'living'   => $living,
+                'total'    => $total,
+            ];
+        }
+
+        return $this->viewResponse($this->name() . '::testers', [
+            'individual' => $individual,
+            'lines'      => $lines,
+            'title'      => I18N::translate('Who could take a test?') . ' — ' . $individual->fullName(),
+            'tree'       => $tree,
+        ]);
+    }
+
+    /**
+     * @param array<string,true> $carriers
+     */
+    private function collect(Inheritance\DescendantNode $node, array &$carriers): void
+    {
+        foreach ($node->children as $child) {
+            $carriers[$child->id] = true;
+            $this->collect($child, $carriers);
+        }
+    }
+
+    // ------------------------------------------------------------------
     // Guard: entries without a restriction notice
     // ------------------------------------------------------------------
 
@@ -259,13 +420,10 @@ class Dna4WebtreesModule extends AbstractModule implements
         $trees = [];
 
         foreach (Registry::container()->get(TreeService::class)->all() as $tree) {
-            $entries = (new DnaReader($tree))->unprotectedEntries();
-
             $trees[] = [
-                'tree'      => $tree,
-                'fixable'   => count($this->fixable($entries)),
-                'matches'   => count($entries) - count($this->fixable($entries)),
-                'guard_url' => $this->actionUrl('Guard', $tree),
+                'tree'        => $tree,
+                'unprotected' => count((new DnaReader($tree))->unprotectedEntries()),
+                'guard_url'   => $this->actionUrl('Guard', $tree),
             ];
         }
 
@@ -279,11 +437,15 @@ class Dna4WebtreesModule extends AbstractModule implements
     {
         $tree = $this->managedTree($request);
 
-        $entries = (new DnaReader($tree))->unprotectedEntries();
+        $reader    = new DnaReader($tree);
+        $proposals = [];
+
+        foreach ($reader->unprotectedEntries() as $entry) {
+            $proposals[] = [$entry, $this->proposedRestriction($reader, $entry)];
+        }
 
         return $this->viewResponse($this->name() . '::guard', [
-            'entries'      => $this->fixable($entries),
-            'matches'      => count($entries) - count($this->fixable($entries)),
+            'proposals'    => $proposals,
             'restrictions' => $this->restrictions(),
             'title'        => I18N::translate('DNA entries without a restriction'),
             'tree'         => $tree,
@@ -296,11 +458,13 @@ class Dna4WebtreesModule extends AbstractModule implements
         $selected = Validator::parsedBody($request)->array('entries');
         $count    = 0;
 
-        foreach ($this->fixable((new DnaReader($tree))->unprotectedEntries()) as $entry) {
+        $reader = new DnaReader($tree);
+
+        foreach ($reader->unprotectedEntries() as $entry) {
             $key = $entry->individual->xref() . ':' . $entry->fact->id();
 
             if (in_array($key, $selected, true)) {
-                $restriction = GedcomWriter::defaultRestriction($entry->individual->isDead());
+                $restriction = $this->proposedRestriction($reader, $entry);
                 $entry->individual->updateFact($entry->fact->id(), GedcomWriter::addRestriction($entry->fact->gedcom(), $restriction), true);
                 $count++;
             }
@@ -312,15 +476,31 @@ class Dna4WebtreesModule extends AbstractModule implements
     }
 
     /**
-     * Matches are written as ASSO, and GEDCOM 5.5.1 has no RESN below ASSO. They are counted, not changed.
-     *
-     * @param list<DnaEntry> $entries
-     *
-     * @return list<DnaEntry>
+     * Managers only for a living individual, members otherwise.
+     * A match concerns two people: it is for managers only unless both are in the tree and dead.
      */
-    private function fixable(array $entries): array
+    private function proposedRestriction(DnaReader $reader, DnaEntry $entry): string
     {
-        return array_values(array_filter($entries, static fn (DnaEntry $entry): bool => $entry->kind !== Classifier::MATCH));
+        $is_dead = $entry->individual->isDead();
+
+        if ($entry->kind === Classifier::MATCH) {
+            $partner = $reader->matchPartner($entry);
+            $is_dead = $is_dead && $partner instanceof Individual && $partner->isDead();
+        }
+
+        return GedcomWriter::defaultRestriction($is_dead);
+    }
+
+    /**
+     * The relationship chart of webtrees for two individuals, or an empty string if it is not available.
+     */
+    private function relationshipUrl(Individual $first, Individual $second): string
+    {
+        $chart = Registry::container()->get(ModuleService::class)
+            ->findByComponent(ModuleChartInterface::class, $first->tree(), Auth::user())
+            ->first(static fn (ModuleChartInterface $module): bool => $module instanceof RelationshipsChartModule);
+
+        return $chart instanceof RelationshipsChartModule ? $chart->chartUrl($first, ['xref2' => $second->xref()]) : '';
     }
 
     /**

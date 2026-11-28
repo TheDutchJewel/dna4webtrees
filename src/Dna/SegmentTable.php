@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dna4Webtrees\Dna;
+
+/**
+ * Reads the totals from a table of shared segments as Gramps and Gramps Web store it in a note:
+ *
+ *   Chromosome,Start,End,cM,SNPs
+ *   1,31096348,50093545,21.1,4795
+ *
+ * Columns are separated by comma, semicolon or tab; decimals may use a comma or a point; the header is optional.
+ * A single line with three numbers is the summary form for AncestryDNA: shared cM, unweighted shared cM,
+ * longest segment.
+ *
+ * Only totals are returned. The positions of the segments are not used.
+ */
+final class SegmentTable
+{
+    /**
+     * @param float      $total    Sum of all segments in cM, including segments on the X chromosome
+     * @param int|null   $segments Number of segments, null if only a summary is given
+     * @param float|null $longest  Longest segment in cM
+     * @param int        $onX      Number of segments on the X chromosome
+     */
+    private function __construct(
+        public readonly float $total,
+        public readonly int|null $segments,
+        public readonly float|null $longest,
+        public readonly int $onX,
+    ) {
+    }
+
+    public static function parse(string $note): self|null
+    {
+        $lines = array_values(array_filter(array_map(trim(...), preg_split('/\R/', $note) ?: []), static fn (string $line): bool => $line !== ''));
+
+        if ($lines === []) {
+            return null;
+        }
+
+        $delimiter = self::delimiter($lines[0]);
+
+        if ($delimiter === null) {
+            return null;
+        }
+
+        // AncestryDNA summary: shared, unweighted, longest
+        if (count($lines) === 1) {
+            $cells = self::cells($lines[0], $delimiter);
+
+            if (count($cells) === 3 && self::number($cells[0]) !== null && self::number($cells[2]) !== null) {
+                return new self((float) self::number($cells[0]), null, self::number($cells[2]), 0);
+            }
+        }
+
+        // Without a header the order of Gramps applies: chromosome, start, end, cM.
+        $chromosome = 0;
+        $length     = 3;
+        $header     = self::cells($lines[0], $delimiter);
+
+        if (!self::hasNumber($header)) {
+            array_shift($lines);
+
+            foreach ($header as $index => $name) {
+                $name = strtolower($name);
+
+                if (str_starts_with($name, 'chr')) {
+                    $chromosome = $index;
+                } elseif (str_starts_with($name, 'cm') || str_contains($name, 'centimorgan')) {
+                    $length = $index;
+                }
+            }
+        }
+
+        $total   = 0.0;
+        $count   = 0;
+        $longest = 0.0;
+        $on_x    = 0;
+
+        foreach ($lines as $line) {
+            $cells = self::cells($line, $delimiter);
+            $cm    = self::number($cells[$length] ?? '');
+
+            if (count($cells) < 4 || $cm === null) {
+                continue;
+            }
+
+            $total   += $cm;
+            $longest = max($longest, $cm);
+            $count++;
+
+            if (in_array(strtoupper($cells[$chromosome] ?? ''), ['X', '23'], true)) {
+                $on_x++;
+            }
+        }
+
+        if ($count === 0) {
+            return null;
+        }
+
+        return new self(round($total, 1), $count, $longest, $on_x);
+    }
+
+    /**
+     * The delimiter must occur at least twice in the first line. A comma is tried last,
+     * because a table with semicolons can use the comma for decimals.
+     */
+    private static function delimiter(string $line): string|null
+    {
+        foreach (["\t", ';', ','] as $delimiter) {
+            if (substr_count($line, $delimiter) >= 2) {
+                return $delimiter;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function cells(string $line, string $delimiter): array
+    {
+        return array_map(trim(...), explode($delimiter, $line));
+    }
+
+    /**
+     * @param list<string> $cells
+     */
+    private static function hasNumber(array $cells): bool
+    {
+        foreach ($cells as $cell) {
+            if (self::number($cell) !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function number(string $text): float|null
+    {
+        $text = str_replace(',', '.', trim($text));
+
+        return preg_match('/^\d+(?:\.\d+)?$/', $text) === 1 ? (float) $text : null;
+    }
+}

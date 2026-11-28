@@ -103,7 +103,7 @@ final class GedcomWriter
     /**
      * A value that fits on one GEDCOM line.
      */
-    private static function line(string $text): string
+    public static function line(string $text): string
     {
         $text = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $text) ?? '';
         // An @ could be read as a pointer to another record.

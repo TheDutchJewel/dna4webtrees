@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use Dna4Webtrees\Dna\Classifier;
 use Dna4Webtrees\Dna\DnaEntry;
+use Dna4Webtrees\Dna\MatchView;
+use Dna4Webtrees\Dna\SharedCm;
+use Dna4Webtrees\RelationshipLabel;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 
@@ -15,6 +18,10 @@ use Fisharebest\Webtrees\Individual;
  * @var Individual     $individual
  * @var bool           $is_manager
  * @var list<DnaEntry> $own
+ * @var list<MatchView> $matches
+ * @var string         $match_url
+ * @var string         $testers_url
+ * @var Closure(Individual):string $relationship_url
  * @var list<DnaEntry> $same_mt
  * @var list<DnaEntry> $same_y
  * @var int            $unprotected
@@ -69,8 +76,9 @@ $lines = [
         </p>
     <?php endif ?>
 
-    <?php if ($own === []) : ?>
+    <?php if ($own === [] && $matches === []) : ?>
         <p><?= I18N::translate('No DNA information is recorded for this individual.') ?></p>
+    <?php elseif ($own === []) : ?>
     <?php else : ?>
         <table class="table table-sm wt-facts-table">
             <thead>
@@ -136,10 +144,130 @@ $lines = [
         <?php endif ?>
     <?php endforeach ?>
 
+    <?php if ($matches !== []) : ?>
+        <h3 class="h5 mt-4"><?= I18N::translate('DNA matches') ?></h3>
+        <table class="table table-sm wt-facts-table">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Match') ?></th>
+                    <th><?= I18N::translate('Shared DNA') ?></th>
+                    <th><?= I18N::translate('Relationship in the tree') ?></th>
+                    <th><?= I18N::translate('X-DNA') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($matches as $match) : ?>
+                    <?php $code = $match->kinship?->code() ?>
+                    <?php $range = $code === null ? null : SharedCm::range($code) ?>
+                    <tr>
+                        <td>
+                            <?php if ($match->other !== null) : ?>
+                                <a href="<?= e($match->other->url()) ?>"><?= $match->other->fullName() ?></a>
+                            <?php elseif ($match->data->xref !== null) : ?>
+                                <?= I18N::translate('Private') ?>
+                            <?php else : ?>
+                                <?= e($match->data->name) ?>
+                                <div class="small text-muted"><?= I18N::translate('not in the tree') ?></div>
+                            <?php endif ?>
+                            <div class="small text-muted">
+                                <?= e($match->entry->provider()) ?>
+                                <?= $match->entry->fact->date()->display() ?>
+                            </div>
+                            <?php if ($can_edit && !$match->entry->hasRestriction()) : ?>
+                                <div class="small text-danger"><?= I18N::translate('No restriction') ?></div>
+                            <?php endif ?>
+                        </td>
+                        <td>
+                            <?php if ($match->data->cm !== null) : ?>
+                                <?= I18N::translate('%s cM', I18N::number($match->data->cm, 1)) ?>
+                            <?php else : ?>
+                                <?= e($match->entry->value()) ?>
+                            <?php endif ?>
+                            <div class="small text-muted">
+                                <?php if ($match->data->segments !== null) : ?>
+                                    <?= I18N::translate('Segments: %s', I18N::number($match->data->segments)) ?><br>
+                                <?php endif ?>
+                                <?php if ($match->data->longest !== null) : ?>
+                                    <?= I18N::translate('Longest segment: %s cM', I18N::number($match->data->longest, 1)) ?>
+                                <?php endif ?>
+                            </div>
+                        </td>
+                        <td>
+                            <?php if ($match->kinship !== null) : ?>
+                                <?php $url = $match->other === null ? '' : $relationship_url($match->other) ?>
+                                <?php $label = $code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code) ?>
+                                <?php if ($url !== '') : ?>
+                                    <a href="<?= e($url) ?>"><?= e($label) ?></a>
+                                <?php else : ?>
+                                    <?= e($label) ?>
+                                <?php endif ?>
+                                <?php if ($match->commonAncestors !== []) : ?>
+                                    <div class="small text-muted">
+                                        <?= I18N::translate('Common ancestors:') ?>
+                                        <?= implode(', ', array_map(static fn (Individual $ancestor): string => '<a href="' . e($ancestor->url()) . '">' . $ancestor->fullName() . '</a>', $match->commonAncestors)) ?>
+                                    </div>
+                                <?php endif ?>
+                                <?php if ($match->kinship->multiple) : ?>
+                                    <div class="small text-muted"><?= I18N::translate('The two are related in more than one way of similar closeness, so the usual range does not apply.') ?></div>
+                                <?php elseif ($range !== null) : ?>
+                                    <div class="small text-muted">
+                                        <?= I18N::translate('Usual: %1$s cM (%2$s to %3$s)', I18N::number($range['average']), I18N::number($range['minimum']), I18N::number($range['maximum'])) ?>
+                                    </div>
+                                    <?php if ($match->kinship->distant) : ?>
+                                        <div class="small text-muted"><?= I18N::translate('The two are also related more distantly in another way.') ?></div>
+                                    <?php endif ?>
+                                    <?php if ($match->data->cm !== null && SharedCm::isWithinRange($code, $match->data->cm) === false) : ?>
+                                        <div class="small text-danger"><?= I18N::translate('The recorded value is outside this range. Check the relationship in the tree and the entry.') ?></div>
+                                    <?php endif ?>
+                                <?php endif ?>
+                            <?php elseif ($match->candidates !== []) : ?>
+                                <?= $match->other !== null ? I18N::translate('No common ancestor in the tree.') : '' ?>
+                                <div class="small text-muted">
+                                    <?= I18N::translate('This amount was reported for:') ?>
+                                    <?= e(implode('; ', array_map(RelationshipLabel::of(...), array_slice($match->candidates, 0, 6)))) ?>
+                                </div>
+                            <?php elseif ($match->other !== null) : ?>
+                                <?= I18N::translate('No common ancestor in the tree.') ?>
+                            <?php endif ?>
+                        </td>
+                        <td>
+                            <?php if ($match->commonX !== null) : ?>
+                                <?php if ($match->commonX !== []) : ?>
+                                    <?= I18N::translate('possible') ?>
+                                    <div class="small text-muted">
+                                        <?= I18N::translate('Nearest common X ancestor:') ?>
+                                        <a href="<?= e($match->commonX[0]->url()) ?>"><?= $match->commonX[0]->fullName() ?></a>
+                                    </div>
+                                <?php else : ?>
+                                    <?= I18N::translate('not possible according to the tree') ?>
+                                <?php endif ?>
+                                <?php if (($match->data->onX ?? 0) > 0) : ?>
+                                    <div class="small <?= $match->commonX === [] ? 'text-danger' : 'text-muted' ?>">
+                                        <?= I18N::translate('Recorded segments on the X chromosome: %s', I18N::number($match->data->onX)) ?>
+                                        <?php if ($match->commonX === []) : ?>
+                                            <?= I18N::translate('The tree shows no common X ancestor. Check the relationship.') ?>
+                                        <?php endif ?>
+                                    </div>
+                                <?php endif ?>
+                            <?php endif ?>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+        <p class="small text-muted">
+            <?= I18N::translate('The relationship is derived from the tree. The usual amounts are from the Shared cM Project 4.0 by Blaine T. Bettinger (CC BY 4.0). They are reported by test-takers and are a hint, not proof.') ?>
+        </p>
+    <?php endif ?>
+
     <p class="mt-4">
         <a href="<?= e($chart_url) ?>"><?= I18N::translate('DNA inheritance lines') ?></a>
-        <?php if ($can_edit) : ?>
-            <a class="btn btn-primary ms-3" href="<?= e($add_url) ?>"><?= I18N::translate('Add a DNA test') ?></a>
-        <?php endif ?>
+        <a class="ms-3" href="<?= e($testers_url) ?>"><?= I18N::translate('Who could take a test?') ?></a>
     </p>
+    <?php if ($can_edit) : ?>
+        <p>
+            <a class="btn btn-primary" href="<?= e($add_url) ?>"><?= I18N::translate('Add a DNA test') ?></a>
+            <a class="btn btn-primary ms-2" href="<?= e($match_url) ?>"><?= I18N::translate('Add a DNA match') ?></a>
+        </p>
+    <?php endif ?>
 </div>

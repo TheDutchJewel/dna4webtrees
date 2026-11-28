@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- DNA matches on the tab: shared cM, segments and longest segment, set against the relationship in the tree,
+  the usual range from the Shared cM Project, and whether X-DNA can be shared according to the tree.
+- Form to add a match with an individual in the tree or with somebody who is not in the tree.
+- Matches in the form of Gramps (association with a table of segments) are read.
+- Page "Who could take a test?" with the living individuals on a Y-DNA or mtDNA line.
+- The guard now also covers matches.
+
 ## 0.2.0 (unreleased)
 
 - Tab "DNA" on the page of an individual: DNA tests and haplogroups, and relatives on the same Y-DNA or mtDNA line.

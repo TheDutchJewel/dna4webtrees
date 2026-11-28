@@ -3,13 +3,11 @@
 declare(strict_types=1);
 
 use Dna4Webtrees\Dna\DnaEntry;
-use Dna4Webtrees\Dna\GedcomWriter;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
 
 /**
- * @var list<DnaEntry>       $entries
- * @var int                  $matches
+ * @var list<array{DnaEntry,string}> $proposals
  * @var array<string,string> $restrictions
  * @var string               $title
  * @var Tree                 $tree
@@ -21,16 +19,10 @@ use Fisharebest\Webtrees\Tree;
 
 <p>
     <?= I18N::translate('These DNA entries have no restriction. Everybody who can see the individual can see them.') ?>
-    <?= I18N::translate('The proposed restriction is: for a living individual the managers of the tree, otherwise its members. Nothing is changed until you confirm.') ?>
+    <?= I18N::translate('The proposed restriction is: for a living individual the managers of the tree, otherwise its members; for a match the managers unless both individuals are dead. Nothing is changed until you confirm.') ?>
 </p>
 
-<?php if ($matches > 0) : ?>
-    <p class="alert alert-info">
-        <?= I18N::translate('DNA matches recorded as an association: %s. GEDCOM has no restriction for associations, so they are not changed here.', I18N::number($matches)) ?>
-    </p>
-<?php endif ?>
-
-<?php if ($entries === []) : ?>
+<?php if ($proposals === []) : ?>
     <p class="alert alert-success"><?= I18N::translate('All DNA entries of this tree have a restriction.') ?></p>
 <?php else : ?>
     <form method="post">
@@ -44,13 +36,13 @@ use Fisharebest\Webtrees\Tree;
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($entries as $entry) : ?>
+                <?php foreach ($proposals as [$entry, $proposal]) : ?>
                     <?php $key = $entry->individual->xref() . ':' . $entry->fact->id() ?>
                     <tr>
                         <td><input class="form-check-input" type="checkbox" name="entries[]" value="<?= e($key) ?>" checked aria-label="<?= I18N::translate('Add the restriction') ?>"></td>
                         <td><a href="<?= e($entry->individual->url()) ?>"><?= $entry->individual->fullName() ?></a></td>
-                        <td><pre class="mb-0 small"><?= e(mb_strimwidth($entry->fact->gedcom(), 0, 200, '…')) ?></pre></td>
-                        <td><?= e($restrictions[GedcomWriter::defaultRestriction($entry->individual->isDead())]) ?></td>
+                        <td><pre class="mb-0 small"><?= e(implode("\n", array_slice(explode("\n", $entry->fact->gedcom()), 0, 2))) ?></pre></td>
+                        <td><?= e($restrictions[$proposal]) ?></td>
                     </tr>
                 <?php endforeach ?>
             </tbody>

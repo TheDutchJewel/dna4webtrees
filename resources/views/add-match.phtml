@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var Individual           $individual
+ * @var list<string>         $providers
+ * @var array<string,string> $restrictions
+ * @var string               $title
+ * @var Tree                 $tree
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p class="alert alert-warning">
+    <?= I18N::translate('A match always concerns a second person. Enter it only with the consent of both, and do not enter the full name of a living person who is not in the tree; initials are enough.') ?>
+    <?= I18N::translate('A match is restricted to the managers of the tree unless both individuals are in the tree and dead; then it is restricted to its members.') ?>
+</p>
+
+<form method="post" class="wt-page-options wt-page-options-dna4webtrees">
+    <div class="row mb-3">
+        <div class="col-sm-3 col-form-label wt-page-options-label"><?= I18N::translate('Individual') ?></div>
+        <div class="col-sm-9 wt-page-options-value">
+            <a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="other"><?= I18N::translate('Match') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/select-individual', ['name' => 'other', 'id' => 'other', 'individual' => null, 'tree' => $tree, 'required' => false]) ?>
+            <input class="form-control mt-1" type="text" name="name" maxlength="60" aria-label="<?= I18N::translate('Name or initials, if the match is not in the tree') ?>" placeholder="<?= I18N::translate('Name or initials, if the match is not in the tree') ?>">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="cm"><?= I18N::translate('Shared DNA') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <div class="input-group">
+                <input class="form-control" type="text" inputmode="decimal" id="cm" name="cm" maxlength="8" required>
+                <span class="input-group-text">cM</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="segments"><?= I18N::translate('Number of segments') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="form-control" type="text" inputmode="numeric" id="segments" name="segments" maxlength="4">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="longest"><?= I18N::translate('Longest segment') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <div class="input-group">
+                <input class="form-control" type="text" inputmode="decimal" id="longest" name="longest" maxlength="8">
+                <span class="input-group-text">cM</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="provider"><?= I18N::translate('Provider') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <select class="form-select" id="provider" name="provider">
+                <option value=""><?= I18N::translate('other') ?></option>
+                <?php foreach ($providers as $provider) : ?>
+                    <option value="<?= e($provider) ?>"><?= e($provider) ?></option>
+                <?php endforeach ?>
+            </select>
+            <input class="form-control mt-1" type="text" name="provider_other" maxlength="120" aria-label="<?= I18N::translate('Other provider') ?>" placeholder="<?= I18N::translate('Other provider') ?>">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="date"><?= I18N::translate('Date') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="form-control" type="text" id="date" name="date" maxlength="35" placeholder="2024">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="note"><?= I18N::translate('Note') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <textarea class="form-control" id="note" name="note" rows="3"></textarea>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="restriction"><?= I18N::translate('Visibility') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <select class="form-select" id="restriction" name="restriction">
+                <option value="" selected><?= I18N::translate('as described above') ?></option>
+                <?php foreach ($restrictions as $value => $label) : ?>
+                    <option value="<?= e($value) ?>"><?= e($label) ?></option>
+                <?php endforeach ?>
+            </select>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-sm-3 wt-page-options-label"></div>
+        <div class="col-sm-9 wt-page-options-value">
+            <button class="btn btn-primary" type="submit"><?= I18N::translate('save') ?></button>
+            <a class="btn btn-link" href="<?= e($individual->url()) ?>"><?= I18N::translate('cancel') ?></a>
+        </div>
+    </div>
+
+    <?= csrf_field() ?>
+</form>

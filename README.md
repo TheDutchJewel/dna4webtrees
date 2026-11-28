@@ -6,12 +6,13 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 - a chart that shows, for one individual, the lines along which Y-DNA, mitochondrial DNA and X-DNA are
   inherited: the ancestors the individual can have it from, and the descendants who can have it from them;
-- a tab "DNA" on the page of an individual with their DNA tests and haplogroups, and with the relatives who
-  according to the tree are on the same Y-DNA or mtDNA line.
+- a tab "DNA" on the page of an individual with their DNA tests and haplogroups, with the relatives who
+  according to the tree are on the same Y-DNA or mtDNA line, and with their DNA matches set against the
+  relationship in the tree.
 
 | | |
 |-|-|
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -91,6 +92,52 @@ so give the date of the result.
 haplogroups on one line begin with different letters the tab says so. That can point to a wrong relationship or a
 wrong entry, or to results of different depth.
 
+## DNA matches
+
+A match is the amount of DNA two people share, as a testing company reports it. Editors enter one with
+"Add a DNA match" on the tab. The module writes:
+
+```
+1 FACT 849.9
+2 TYPE DNA Match
+2 DATE 2024
+2 AGNC AncestryDNA
+2 _ASSO @I12@
+3 RELA DNA
+2 NOTE Segments: 25
+3 CONT Longest segment: 46.9
+2 RESN confidential
+```
+
+The value is the shared DNA in centimorgans. `_ASSO` links the other individual; webtrees then shows the entry at
+both. A match with somebody who is not in the tree has no `_ASSO` and a note line `Match: J. S.` instead. The
+number of segments and the longest segment are optional.
+
+The module also reads the form of Gramps and Gramps Web, an association `1 ASSO` with `2 RELA DNA` and the table
+of shared segments in the note. It takes the total, the number of segments and the longest segment from the
+table and tells whether a segment is on the X chromosome. It does not show or use the positions of the segments.
+
+For each match the tab shows:
+
+- the relationship in the tree, worked out from the nearest common ancestors through biological parents, with
+  the common ancestors and a link to the relationship chart of webtrees;
+- the amount usually shared for this relationship, and a note if the recorded amount is outside that range;
+- for a match without a relationship in the tree: the relationships for which this amount has been reported;
+- whether the two can share X-DNA according to the tree, with the nearest common X ancestor, and a note if a
+  segment on the X chromosome is recorded although the tree shows no common X ancestor.
+
+If two people are related in more than one way of similar closeness the usual range is not shown. A second,
+much more distant relationship is only noted.
+
+The usual amounts are from the [Shared cM Project 4.0](https://thegeneticgenealogist.com/2020/03/27/version-4-0-march-2020-update-to-the-shared-cm-project/)
+by Blaine T. Bettinger, published by the author under CC BY 4.0. They are reported by test-takers, do not allow
+for pedigree collapse or endogamy, and are a hint, not proof.
+
+"Who could take a test?" lists the living individuals on the Y-DNA and mtDNA line of an individual, as far as
+the user may see them, and marks those who have an entry for the line.
+
+Not part of the module: analysis of segments, a chromosome browser, clustering, raw data.
+
 ### Protection of DNA entries
 
 DNA information is sensitive and says something about relatives as well. The module protects it with the
@@ -102,8 +149,10 @@ tab, in exports with privacy, and for other modules. It keeps working if this mo
 - Entries from an import or from the normal editing have no restriction. Managers see a notice on the tab, and
   the control panel (Modules > DNA) shows the number per tree. A page lists these entries and adds the restriction
   after confirmation. Nothing is changed without confirmation, and an existing restriction is never replaced.
-- A DNA match recorded as an association (`ASSO` with `RELA DNA`) is counted but not changed, because GEDCOM 5.5.1
-  has no restriction below `ASSO`.
+- A match concerns two people. It is restricted to the managers unless both individuals are in the tree and
+  dead; then to the members. The form asks not to enter the full name of a living person who is not in the tree.
+- For a match in the form of Gramps the restriction is written below `ASSO`. GEDCOM 5.5.1 does not define `RESN`
+  there, but webtrees 2.2 applies it and keeps it when the entry is edited. Other programs may ignore the line.
 
 Whether a haplogroup or the mere fact of a test is "genetic data" under Article 9 GDPR has not been decided by any
 authority or court we could find. Publishing on a public website is not covered by the household exemption (CJEU,
@@ -145,4 +194,4 @@ composer test
 
 The rules are in `src/Inheritance/` and do not depend on webtrees. The tests check them against a complete
 pedigree, including the Fibonacci numbers for X ancestors. `src/Dna/Classifier.php` lists the forms of DNA entries
-the module recognises.
+the module recognises, `src/Dna/MatchData.php` the forms of a match.

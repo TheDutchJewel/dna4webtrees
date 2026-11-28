@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Inheritance\Lines;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var Individual                                                                                             $individual
+ * @var array<string,array{ancestor:Individual|null,living:list<array{Individual,bool}>,total:int}> $lines
+ * @var string                                                                                                 $title
+ */
+
+$headings = [
+    Lines::Y  => I18N::translate('Y-DNA (paternal line)'),
+    Lines::MT => I18N::translate('mtDNA (maternal line)'),
+];
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p>
+    <?= I18N::translate('A test of any living individual on a line shows the haplogroup of the whole line, including ancestors who can no longer be tested. Two tests from different branches of a line confirm the relationships in between.') ?>
+    <?= I18N::translate('This list is derived from the family tree. It shows only individuals that you are allowed to see.') ?>
+</p>
+
+<?php foreach ($lines as $line => $data) : ?>
+    <h3 class="h5 mt-4"><?= $headings[$line] ?></h3>
+
+    <?php if ($data['ancestor'] === null) : ?>
+        <p><?= I18N::translate('The tree has no ancestors on this line.') ?></p>
+    <?php else : ?>
+        <p>
+            <?= I18N::translate('Earliest known ancestor on this line:') ?>
+            <?php if ($data['ancestor']->canShowName()) : ?>
+                <a href="<?= e($data['ancestor']->url()) ?>"><?= $data['ancestor']->fullName() ?></a>
+            <?php else : ?>
+                <?= I18N::translate('Private') ?>
+            <?php endif ?>
+            ·
+            <?= I18N::translate('Individuals on this line in the tree: %s', I18N::number($data['total'])) ?>
+        </p>
+
+        <?php if ($data['living'] === []) : ?>
+            <p><?= I18N::translate('No living individual on this line is visible to you.') ?></p>
+        <?php else : ?>
+            <table class="table table-sm wt-facts-table">
+                <tbody>
+                    <?php foreach ($data['living'] as [$carrier, $has_entry]) : ?>
+                        <tr>
+                            <td><a href="<?= e($carrier->url()) ?>"><?= $carrier->fullName() ?></a></td>
+                            <td><?= $carrier->lifespan() ?></td>
+                            <td><?= $has_entry ? I18N::translate('has an entry for this line') : '' ?></td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        <?php endif ?>
+    <?php endif ?>
+<?php endforeach ?>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>

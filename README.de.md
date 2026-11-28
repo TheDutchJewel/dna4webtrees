@@ -6,12 +6,13 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 - ein Diagramm, das für eine Person die Vererbungslinien von Y-DNA, mitochondrialer DNA und X-DNA zeigt: die
   Vorfahren, von denen die Person sie haben kann, und die Nachkommen, die sie von ihr haben können;
-- ein Reiter "DNA" auf der Personenseite mit den DNA-Tests und Haplogruppen der Person und mit den Verwandten,
-  die nach dem Baum auf derselben Y-DNA- oder mtDNA-Linie liegen.
+- ein Reiter "DNA" auf der Personenseite mit den DNA-Tests und Haplogruppen der Person, mit den Verwandten, die
+  nach dem Baum auf derselben Y-DNA- oder mtDNA-Linie liegen, und mit ihren DNA-Treffern neben der Verwandtschaft
+  aus dem Baum.
 
 | | |
 |-|-|
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -93,6 +94,52 @@ und seiner Fassung ab, deshalb das Datum des Ergebnisses angeben.
 Beginnen Haplogruppen einer Linie mit verschiedenen Buchstaben, weist der Reiter darauf hin. Das kann an einer
 falschen Verwandtschaft oder einem falschen Eintrag liegen oder an unterschiedlich genauen Ergebnissen.
 
+## DNA-Treffer
+
+Ein Treffer ist die Menge an DNA, die zwei Personen teilen, so wie ein Testanbieter sie meldet. Bearbeiter tragen
+ihn im Reiter über "DNA-Treffer eintragen" ein. Das Modul schreibt:
+
+```
+1 FACT 849.9
+2 TYPE DNA Match
+2 DATE 2024
+2 AGNC AncestryDNA
+2 _ASSO @I12@
+3 RELA DNA
+2 NOTE Segments: 25
+3 CONT Longest segment: 46.9
+2 RESN confidential
+```
+
+Der Wert ist die gemeinsame DNA in Centimorgan. `_ASSO` verweist auf die andere Person; webtrees zeigt den Eintrag
+dann bei beiden. Ein Treffer mit jemandem, der nicht im Baum steht, hat kein `_ASSO` und stattdessen die
+Notizzeile `Match: J. S.`. Segmentzahl und längstes Segment sind freiwillig.
+
+Das Modul liest auch die Schreibweise von Gramps und Gramps Web, eine Verbindung `1 ASSO` mit `2 RELA DNA` und der
+Tabelle der gemeinsamen Segmente in der Notiz. Es nimmt Summe, Segmentzahl und längstes Segment aus der Tabelle
+und stellt fest, ob ein Segment auf dem X-Chromosom liegt. Die Positionen der Segmente zeigt und nutzt es nicht.
+
+Zu jedem Treffer zeigt der Reiter:
+
+- die Verwandtschaft im Baum, ermittelt aus den nächsten gemeinsamen Vorfahren über leibliche Eltern, mit den
+  gemeinsamen Vorfahren und einem Verweis auf das Verwandtschaftsdiagramm von webtrees;
+- die für diese Verwandtschaft übliche Menge und einen Hinweis, wenn der eingetragene Wert außerhalb liegt;
+- bei einem Treffer ohne Verwandtschaft im Baum: die Verwandtschaften, für die dieser Wert gemeldet wurde;
+- ob die beiden nach dem Baum X-DNA teilen können, mit dem nächsten gemeinsamen X-Vorfahren, und einen Hinweis,
+  wenn ein Segment auf dem X-Chromosom eingetragen ist, der Baum aber keinen gemeinsamen X-Vorfahren zeigt.
+
+Sind zwei Personen auf mehreren Wegen ähnlich nah verwandt, entfällt der übliche Bereich. Eine zweite, viel
+entferntere Verwandtschaft wird nur vermerkt.
+
+Die üblichen Werte stammen aus dem [Shared cM Project 4.0](https://thegeneticgenealogist.com/2020/03/27/version-4-0-march-2020-update-to-the-shared-cm-project/)
+von Blaine T. Bettinger, vom Autor unter CC BY 4.0 veröffentlicht. Sie sind von Getesteten gemeldet,
+berücksichtigen weder Ahnenschwund noch Endogamie und sind ein Hinweis, kein Beweis.
+
+"Wer könnte testen?" nennt die lebenden Personen auf der Y-DNA- und der mtDNA-Linie einer Person, soweit der
+Benutzer sie sehen darf, und kennzeichnet, wer schon einen Eintrag für die Linie hat.
+
+Nicht Teil des Moduls: Auswertung von Segmenten, Chromosomen-Ansicht, Clustering, Rohdaten.
+
 ### Schutz der DNA-Einträge
 
 DNA-Angaben sind sensibel und sagen auch etwas über Verwandte aus. Das Modul schützt sie mit dem
@@ -105,8 +152,12 @@ Tatsachen, im Export mit Datenschutz und für andere Module. Er wirkt weiter, we
   Hinweis im Reiter, und die Verwaltung (Module > DNA) nennt die Zahl je Baum. Eine Seite listet diese Einträge und
   setzt die Beschränkung nach Bestätigung. Ohne Bestätigung wird nichts geändert, und eine vorhandene Beschränkung
   wird nie ersetzt.
-- Ein DNA-Treffer, der über eine verbundene Person eingetragen ist (`ASSO` mit `RELA DNA`), wird gezählt, aber nicht
-  geändert, weil GEDCOM 5.5.1 unter `ASSO` keine Beschränkung kennt.
+- Ein Treffer betrifft zwei Personen. Er ist auf die Verwalter beschränkt, außer beide Personen stehen im Baum und
+  sind verstorben; dann auf die Mitglieder. Das Formular bittet darum, bei einer lebenden Person außerhalb des
+  Baums nicht den vollen Namen einzutragen.
+- Bei einem Treffer in der Schreibweise von Gramps wird die Beschränkung unter `ASSO` geschrieben. GEDCOM 5.5.1
+  sieht `RESN` dort nicht vor, webtrees 2.2 wendet sie aber an und erhält sie beim Bearbeiten. Andere Programme
+  übergehen die Zeile möglicherweise.
 
 Ob eine Haplogruppe oder die bloße Tatsache eines Tests "genetische Daten" nach Art. 9 DSGVO sind, hat keine
 Behörde und kein Gericht entschieden, soweit wir es finden konnten. Die Veröffentlichung auf einer öffentlichen
@@ -149,4 +200,4 @@ composer test
 
 Die Regeln liegen in `src/Inheritance/` und hängen nicht von webtrees ab. Die Tests prüfen sie an einem
 lückenlosen Stammbaum, auch die Fibonacci-Zahlen der X-Vorfahren. `src/Dna/Classifier.php` nennt die
-Schreibweisen von DNA-Einträgen, die das Modul erkennt.
+Schreibweisen von DNA-Einträgen, die das Modul erkennt, `src/Dna/MatchData.php` die eines Treffers.

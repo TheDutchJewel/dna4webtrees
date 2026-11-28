@@ -3,22 +3,32 @@
 declare(strict_types=1);
 
 return [
-    'DNA inheritance lines'       => 'DNA-Vererbungslinien',
-    'DNA inheritance lines of %s' => 'DNA-Vererbungslinien von %s',
-    'Shows from which ancestors an individual can have Y-DNA, mitochondrial DNA and X-DNA, and which descendants can have it from them.'
-        => 'Zeigt, von welchen Vorfahren eine Person Y-DNA, mitochondriale DNA und X-DNA haben kann und welche Nachkommen sie von ihr haben können.',
-    'Line'                        => 'Linie',
-    'Direction'                   => 'Richtung',
-    'Y-DNA (paternal line)'       => 'Y-DNA (väterliche Linie)',
-    'mtDNA (maternal line)'       => 'mtDNA (mütterliche Linie)',
-    'X-DNA'                       => 'X-DNA',
-    'Start individual'            => 'Ausgangsperson',
-    'Generation %s'               => 'Generation %s',
+    'DNA inheritance lines'
+        => 'DNA-Vererbungslinien',
+    'DNA inheritance lines of %s'
+        => 'DNA-Vererbungslinien von %s',
+    'Line'
+        => 'Linie',
+    'Direction'
+        => 'Richtung',
+    'Y-DNA (paternal line)'
+        => 'Y-DNA (väterliche Linie)',
+    'mtDNA (maternal line)'
+        => 'mtDNA (mütterliche Linie)',
+    'X-DNA'
+        => 'X-DNA',
+    'Start individual'
+        => 'Ausgangsperson',
+    'Generation %s'
+        => 'Generation %s',
     '%1$s of %2$s possible X ancestors are in the tree'
         => '%1$s von %2$s möglichen X-Vorfahren stehen im Baum',
-    'Descendants on this line: %s' => 'Nachkommen auf dieser Linie: %s',
-    'The tree has no ancestors on this line.'   => 'Der Baum enthält auf dieser Linie keine Vorfahren.',
-    'The tree has no descendants on this line.' => 'Der Baum enthält auf dieser Linie keine Nachkommen.',
+    'Descendants on this line: %s'
+        => 'Nachkommen auf dieser Linie: %s',
+    'The tree has no ancestors on this line.'
+        => 'Der Baum enthält auf dieser Linie keine Vorfahren.',
+    'The tree has no descendants on this line.'
+        => 'Der Baum enthält auf dieser Linie keine Nachkommen.',
     'The line ends here: the parents are not recorded as biological parents.'
         => 'Die Linie endet hier: Die Eltern sind nicht als leibliche Eltern eingetragen.',
     'The line ends here: the sex is not recorded.'
@@ -97,8 +107,6 @@ return [
         => 'Dieser Baum enthält DNA-Einträge ohne Beschränkung: %s. Jeder, der die Person sehen kann, sieht auch sie.',
     'These DNA entries have no restriction. Everybody who can see the individual can see them.'
         => 'Diese DNA-Einträge haben keine Beschränkung. Jeder, der die Person sehen kann, sieht auch sie.',
-    'The proposed restriction is: for a living individual the managers of the tree, otherwise its members. Nothing is changed until you confirm.'
-        => 'Vorgeschlagen wird: bei einer lebenden Person die Verwalter des Baums, sonst seine Mitglieder. Geändert wird erst, wenn Sie bestätigen.',
     'Check the entries'
         => 'Einträge prüfen',
     'Proposed restriction'
@@ -111,10 +119,102 @@ return [
         => 'Beschränkungen hinzugefügt: %s',
     'All DNA entries of this tree have a restriction.'
         => 'Alle DNA-Einträge dieses Baums haben eine Beschränkung.',
-    'DNA matches recorded as an association'
-        => 'DNA-Treffer über eine verbundene Person',
-    'DNA matches recorded as an association: %s. GEDCOM has no restriction for associations, so they are not changed here.'
-        => 'DNA-Treffer, die über eine verbundene Person eingetragen sind: %s. GEDCOM kennt dafür keine Beschränkung, deshalb werden sie hier nicht geändert.',
     'DNA entries are protected by a restriction at the entry itself. The module adds it to every entry it creates. Entries that come from an import or from the normal editing have none until it is added here.'
         => 'DNA-Einträge werden durch eine Beschränkung am Eintrag selbst geschützt. Das Modul setzt sie an jedem Eintrag, den es anlegt. Einträge aus einem Import oder aus der normalen Bearbeitung haben keine, bis sie hier hinzugefügt wird.',
+    'Add a DNA match'
+        => 'DNA-Treffer eintragen',
+    'The DNA match has been added.'
+        => 'Der DNA-Treffer wurde eingetragen.',
+    'A match always concerns a second person. Enter it only with the consent of both, and do not enter the full name of a living person who is not in the tree; initials are enough.'
+        => 'Ein Treffer betrifft immer eine zweite Person. Tragen Sie ihn nur mit Zustimmung beider ein, und schreiben Sie bei einer lebenden Person, die nicht im Baum steht, nicht den vollen Namen; Initialen genügen.',
+    'A match is restricted to the managers of the tree unless both individuals are in the tree and dead; then it is restricted to its members.'
+        => 'Ein Treffer ist auf die Verwalter des Baums beschränkt, außer beide Personen stehen im Baum und sind verstorben; dann ist er auf seine Mitglieder beschränkt.',
+    'A match needs the shared cM and either an individual from the tree or a name.'
+        => 'Ein Treffer braucht die gemeinsamen cM und entweder eine Person aus dem Baum oder einen Namen.',
+    'as described above'
+        => 'wie oben beschrieben',
+    'A test of any living individual on a line shows the haplogroup of the whole line, including ancestors who can no longer be tested. Two tests from different branches of a line confirm the relationships in between.'
+        => 'Der Test einer beliebigen lebenden Person einer Linie zeigt die Haplogruppe der ganzen Linie, auch der Vorfahren, die nicht mehr getestet werden können. Zwei Tests aus verschiedenen Zweigen einer Linie bestätigen die Verwandtschaften dazwischen.',
+    'This list is derived from the family tree. It shows only individuals that you are allowed to see.'
+        => 'Diese Liste ist aus dem Stammbaum abgeleitet. Sie zeigt nur Personen, die Sie sehen dürfen.',
+    'Who could take a test?'
+        => 'Wer könnte testen?',
+    'Earliest known ancestor on this line:'
+        => 'Frühester bekannter Vorfahr dieser Linie:',
+    'Individuals on this line in the tree: %s'
+        => 'Personen dieser Linie im Baum: %s',
+    'No living individual on this line is visible to you.'
+        => 'Für Sie ist keine lebende Person dieser Linie sichtbar.',
+    'has an entry for this line'
+        => 'hat einen Eintrag für diese Linie',
+    'DNA matches'
+        => 'DNA-Treffer',
+    'Match'
+        => 'Treffer',
+    'Shared DNA'
+        => 'Gemeinsame DNA',
+    'Relationship in the tree'
+        => 'Verwandtschaft im Baum',
+    'not in the tree'
+        => 'nicht im Baum',
+    '%s cM'
+        => '%s cM',
+    'Segments: %s'
+        => 'Segmente: %s',
+    'Longest segment'
+        => 'Längstes Segment',
+    'Longest segment: %s cM'
+        => 'Längstes Segment: %s cM',
+    'Number of segments'
+        => 'Zahl der Segmente',
+    'Name or initials, if the match is not in the tree'
+        => 'Name oder Initialen, wenn der Treffer nicht im Baum steht',
+    'Direct line'
+        => 'Direkte Linie',
+    'Common ancestors:'
+        => 'Gemeinsame Vorfahren:',
+    'The two are related in more than one way of similar closeness, so the usual range does not apply.'
+        => 'Die beiden sind auf mehreren Wegen ähnlich nah verwandt, deshalb gilt der übliche Bereich nicht.',
+    'Usual: %1$s cM (%2$s to %3$s)'
+        => 'Üblich: %1$s cM (%2$s bis %3$s)',
+    'The recorded value is outside this range. Check the relationship in the tree and the entry.'
+        => 'Der eingetragene Wert liegt außerhalb dieses Bereichs. Prüfen Sie die Verwandtschaft im Baum und den Eintrag.',
+    'No common ancestor in the tree.'
+        => 'Kein gemeinsamer Vorfahr im Baum.',
+    'This amount was reported for:'
+        => 'Dieser Wert wurde gemeldet für:',
+    'possible'
+        => 'möglich',
+    'not possible according to the tree'
+        => 'nach dem Baum nicht möglich',
+    'Nearest common X ancestor:'
+        => 'Nächster gemeinsamer X-Vorfahr:',
+    'Recorded segments on the X chromosome: %s'
+        => 'Eingetragene Segmente auf dem X-Chromosom: %s',
+    'The tree shows no common X ancestor. Check the relationship.'
+        => 'Der Baum zeigt keinen gemeinsamen X-Vorfahren. Prüfen Sie die Verwandtschaft.',
+    'The relationship is derived from the tree. The usual amounts are from the Shared cM Project 4.0 by Blaine T. Bettinger (CC BY 4.0). They are reported by test-takers and are a hint, not proof.'
+        => 'Die Verwandtschaft ist aus dem Baum abgeleitet. Die üblichen Werte stammen aus dem Shared cM Project 4.0 von Blaine T. Bettinger (CC BY 4.0). Sie sind von Getesteten gemeldet und ein Hinweis, kein Beweis.',
+    'The proposed restriction is: for a living individual the managers of the tree, otherwise its members; for a match the managers unless both individuals are dead. Nothing is changed until you confirm.'
+        => 'Vorgeschlagen wird: bei einer lebenden Person die Verwalter des Baums, sonst seine Mitglieder; bei einem Treffer die Verwalter, außer beide Personen sind verstorben. Geändert wird erst, wenn Sie bestätigen.',
+    'Parent or child'
+        => 'Elternteil oder Kind',
+    'Grandparent or grandchild'
+        => 'Großelternteil oder Enkel',
+    'Great-grandparent or great-grandchild'
+        => 'Urgroßelternteil oder Urenkel',
+    'Aunt, uncle, niece or nephew'
+        => 'Tante, Onkel, Nichte oder Neffe',
+    'Great-aunt, great-uncle, great-niece or great-nephew'
+        => 'Großtante, Großonkel, Großnichte oder Großneffe',
+    'Great-great-aunt, great-great-uncle or their counterpart'
+        => 'Urgroßtante, Urgroßonkel oder deren Gegenstück',
+    'Half: %s'
+        => 'Halb: %s',
+    'Cousin of degree %s'
+        => 'Cousin %s. Grades',
+    'Cousin of degree %1$s, %2$s generations removed'
+        => 'Cousin %1$s. Grades, um %2$s Generationen versetzt',
+    'The two are also related more distantly in another way.'
+        => 'Die beiden sind außerdem auf einem weiteren Weg entfernter verwandt.',
 ];

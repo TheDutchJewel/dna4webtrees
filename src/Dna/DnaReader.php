@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees\Dna;
 
+use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Dna4Webtrees\WebtreesPedigree;
 use Fisharebest\Webtrees\DB;
@@ -121,8 +122,146 @@ final class DnaReader
     }
 
     /**
+     * The matches of an individual that the current user may see: those recorded at the individual
+     * and those recorded at the other individual of the match.
+     *
+     * @return list<MatchView>
+     */
+    public function matches(Individual $individual): array
+    {
+        $pedigree = new WebtreesPedigree($this->tree);
+        $views    = [];
+
+        foreach ($this->entries($individual) as $entry) {
+            if ($entry->kind === Classifier::MATCH) {
+                $data    = MatchData::fromGedcom($this->gedcomWithNote($entry));
+                $views[] = $this->matchView($pedigree, $individual, $entry, $data, $data->xref);
+            }
+        }
+
+        foreach ($this->individualsWithDna() as $other) {
+            if ($other->xref() === $individual->xref()) {
+                continue;
+            }
+
+            foreach ($this->entries($other) as $entry) {
+                if ($entry->kind === Classifier::MATCH) {
+                    $data = MatchData::fromGedcom($this->gedcomWithNote($entry));
+
+                    if ($data->xref === $individual->xref()) {
+                        $views[] = $this->matchView($pedigree, $individual, $entry, $data, $other->xref());
+                    }
+                }
+            }
+        }
+
+        return $views;
+    }
+
+    /**
+     * The other individual of a match, or null if they are not in the tree.
+     */
+    public function matchPartner(DnaEntry $entry): Individual|null
+    {
+        $xref = MatchData::fromGedcom($entry->fact->gedcom())->xref;
+
+        return $xref === null ? null : Registry::individualFactory()->make($xref, $this->tree);
+    }
+
+    private function matchView(WebtreesPedigree $pedigree, Individual $individual, DnaEntry $entry, MatchData $data, string|null $other_xref): MatchView
+    {
+        $other = $other_xref === null ? null : Registry::individualFactory()->make($other_xref, $this->tree);
+
+        if ($other instanceof Individual && !$other->canShowName()) {
+            $other = null;
+        }
+
+        $kinship  = null;
+        $common   = [];
+        $common_x = null;
+
+        if ($other instanceof Individual) {
+            $kinship  = Kinship::between($pedigree, $individual->xref(), $other->xref());
+            $common   = $kinship === null ? [] : $this->visible($kinship->ancestors);
+            $common_x = $this->visible($this->commonXAncestors($pedigree, $individual->xref(), $other->xref()));
+        }
+
+        $candidates = $kinship === null && $data->cm !== null ? SharedCm::relationshipsFor($data->cm) : [];
+
+        return new MatchView($entry, $data, $other, $kinship, $common, $common_x, $candidates);
+    }
+
+    /**
+     * Individuals from whom both can have X-DNA according to the tree, the nearest first.
+     * Each of the two counts as their own "ancestor", so a mother and her son have her in common.
+     *
+     * @return list<string>
+     */
+    private function commonXAncestors(WebtreesPedigree $pedigree, string $first, string $second): array
+    {
+        $rules = new Lines($pedigree);
+        $sets  = [];
+
+        foreach ([$first, $second] as $index => $id) {
+            foreach ($rules->ancestors($id, Lines::X, Kinship::GENERATIONS) as $generation => $entries) {
+                foreach ($entries as $entry) {
+                    $sets[$index][$entry->id] ??= $generation;
+                }
+            }
+        }
+
+        $common = array_intersect_key($sets[0] ?? [], $sets[1] ?? []);
+
+        foreach ($common as $id => $generation) {
+            $common[$id] = $generation + $sets[1][$id];
+        }
+
+        asort($common);
+
+        return array_map(strval(...), array_keys($common));
+    }
+
+    /**
+     * @param list<string> $xrefs
+     *
+     * @return list<Individual>
+     */
+    private function visible(array $xrefs): array
+    {
+        $individuals = [];
+
+        foreach ($xrefs as $xref) {
+            $individual = Registry::individualFactory()->make($xref, $this->tree);
+
+            if ($individual instanceof Individual && $individual->canShowName()) {
+                $individuals[] = $individual;
+            }
+        }
+
+        return $individuals;
+    }
+
+    /**
+     * The GEDCOM of an entry. A note that is a link to a shared note is replaced by its text.
+     */
+    private function gedcomWithNote(DnaEntry $entry): string
+    {
+        $gedcom = $entry->fact->gedcom();
+
+        if (preg_match('/\n2 NOTE @([^@]+)@/', $gedcom, $match) === 1) {
+            $note = Registry::noteFactory()->make($match[1], $this->tree);
+
+            if ($note !== null && $note->canShow()) {
+                $text   = str_replace("\n", "\n3 CONT ", str_replace("\r", '', $note->getNote()));
+                $gedcom = str_replace($match[0], "\n2 NOTE " . $text, $gedcom);
+            }
+        }
+
+        return $gedcom;
+    }
+
+    /**
      * Entries without a restriction notice, for the managers of the tree.
-     * Matches (ASSO with RELA DNA) are returned as well; GEDCOM 5.5.1 has no RESN for them.
      *
      * @return list<DnaEntry>
      */

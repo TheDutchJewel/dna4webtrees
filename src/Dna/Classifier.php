@@ -20,6 +20,11 @@ namespace Dna4Webtrees\Dna;
  *   1 FACT DNA Connection …    free text that names DNA (webtrees forum)
  *   1 _DNA …                   custom tag of RootsMagic and Family Tree Maker
  *
+ *   1 FACT 849.9               a match, the form this module writes
+ *   2 TYPE DNA Match
+ *   2 _ASSO @I2@               the other individual, if they are in the tree
+ *   3 RELA DNA
+ *
  *   1 ASSO @I2@                a match with another individual (Gramps)
  *   2 RELA DNA
  */
@@ -38,12 +43,14 @@ final class Classifier
     public const TYPE_TEST          = 'DNA Test';
     public const TYPE_Y_HAPLOGROUP  = 'Y-DNA Haplogroup';
     public const TYPE_MT_HAPLOGROUP = 'mtDNA Haplogroup';
+    public const TYPE_MATCH         = 'DNA Match';
 
     // The level 1 tags in which DNA information can be found.
     public const TAGS = ['EVEN', 'FACT', '_DNA', 'ASSO', '_ASSO'];
 
     private const TYPES = [
         'dna test'         => self::TEST,
+        'dna match'        => self::MATCH,
         'y-dna haplogroup' => self::Y_HAPLOGROUP,
         'ydna haplogroup'  => self::Y_HAPLOGROUP,
         'mtdna haplogroup' => self::MT_HAPLOGROUP,
