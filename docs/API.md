@@ -3,7 +3,7 @@
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
 these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0, level 5 since
 0.14.0, level 6 since 0.15.0, level 7 since
-0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0.
+0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0, level 11 since 0.20.0.
 
 ## Conventions
 
@@ -82,7 +82,10 @@ An entry (test, haplogroup, other DNA entry):
 ```
 
 `kind` is one of `test`, `y-haplogroup`, `mt-haplogroup`, `y-other`, `mt-other`, `autosomal`, `other`.
-`calculated` is null unless the value is a list of SNPs and the YFull tree has been fetched.
+`calculated` is null unless the value is a list of SNPs and the YFull tree has been fetched. Since level 11 also for
+a list of mtDNA mutations (entries on the maternal line); `match` is then the agreement in percent (HaploGrep
+method), and `unknown` lists the mutations the clade does not explain. `ApiInfo` has `mtreeMutations`: whether the
+mtDNA tree was fetched with 0.20.0 or later, which is needed for this.
 `restriction` (`confidential`, `privacy`, `none` or empty) is given only to users who can change the entry.
 Since level 2 an entry has `links`, a list of `site` and `url` with pages about the haplogroup on other websites.
 
@@ -125,11 +128,11 @@ A match:
 - `candidates` lists, for a match without a relationship in the tree, the relationships for which this amount
   has been reported, as `code` and `text`.
 - `segmentsOnX` is null if no table of segments is recorded.
+- `provider` and `date` come from `AGNC` and `DATE`, for a match in the form of Gramps from the note lines
+  `Provider:` and `Date:` (since 0.20.0).
 - `sharedCmUrl` (since level 2) is the address of the Shared cM tool at DNA Painter with this amount, or null.
 - `estimate` (since level 7) is null unless the number of segments is recorded and the model applies (not above
   2300 cM). Else: `model` (`ersa-recent-ancestry`, Huff et al. 2011), the figures used (`segments`, `cm`,
-- `provider` and `date` come from `AGNC` and `DATE`, for a match in the form of Gramps from the note lines
-  `Provider:` and `Date:` (since 0.20.0).
   `threshold`), `degrees` as a list of `degree`, `orMore` (true for the ninth degree, which stands for all more
   distant ones) and `probability`, `treeDegree` (the degree of the relationship in the tree, or null),
   `treeRatio` (since level 9: n in "1 : n", how many times more likely the most likely degree is than the
@@ -151,7 +154,7 @@ the module unless `restriction` is given.
 
 | Action | Fields |
 |-|-|
-| `ApiAddTest` | `test_type` (`Autosomal`, `Y-DNA`, `mtDNA`), `provider`, `date`, `haplogroup`, `note`, `restriction` |
+| `ApiAddTest` | `test_type` (`Autosomal`, `Y-DNA`, `mtDNA`), `provider`, `date`, `haplogroup`, `mutations` (since level 11, mtDNA only: stored for managers only; fills `haplogroup` if empty), `note`, `restriction` |
 | `ApiAddMatch` | `other` (XREF) or `name`, `cm`, `segments`, `longest`, `provider`, `date`, `note`, `table`, `shared`, `restriction` |
 
 `table` takes the lines of one match from the segment file of a testing company. `shared` (since level 6) takes

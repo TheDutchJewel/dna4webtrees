@@ -126,6 +126,16 @@ das Modul zweierlei:
 - Manche Tests liefern statt einer Y-DNA-Haplogruppe eine Liste getesteter SNPs, zum Beispiel
   `M269+, U106+, Z381+, Z301-` (die Schreibweise von Gramps Web). Das Modul bestimmt zu einer solchen Liste den Zweig
   und zeigt ihn mit der Fassung des Baums.
+- Ebenso bestimmt es zu einer Liste von mtDNA-Mutationen die Haplogruppe: den Unterschieden zur rCRS, wie
+  FamilyTreeDNA sie angibt (`73G 263G 315.1C 16519C`), oder zur RSRS mit der ursprünglichen Base (`A769G C152T!`).
+  Das Verfahren ist das von HaploGrep, das auch YFull verwendet: Kulczynski-Maß über gewichtete Unterschiede zur
+  rCRS, die Gewichte nach der Formel von HaploGrep aus der Häufigkeit im Baum von YFull, unsichere Stellen wie
+  309.1C, 315.1C und 16519C ausgelassen. Angezeigt werden der Zweig, die Übereinstimmung in Prozent und die
+  Mutationen, die der Zweig nicht erklärt. Die rCRS stammt von NCBI (NC_012920.1, ohne Einschränkungen).
+  Eine Mutationsliste kann Hinweise auf Erbkrankheiten enthalten. Das Formular "DNA-Test eintragen" speichert sie
+  deshalb immer nur für Verwalter sichtbar; der Wächter schlägt für vorhandene Listen dasselbe vor. Die daraus
+  berechnete Haplogruppe wird als eigener Eintrag mit der gewählten Sichtbarkeit gespeichert. Nach dem Aktualisieren
+  auf 0.20.0 die Bäume einmal neu laden.
 - Es ordnet eingetragene Haplogruppen in den Baum ein. Zwei Einträge einer väterlichen oder mütterlichen Linie
   widersprechen sich, wenn keiner der beiden Zweige über dem anderen liegt. So werden R-U106 gegen R-L21 und H1a1
   gegen H3 erkannt. Ohne die Bäume und bei Namen, die die Bäume nicht kennen, wird nur der Anfangsbuchstabe

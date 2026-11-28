@@ -26,6 +26,8 @@ final class YTreeIndex
 
     private const NODES_FILE = '-nodes.json';
     private const SNPS_FILE  = '-snps.txt';
+    // Only for mtDNA: the mutations of each clade, one line per clade with its number, for MtClade.
+    private const MUTATIONS_FILE = '-mutations.txt';
 
     /** @var array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>}|null */
     private array|null $nodes = null;
@@ -71,6 +73,7 @@ final class YTreeIndex
         $tmrca   = [];
         $snps    = [];
         $number  = 0;
+        $mutations = '';
 
         // Walk the tree without recursion; it is deep.
         $stack = [[$tree, -1]];
@@ -83,6 +86,10 @@ final class YTreeIndex
             $parents[]       = $parent;
             $formed[]        = is_numeric($node['formed'] ?? null) ? (int) $node['formed'] : null;
             $tmrca[]         = is_numeric($node['tmrca'] ?? null) ? (int) $node['tmrca'] : null;
+
+            if ($tree_name === self::MT && trim((string) ($node['snps'] ?? '')) !== '') {
+                $mutations .= $index . "\t" . str_replace(["\t", "\n", "\r"], ' ', (string) $node['snps']) . "\n";
+            }
 
             foreach (explode(',', (string) ($node['snps'] ?? '')) as $snp) {
                 $snp = trim($snp);
@@ -128,7 +135,50 @@ final class YTreeIndex
             throw new RuntimeException('Cannot write the tree.');
         }
 
+        if ($tree_name === self::MT && file_put_contents($directory . $tree_name . self::MUTATIONS_FILE, $mutations) === false) {
+            throw new RuntimeException('Cannot write the tree.');
+        }
+
         return ['clades' => count($names), 'snps' => $number];
+    }
+
+    /**
+     * Has the tree been fetched with the mutations of each clade? Only the tree of mtDNA has them, since 0.20.0.
+     */
+    public function hasMutations(): bool
+    {
+        return is_file($this->directory . $this->name . self::MUTATIONS_FILE);
+    }
+
+    /**
+     * @return array<int,string> Clade => its mutations as in the YFull tree, comma separated
+     */
+    public function mutations(): array
+    {
+        $mutations = [];
+
+        foreach (file($this->directory . $this->name . self::MUTATIONS_FILE, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            [$node, $list] = array_pad(explode("\t", $line, 2), 2, '');
+            $mutations[(int) $node] = $list;
+        }
+
+        return $mutations;
+    }
+
+    /**
+     * @return list<int> The parent of each clade, -1 for the root
+     */
+    public function parents(): array
+    {
+        return $this->nodes()['parents'];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function names(): array
+    {
+        return $this->nodes()['names'];
     }
 
     public function version(): string

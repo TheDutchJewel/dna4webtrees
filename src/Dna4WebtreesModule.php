@@ -14,6 +14,7 @@ use Dna4Webtrees\Dna\MatchData;
 use Dna4Webtrees\Dna\MatchList;
 use Dna4Webtrees\Dna\SegmentTable;
 use Dna4Webtrees\Dna\Triangulation;
+use Dna4Webtrees\Haplo\MtReference;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Fisharebest\Webtrees\Auth;
@@ -65,7 +66,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.19.0';
+    public const VERSION = '0.20.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -335,7 +336,8 @@ class Dna4WebtreesModule extends AbstractModule implements
     /**
      * Add a test, and a haplogroup for Y-DNA and mtDNA. Used by the form and by the JSON route.
      *
-     * @param array<mixed> $input Fields test_type, provider, provider_other, date, haplogroup, note, restriction
+     * @param array<mixed> $input Fields test_type, provider, provider_other, date, haplogroup, mutations, note,
+     *                            restriction
      *
      * @return string|null An error code, or null if the entries were added
      */
@@ -362,9 +364,37 @@ class Dna4WebtreesModule extends AbstractModule implements
             $provider = $text('provider');
         }
 
+        // A list of mtDNA mutations is checked before anything is written.
+        $mutations = null;
+
+        if (trim($text('mutations')) !== '') {
+            $parsed = MtReference::parse($text('mutations'));
+
+            if ($test_type !== GedcomWriter::TEST_MT) {
+                return 'mutations-only-mtdna';
+            }
+
+            if ($parsed === null || $parsed['variants'] === []) {
+                return 'mutations-unreadable';
+            }
+
+            $mutations = MtReference::normalised($parsed['variants']);
+        }
+
         $individual->createFact(GedcomWriter::test($test_type, $text('date'), $provider, $text('note'), $restriction), true);
 
-        $fact = GedcomWriter::haplogroup($test_type, $text('haplogroup'), $text('date'), $provider, $restriction);
+        $haplogroup = $text('haplogroup');
+
+        if ($mutations !== null) {
+            $individual->createFact(GedcomWriter::mtMutations($mutations, $text('date'), $provider), true);
+
+            // The haplogroup says nothing about health; it gets the restriction chosen for the other entries.
+            if (trim($haplogroup) === '') {
+                $haplogroup = YTreeStore::mtLine()->calculated($mutations)?->clade ?? '';
+            }
+        }
+
+        $fact = GedcomWriter::haplogroup($test_type, $haplogroup, $text('date'), $provider, $restriction);
 
         if ($fact !== '') {
             $individual->createFact($fact, true);
@@ -489,6 +519,8 @@ class Dna4WebtreesModule extends AbstractModule implements
             'table-unreadable'      => I18N::translate('The table of segments could not be read. It needs one line per segment with chromosome, start, end and cM.'),
             'table-several-matches' => I18N::translate('The table contains segments of several matches. Paste only the lines of one match.'),
             'match-incomplete'      => I18N::translate('A match needs the shared cM and either an individual from the tree or a name.'),
+            'mutations-unreadable'  => I18N::translate('The list of mutations could not be read. It needs positions with the base, for example 263G 315.1C 16519C, or with the ancestral base, for example A769G.'),
+            'mutations-only-mtdna'  => I18N::translate('A list of mutations belongs to an mtDNA test.'),
             default                 => I18N::translate('The entry could not be saved.'),
         };
     }
@@ -1032,6 +1064,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'mtree_clades'  => $mt_index?->count() ?? 0,
             'mtree_source'  => YTreeStore::MT_SOURCE,
             'mtree_version' => $mt_index?->version() ?? '',
+            'mtree_mutations' => $mt_index?->hasMutations() ?? false,
         ]);
     }
 
@@ -1099,6 +1132,11 @@ class Dna4WebtreesModule extends AbstractModule implements
      */
     private function proposedRestriction(DnaReader $reader, DnaEntry $entry): string
     {
+        // A list of mtDNA mutations can show traits of health.
+        if ($entry->kind === Classifier::MT_OTHER && MtReference::isList($entry->value())) {
+            return GedcomWriter::RESN_CONFIDENTIAL;
+        }
+
         $is_dead = $entry->individual->isDead();
 
         if ($entry->kind === Classifier::MATCH) {

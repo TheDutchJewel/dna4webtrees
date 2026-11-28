@@ -15,7 +15,7 @@ namespace Dna4Webtrees\Haplo;
  * yclade has no rule for equal scores. Here the clade deeper in the tree wins, then the name decides,
  * and the result says that there was a tie.
  */
-final class YClade
+final class YClade implements CladeTree
 {
     public function __construct(private readonly YTreeIndex $tree)
     {
@@ -27,6 +27,11 @@ final class YClade
     public static function isSnpList(string $text): bool
     {
         return preg_match('/^\s*[A-Za-z0-9._-]+[+-]\s*(?:,\s*[A-Za-z0-9._-]+[+-]\s*)*,?\s*$/', $text) === 1;
+    }
+
+    public function isList(string $text): bool
+    {
+        return self::isSnpList($text);
     }
 
     public function find(string $query): YCladeResult|null

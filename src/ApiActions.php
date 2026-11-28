@@ -48,7 +48,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 10;
+    public const API_LEVEL = 11;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -67,6 +67,8 @@ trait ApiActions
             'version'   => self::VERSION,
             'ytree'     => YTreeStore::index()?->version(),
             'mtree'     => YTreeStore::mtIndex()?->version(),
+            // Since level 11: lists of mtDNA mutations can be placed (the tree was fetched with 0.20.0 or later).
+            'mtreeMutations' => YTreeStore::mtIndex()?->hasMutations() ?? false,
             'providers' => self::PROVIDERS,
             'testTypes' => Dna\GedcomWriter::TEST_TYPES,
             'restrictions' => Dna\GedcomWriter::RESTRICTIONS,
@@ -582,7 +584,8 @@ trait ApiActions
      */
     private function apiEntry(DnaEntry $entry, YLine $y_line, bool $with_restriction): array
     {
-        $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : null;
+        // Since level 11 also for a list of mtDNA mutations; "match" is then the agreement in percent.
+        $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : ($entry->isOnMtLine() ? YTreeStore::mtLine()->calculated($entry->value()) : null);
 
         $data = [
             'xref'       => $entry->individual->xref(),
@@ -598,13 +601,14 @@ trait ApiActions
                 'tree'    => 'YFull ' . $calculated->version,
                 'tie'     => $calculated->tie,
                 'unknown' => $calculated->unknown,
+                'match'   => $entry->isOnMtLine() ? $calculated->score : null,
             ] : null,
         ];
 
         // Pages on other websites about the haplogroup. Since level 2.
         $links = $entry->isOnYLine()
             ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null)
-            : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($entry->value()) : []);
+            : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($calculated?->clade ?? $entry->value()) : []);
 
         $data['links'] = array_map(static fn (string $site, string $url): array => ['site' => $site, 'url' => $url], array_keys($links), $links);
 

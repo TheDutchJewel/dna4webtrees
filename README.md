@@ -121,6 +121,15 @@ the module does two things:
 - Some tests give a list of tested SNPs instead of a Y-DNA haplogroup, for example `M269+, U106+, Z381+, Z301-`
   (the form Gramps Web uses). The module works out the clade for such a list and shows it with the version of the
   tree.
+- In the same way it works out the haplogroup for a list of mtDNA mutations: the differences from the rCRS as
+  FamilyTreeDNA gives them (`73G 263G 315.1C 16519C`), or from the RSRS with the ancestral base (`A769G C152T!`).
+  The method is that of HaploGrep, which YFull uses as well: the Kulczynski measure over weighted differences from
+  the rCRS, the weights by the formula of HaploGrep from how often a change occurs in the YFull tree, unstable
+  positions such as 309.1C, 315.1C and 16519C left out. Shown are the clade, the match in percent and the mutations
+  the clade does not explain. The rCRS comes from NCBI (NC_012920.1, without restrictions).
+  A list of mutations can show traits of health. The form "Add a DNA test" therefore always stores it for managers
+  only, and the guard proposes the same for existing lists. The haplogroup worked out from it is stored as an entry
+  of its own with the chosen visibility. After updating to 0.20.0, fetch the trees once more.
 - It places recorded haplogroups in the tree. Two entries of one paternal or maternal line contradict each other
   if neither clade is above the other, so R-U106 against R-L21 and H1a1 against H3 are recognised. Without the
   trees, and for names the trees do not know, only the first letter is compared.

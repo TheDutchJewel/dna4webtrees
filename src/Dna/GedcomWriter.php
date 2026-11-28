@@ -70,6 +70,19 @@ final class GedcomWriter
     }
 
     /**
+     * A list of mtDNA mutations, as differences from the rCRS. It can show traits of health, so it is always for
+     * managers only, whatever is chosen for the other entries.
+     */
+    public static function mtMutations(string $list, string $date, string $provider): string
+    {
+        $gedcom = '1 FACT ' . trim(preg_replace('/[\x00-\x1F\x7F@]+/', ' ', $list) ?? '') . "\n2 TYPE " . self::TEST_MT;
+        $gedcom .= self::subLine('DATE', self::date($date));
+        $gedcom .= self::subLine('AGNC', self::line($provider));
+
+        return $gedcom . "\n2 RESN " . self::RESN_CONFIDENTIAL;
+    }
+
+    /**
      * Add a restriction to an entry that has none.
      */
     public static function addRestriction(string $gedcom, string $restriction): string

@@ -15,7 +15,7 @@ use Dna4Webtrees\Dna\Classifier;
  */
 final class YLine
 {
-    public function __construct(private readonly YClade|null $clades)
+    public function __construct(private readonly CladeTree|null $clades)
     {
     }
 
@@ -24,7 +24,7 @@ final class YLine
      */
     public function calculated(string $value): YCladeResult|null
     {
-        return $this->clades !== null && YClade::isSnpList($value) ? $this->clades->find($value) : null;
+        return $this->clades !== null && $this->clades->isList($value) ? $this->clades->find($value) : null;
     }
 
     /**
@@ -41,7 +41,7 @@ final class YLine
             $node = null;
 
             if ($this->clades !== null) {
-                $node = YClade::isSnpList($value) ? $this->clades->find($value)?->node : $this->clades->resolve($value);
+                $node = $this->clades->isList($value) ? $this->clades->find($value)?->node : $this->clades->resolve($value);
             }
 
             if ($node !== null) {

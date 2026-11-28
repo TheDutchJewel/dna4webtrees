@@ -68,6 +68,17 @@ use Fisharebest\Webtrees\Individual;
     </div>
 
     <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="mutations"><?= I18N::translate('mtDNA mutations') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <textarea class="form-control font-monospace" id="mutations" name="mutations" rows="3" placeholder="73G 263G 315.1C 16519C"></textarea>
+            <div class="form-text">
+                <?= I18N::translate('Optional, only for mtDNA. The differences as the testing company lists them, from the rCRS (for example 263G 315.1C) or from the RSRS (for example A769G C152T!). The module works out the haplogroup from them if the field above is empty; this needs the trees of YFull in the control panel.') ?>
+                <strong><?= I18N::translate('A list of mutations can show traits of health. It is therefore always shown to managers only.') ?></strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="note"><?= I18N::translate('Note') ?></label>
         <div class="col-sm-9 wt-page-options-value">
             <textarea class="form-control" id="note" name="note" rows="3"></textarea>

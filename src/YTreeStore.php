@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees;
 
+use Dna4Webtrees\Haplo\MtClade;
 use Dna4Webtrees\Haplo\YClade;
 use Dna4Webtrees\Haplo\YLine;
 use Dna4Webtrees\Haplo\YTreeIndex;
@@ -84,7 +85,9 @@ final class YTreeStore
     {
         $index = self::mtIndex();
 
-        return new YLine($index === null ? null : new YClade($index));
+        // With the mutations of each clade a list of mutations can be placed; a tree fetched before 0.20.0 only
+        // knows the names of the clades.
+        return new YLine($index === null ? null : (MtClade::fromIndex($index) ?? new YClade($index)));
     }
 
     /**

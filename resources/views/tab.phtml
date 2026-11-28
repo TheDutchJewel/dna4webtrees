@@ -101,7 +101,7 @@ $lines = [
                         </td>
                         <td>
                             <?= e($entry->value()) ?>
-                            <?php $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : null ?>
+                            <?php $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : ($entry->isOnMtLine() ? $mt_line->calculated($entry->value()) : null) ?>
                             <?php if ($calculated !== null) : ?>
                                 <div class="small text-muted">
                                     <?= I18N::translate('Calculated:') ?>
@@ -110,12 +110,17 @@ $lines = [
                                     <?php if ($calculated->tie) : ?>
                                         · <?= I18N::translate('another clade fits equally well') ?>
                                     <?php endif ?>
-                                    <?php if ($calculated->unknown !== []) : ?>
+                                    <?php if ($entry->isOnMtLine()) : ?>
+                                        · <?= I18N::translate('match %s %%', I18N::number($calculated->score)) ?>
+                                        <?php if ($calculated->unknown !== []) : ?>
+                                            · <?= I18N::translate('not explained by the haplogroup: %s', e(implode(' ', $calculated->unknown))) ?>
+                                        <?php endif ?>
+                                    <?php elseif ($calculated->unknown !== []) : ?>
                                         · <?= I18N::translate('SNPs not in the tree: %s', e(implode(', ', $calculated->unknown))) ?>
                                     <?php endif ?>
                                 </div>
                             <?php endif ?>
-                            <?php $links = $entry->isOnYLine() ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null) : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($entry->value()) : []) ?>
+                            <?php $links = $entry->isOnYLine() ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null) : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($calculated?->clade ?? $entry->value()) : []) ?>
                             <?php if ($links !== []) : ?>
                                 <div class="small">
                                     <?php foreach ($links as $site => $url) : ?>
@@ -164,21 +169,23 @@ $lines = [
                             <td><?= e($kinds[$entry->kind] ?? '') ?></td>
                             <td>
                                 <?= e($entry->value()) ?>
-                                <?php $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : null ?>
+                                <?php $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : ($entry->isOnMtLine() ? $mt_line->calculated($entry->value()) : null) ?>
                                 <?php if ($calculated !== null) : ?>
                                     <div class="small text-muted">
                                         <?= I18N::translate('Calculated:') ?>
-                                        <a href="https://www.yfull.com/tree/<?= e(rawurlencode($calculated->clade)) ?>/" rel="noopener noreferrer"><?= e($calculated->clade) ?></a>
+                                        <a href="https://www.yfull.com/<?= $entry->isOnMtLine() ? 'mtree' : 'tree' ?>/<?= e(rawurlencode($calculated->clade)) ?>/" rel="noopener noreferrer"><?= e($calculated->clade) ?></a>
                                         (YFull v<?= e($calculated->version) ?>)
                                         <?php if ($calculated->tie) : ?>
                                             · <?= I18N::translate('another clade fits equally well') ?>
                                         <?php endif ?>
-                                        <?php if ($calculated->unknown !== []) : ?>
+                                        <?php if ($entry->isOnMtLine()) : ?>
+                                            · <?= I18N::translate('match %s %%', I18N::number($calculated->score)) ?>
+                                        <?php elseif ($calculated->unknown !== []) : ?>
                                             · <?= I18N::translate('SNPs not in the tree: %s', e(implode(', ', $calculated->unknown))) ?>
                                         <?php endif ?>
                                     </div>
                                 <?php endif ?>
-                            <?php $links = $entry->isOnYLine() ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null) : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($entry->value()) : []) ?>
+                            <?php $links = $entry->isOnYLine() ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null) : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($calculated?->clade ?? $entry->value()) : []) ?>
                             <?php if ($links !== []) : ?>
                                 <div class="small">
                                     <?php foreach ($links as $site => $url) : ?>

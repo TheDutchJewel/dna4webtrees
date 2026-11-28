@@ -527,4 +527,20 @@ return [
         => 'Nachkomme von %1$s und jemandem außerhalb des Baums, %2$s Generationen darunter',
     '1 : more than %s'
         => '1 : mehr als %s',
+    'match %s %%'
+        => 'Übereinstimmung %s %%',
+    'not explained by the haplogroup: %s'
+        => 'von der Haplogruppe nicht erklärt: %s',
+    'mtDNA mutations'
+        => 'mtDNA-Mutationen',
+    'Optional, only for mtDNA. The differences as the testing company lists them, from the rCRS (for example 263G 315.1C) or from the RSRS (for example A769G C152T!). The module works out the haplogroup from them if the field above is empty; this needs the trees of YFull in the control panel.'
+        => 'Freiwillig, nur für mtDNA. Die Unterschiede, wie der Testanbieter sie auflistet, zur rCRS (etwa 263G 315.1C) oder zur RSRS (etwa A769G C152T!). Ist das Feld darüber leer, bestimmt das Modul daraus die Haplogruppe; dafür müssen in der Verwaltung die Bäume von YFull geladen sein.',
+    'A list of mutations can show traits of health. It is therefore always shown to managers only.'
+        => 'Eine Mutationsliste kann Hinweise auf Erbkrankheiten enthalten. Sie ist deshalb immer nur für Verwalter sichtbar.',
+    'The list of mutations could not be read. It needs positions with the base, for example 263G 315.1C 16519C, or with the ancestral base, for example A769G.'
+        => 'Die Mutationsliste ließ sich nicht lesen. Sie braucht Positionen mit Base, etwa 263G 315.1C 16519C, oder mit der ursprünglichen Base, etwa A769G.',
+    'A list of mutations belongs to an mtDNA test.'
+        => 'Eine Mutationsliste gehört zu einem mtDNA-Test.',
+    'Fetch the trees again so that lists of mtDNA mutations can be placed.'
+        => 'Bitte die Bäume neu laden, damit mtDNA-Mutationslisten eingeordnet werden können.',
 ];
