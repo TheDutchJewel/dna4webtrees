@@ -16,7 +16,7 @@ namespace Dna4Webtrees\Dna;
  *   2 NOTE Match: J. S.           name of the match, if they are not in the tree
  *   3 CONT Segments: 25
  *   3 CONT Longest segment: 46.9
- *   3 CONT any other text
+ *   3 CONT any other text, or the table of segments in the form of Gramps
  *
  * Form of Gramps:
  *
@@ -91,7 +91,8 @@ final class MatchData
         }
 
         $on_x  = null;
-        $table = SegmentTable::parse($note);
+        // The table follows the lines with a key, if there are any.
+        $table = SegmentTable::parse(implode("\n", $rest));
 
         if ($table !== null) {
             $cm       ??= $table->total;
@@ -116,7 +117,8 @@ final class MatchData
         string $date,
         string $provider,
         string $note,
-        string $restriction
+        string $restriction,
+        SegmentTable|null $table = null
     ): string {
         $gedcom = '1 FACT ' . self::format($cm) . "\n2 TYPE " . Classifier::TYPE_MATCH;
 
@@ -152,6 +154,12 @@ final class MatchData
             if (GedcomWriter::line($line) !== '') {
                 $lines[] = GedcomWriter::line($line);
             }
+        }
+
+        // A table of segments replaces free text: both in one note could not be told apart when reading.
+        if ($table !== null && $table->rows !== []) {
+            $lines = array_values(array_filter($lines, static fn (string $line): bool => preg_match('/^(' . self::KEY_NAME . '|' . self::KEY_SEGMENTS . '|' . self::KEY_LONGEST . '):/', $line) === 1));
+            array_push($lines, ...explode("\n", $table->normalised()));
         }
 
         if ($lines !== []) {

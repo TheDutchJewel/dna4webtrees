@@ -10,6 +10,7 @@ use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
 use Dna4Webtrees\Dna\GedcomWriter;
 use Dna4Webtrees\Dna\MatchData;
+use Dna4Webtrees\Dna\SegmentTable;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Fisharebest\Webtrees\Auth;
@@ -59,7 +60,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleListTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.6.0';
+    public const VERSION = '0.7.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -355,6 +356,31 @@ class Dna4WebtreesModule extends AbstractModule implements
         $date        = Validator::parsedBody($request)->string('date', '');
         $note        = Validator::parsedBody($request)->string('note', '');
         $restriction = Validator::parsedBody($request)->string('restriction', '');
+        $pasted      = trim(Validator::parsedBody($request)->string('table', ''));
+
+        $back  = $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]);
+        $table = null;
+
+        if ($pasted !== '') {
+            $table = SegmentTable::parse($pasted);
+
+            if ($table === null || $table->rows === []) {
+                FlashMessages::addMessage(I18N::translate('The table of segments could not be read. It needs one line per segment with chromosome, start, end and cM.'), 'danger');
+
+                return redirect($back);
+            }
+
+            if ($table->matches > 1) {
+                FlashMessages::addMessage(I18N::translate('The table contains segments of %s matches. Paste only the lines of one match.', I18N::number($table->matches)), 'danger');
+
+                return redirect($back);
+            }
+
+            // The figures of the table are used where the form is empty.
+            $cm       ??= $table->total;
+            $segments ??= (float) $table->segments;
+            $longest  ??= $table->longest;
+        }
 
         $other = $other_xref === '' ? null : Registry::individualFactory()->make($other_xref, $tree);
 
@@ -365,7 +391,7 @@ class Dna4WebtreesModule extends AbstractModule implements
         if ($cm === null || $cm <= 0.0 || ($other === null && trim($name) === '')) {
             FlashMessages::addMessage(I18N::translate('A match needs the shared cM and either an individual from the tree or a name.'), 'danger');
 
-            return redirect($this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]));
+            return redirect($back);
         }
 
         if (!in_array($restriction, GedcomWriter::RESTRICTIONS, true)) {
@@ -386,7 +412,8 @@ class Dna4WebtreesModule extends AbstractModule implements
             $date,
             $provider,
             $note,
-            $restriction
+            $restriction,
+            $table
         ), true);
 
         FlashMessages::addMessage(I18N::translate('The DNA match has been added.'), 'success');

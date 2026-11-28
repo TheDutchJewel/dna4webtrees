@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.6.0 |
+| Version | 0.7.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -180,6 +180,10 @@ auf eine Chromosomen-Karte der Person. Sie zeichnet die Chromosomen 1 bis 22 und
   aus derselben Linie des Baums; die übrigen liegen nach dem Baum auf verschiedenen Kopien des Chromosoms. Eine
   Überlappung ist ein Hinweis auf einen gemeinsamen Vorfahren, sicher erst, wenn die beiden Treffer dort auch
   untereinander übereinstimmen.
+- Segmente kommen mit einem Treffer hinein: "DNA-Treffer eintragen" hat ein Feld für die Zeilen eines Treffers aus
+  der Segmentdatei eines Testanbieters (FamilyTreeDNA, MyHeritage, GEDmatch). Das Modul erkennt die Spalten und legt
+  die Tabelle in der Schreibweise von Gramps ab. Eine Datei mit mehreren Treffern wird abgelehnt; bitte je Treffer
+  einzeln einfügen.
 - Die Karte wird Besuchern nie gezeigt, gleich was die Beschränkung der Einträge sagt; nötig ist ein Mitglied des
   Baums. Innerhalb davon sieht jeder nur die Treffer, deren Eintrag er sehen darf.
 - Die Positionen werden so übernommen, wie sie eingetragen sind, für das Referenzgenom GRCh37, das die Testanbieter

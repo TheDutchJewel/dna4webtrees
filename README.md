@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.6.0 |
+| Version | 0.7.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -175,6 +175,9 @@ of the individual. It draws the chromosomes 1 to 22 and X with the shared segmen
 - Below the map: regions where segments of different matches overlap. Only matches from the same line of the tree
   are listed; according to the tree the others are on different copies of the chromosome. An overlap is a hint at
   a common ancestor, certain only if the two matches also match each other there.
+- Segments get there with a match: "Add a DNA match" has a field for the lines of one match from the segment
+  file of a testing company (FamilyTreeDNA, MyHeritage, GEDmatch). The module recognises the columns and stores the
+  table in the form of Gramps. A file with several matches is refused; paste one match at a time.
 - The map is never shown to visitors, whatever the restriction of the entries says; it needs a member of the tree.
   Within that, each match is shown only to users who may see its entry.
 - Positions are taken as recorded, for the reference genome GRCh37, which the testing companies use. The image is

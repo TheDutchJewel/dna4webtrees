@@ -289,4 +289,14 @@ return [
         => 'Weggelassen: %s Überlappungen zwischen Treffern aus verschiedenen Linien des Stammbaums. Nach dem Baum liegen diese Segmente auf verschiedenen Kopien des Chromosoms und weisen nicht auf einen gemeinsamen Vorfahren hin.',
     'No segments of matches from the same line overlap.'
         => 'Es überlappen keine Segmente von Treffern derselben Linie.',
+    'Table of segments'
+        => 'Segmenttabelle',
+    'Optional. Paste the lines of this one match from the segment file of the testing company (FamilyTreeDNA, MyHeritage, GEDmatch), with or without the header. Comma, semicolon or tab between the columns. The table is stored in the form of Gramps; shared cM, number of segments and longest segment are taken from it if the fields above are empty. A table replaces the note.'
+        => 'Freiwillig. Fügen Sie die Zeilen dieses einen Treffers aus der Segmentdatei des Testanbieters ein (FamilyTreeDNA, MyHeritage, GEDmatch), mit oder ohne Kopfzeile. Komma, Semikolon oder Tabulator zwischen den Spalten. Die Tabelle wird in der Schreibweise von Gramps abgelegt; gemeinsame cM, Segmentzahl und längstes Segment werden daraus genommen, wenn die Felder oben leer sind. Eine Tabelle ersetzt die Notiz.',
+    'Positions of segments are sensitive. They are shown on the chromosome map to members of the tree only.'
+        => 'Positionen von Segmenten sind sensibel. Die Chromosomen-Karte zeigt sie nur Mitgliedern des Baums.',
+    'The table of segments could not be read. It needs one line per segment with chromosome, start, end and cM.'
+        => 'Die Segmenttabelle konnte nicht gelesen werden. Nötig ist eine Zeile je Segment mit Chromosom, Start, Ende und cM.',
+    'The table contains segments of %s matches. Paste only the lines of one match.'
+        => 'Die Tabelle enthält Segmente von %s Treffern. Fügen Sie nur die Zeilen eines Treffers ein.',
 ];

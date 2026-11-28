@@ -43,6 +43,41 @@ final class ChromosomeMapTest extends TestCase
         self::assertSame([], MatchData::fromGedcom("1 FACT 50\n2 TYPE DNA Match")->positions);
     }
 
+    public function testATableFromACompanyIsStoredInTheFormOfGramps(): void
+    {
+        // Header of the segment file of FamilyTreeDNA.
+        $table = SegmentTable::parse("Name,Match Name,Chromosome,Start Location,End Location,Centimorgans,Matching SNPs\nMe,\"A B\",1,100,5000000,7.5,900\nMe,A B,X,200,9000000,12.25,1500");
+
+        self::assertNotNull($table);
+        self::assertSame(1, $table->matches);
+        self::assertSame("Chromosome,Start,End,cM\n1,100,5000000,7.5\nX,200,9000000,12.25", $table->normalised());
+
+        $gedcom = MatchData::toGedcom($table->total, 'I2', '', $table->segments, $table->longest, '', '', 'free text is dropped', 'confidential', $table);
+
+        self::assertSame(
+            "1 FACT 19.8\n2 TYPE DNA Match\n2 _ASSO @I2@\n3 RELA DNA\n2 NOTE Segments: 2\n3 CONT Longest segment: 12.3\n3 CONT Chromosome,Start,End,cM\n3 CONT 1,100,5000000,7.5\n3 CONT X,200,9000000,12.25\n2 RESN confidential",
+            $gedcom
+        );
+
+        $match = MatchData::fromGedcom($gedcom);
+
+        self::assertSame(19.8, $match->cm);
+        self::assertSame(2, $match->segments);
+        self::assertSame(1, $match->onX);
+        self::assertCount(2, $match->positions);
+    }
+
+    public function testATableWithSeveralMatchesIsRecognised(): void
+    {
+        // Header of the segment file of MyHeritage.
+        $table = SegmentTable::parse("Name,\"Match name\",Chromosome,\"Start Location\",\"End Location\",\"Start RSID\",\"End RSID\",Centimorgans,SNPs\nMe,One,1,100,5000000,rs1,rs2,7.5,900\nMe,Two,2,200,9000000,rs3,rs4,12,1500");
+
+        self::assertNotNull($table);
+        self::assertSame(2, $table->matches);
+        self::assertSame(19.5, $table->total);
+        self::assertSame(['chromosome' => '2', 'start' => 200, 'end' => 9000000, 'cm' => 12.0], $table->rows[1]);
+    }
+
     public function testTheMapDrawsEveryChromosomeAndEverySegment(): void
     {
         $svg = ChromosomeMap::svg([

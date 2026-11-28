@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+- A table of segments from the file of a testing company can be pasted when a match is added.
+
 ## 0.6.0 (unreleased)
 
 - Chromosome map of the shared segments of an individual, coloured by the nearest common ancestors in the tree,

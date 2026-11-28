@@ -24,6 +24,7 @@ final class SegmentTable
      * @param float|null $longest  Longest segment in cM
      * @param int        $onX      Number of segments on the X chromosome
      * @param list<array{chromosome:string,start:int,end:int,cm:float}> $rows The segments with a usable position
+     * @param int        $matches  Number of different matches in the table, if it has a column with their names
      */
     private function __construct(
         public readonly float $total,
@@ -31,6 +32,7 @@ final class SegmentTable
         public readonly float|null $longest,
         public readonly int $onX,
         public readonly array $rows = [],
+        public readonly int $matches = 1,
     ) {
     }
 
@@ -62,6 +64,7 @@ final class SegmentTable
         $start      = 1;
         $end        = 2;
         $length     = 3;
+        $match      = null;
         $header     = self::cells($lines[0], $delimiter);
 
         if (!self::hasNumber($header)) {
@@ -70,10 +73,16 @@ final class SegmentTable
             foreach ($header as $index => $name) {
                 $name = strtolower($name);
 
-                if (str_starts_with($name, 'chr')) {
+                if (str_contains($name, 'match') && !str_contains($name, 'snp')) {
+                    // "Match Name" in the files of FamilyTreeDNA and MyHeritage; not "Matching SNPs".
+                    $match = $index;
+                } elseif (str_starts_with($name, 'chr')) {
                     $chromosome = $index;
                 } elseif (str_starts_with($name, 'cm') || str_contains($name, 'centimorgan')) {
                     $length = $index;
+                } elseif (str_contains($name, 'rsid')) {
+                    // "Start RSID" and "End RSID" in the files of MyHeritage are names of SNPs, not positions.
+                    continue;
                 } elseif (str_contains($name, 'start')) {
                     $start = $index;
                 } elseif (str_contains($name, 'end') || str_contains($name, 'stop')) {
@@ -87,6 +96,7 @@ final class SegmentTable
         $longest = 0.0;
         $on_x    = 0;
         $rows    = [];
+        $names   = [];
 
         foreach ($lines as $line) {
             $cells = self::cells($line, $delimiter);
@@ -99,6 +109,10 @@ final class SegmentTable
             $total   += $cm;
             $longest = max($longest, $cm);
             $count++;
+
+            if ($match !== null && ($cells[$match] ?? '') !== '') {
+                $names[trim($cells[$match], '"')] = true;
+            }
 
             $name = strtoupper(preg_replace('/^chr/i', '', $cells[$chromosome] ?? '') ?? '');
             $name = $name === '23' ? 'X' : $name;
@@ -120,7 +134,22 @@ final class SegmentTable
             return null;
         }
 
-        return new self(round($total, 1), $count, $longest, $on_x, $rows);
+        return new self(round($total, 1), $count, $longest, $on_x, $rows, max(1, count($names)));
+    }
+
+    /**
+     * The table in the form of Gramps: one line per segment with chromosome, start, end and cM, after a header.
+     * Only segments with a usable position are kept.
+     */
+    public function normalised(): string
+    {
+        $lines = ['Chromosome,Start,End,cM'];
+
+        foreach ($this->rows as $row) {
+            $lines[] = $row['chromosome'] . ',' . $row['start'] . ',' . $row['end'] . ',' . rtrim(rtrim(number_format($row['cm'], 2, '.', ''), '0'), '.');
+        }
+
+        return implode("\n", $lines);
     }
 
     /**
@@ -143,7 +172,7 @@ final class SegmentTable
      */
     private static function cells(string $line, string $delimiter): array
     {
-        return array_map(trim(...), explode($delimiter, $line));
+        return array_map(static fn (string $cell): string => trim(trim($cell), '"'), explode($delimiter, $line));
     }
 
     /**

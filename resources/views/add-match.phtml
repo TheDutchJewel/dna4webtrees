@@ -43,7 +43,7 @@ use Fisharebest\Webtrees\Tree;
         <label class="col-sm-3 col-form-label wt-page-options-label" for="cm"><?= I18N::translate('Shared DNA') ?></label>
         <div class="col-sm-9 wt-page-options-value">
             <div class="input-group">
-                <input class="form-control" type="text" inputmode="decimal" id="cm" name="cm" maxlength="8" required>
+                <input class="form-control" type="text" inputmode="decimal" id="cm" name="cm" maxlength="8">
                 <span class="input-group-text">cM</span>
             </div>
         </div>
@@ -90,6 +90,17 @@ use Fisharebest\Webtrees\Tree;
         <label class="col-sm-3 col-form-label wt-page-options-label" for="note"><?= I18N::translate('Note') ?></label>
         <div class="col-sm-9 wt-page-options-value">
             <textarea class="form-control" id="note" name="note" rows="3"></textarea>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="table"><?= I18N::translate('Table of segments') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <textarea class="form-control font-monospace" id="table" name="table" rows="5" placeholder="Chromosome,Start,End,cM"></textarea>
+            <div class="form-text">
+                <?= I18N::translate('Optional. Paste the lines of this one match from the segment file of the testing company (FamilyTreeDNA, MyHeritage, GEDmatch), with or without the header. Comma, semicolon or tab between the columns. The table is stored in the form of Gramps; shared cM, number of segments and longest segment are taken from it if the fields above are empty. A table replaces the note.') ?>
+                <?= I18N::translate('Positions of segments are sensitive. They are shown on the chromosome map to members of the tree only.') ?>
+            </div>
         </div>
     </div>
 
