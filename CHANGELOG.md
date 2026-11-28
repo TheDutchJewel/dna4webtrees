@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0 (unreleased)
+
+- Matches in the form of the webtrees handbook in the GenWiki are read: Markdown tables of segments and figures.
+- DNA coverage says when the individual has tested; JSON routes level 8: `selfTested` in `ApiCoverage`.
+
 ## 0.16.0 (unreleased)
 
 - Estimate at a match: how likely each degree of relationship is for the number of segments and their total

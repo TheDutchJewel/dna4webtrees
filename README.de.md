@@ -166,7 +166,13 @@ Notizzeile `Match: J. S.`. Segmentzahl und längstes Segment sind freiwillig.
 
 Das Modul liest auch die Schreibweise von Gramps und Gramps Web, eine Verbindung `1 ASSO` mit `2 RELA DNA` und der
 Tabelle der gemeinsamen Segmente in der Notiz. Es nimmt Summe, Segmentzahl und längstes Segment aus der Tabelle
-und stellt fest, ob ein Segment auf dem X-Chromosom liegt. Die Positionen der Segmente zeigt und nutzt es nicht.
+und stellt fest, ob ein Segment auf dem X-Chromosom liegt; die Positionen nutzt es für die Chromosomen-Karte.
+
+Ebenso liest es die Schreibweise, die das [webtrees-Handbuch im GenWiki](https://wiki.genealogy.net/Webtrees_Handbuch/Genealogischer_Prozess#Kl%C3%A4rung_von_verwandtschaftlichen_Beziehungen_durch_DNA-Tests) vorschlägt: `ASSO` mit `RELA DNA`
+und in der Notiz eine Markdown-Tabelle der Segmente (`|Chromosom |Anfangsposition |Endposition|Größe |SNPs |`,
+Größe als `27.5 cM`) sowie eine Tabelle mit "Gemeinsame Segmente", "Gesamtgröße" und "Größtes Segment". Die
+Gesamtgröße zählt nur, wenn sie in cM angegeben ist. Geschrieben wird weiter in der Form oben; die Daten bleiben
+für Gramps und Gramps Web lesbar.
 
 Eine ganze Liste lässt sich auf einmal einlesen ("Trefferliste einlesen"): die Datei einfügen, die der
 Testanbieter zum Herunterladen anbietet, entweder eine Liste mit einer Zeile je Treffer oder eine Datei mit einer

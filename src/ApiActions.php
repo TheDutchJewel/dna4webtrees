@@ -48,7 +48,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 7;
+    public const API_LEVEL = 8;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -227,6 +227,8 @@ trait ApiActions
                 'xref'        => $individual->xref(),
                 'generations' => self::COVERAGE_GENERATIONS,
                 'coverage'    => round($data['coverage'], 4),
+                // The individual has a test or a match of their own, so the coverage is 1. Since level 8.
+                'selfTested'  => $data['self_tested'],
                 'descendants' => $data['descendants'],
                 'tested'      => array_map(static fn (Individual $tested): string => $tested->xref(), $data['tested']),
                 'candidates'  => array_map(static fn (array $row): array => ['xref' => $row[0]->xref(), 'gain' => round($row[1], 4)], $data['candidates']),

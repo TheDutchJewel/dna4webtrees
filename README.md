@@ -161,7 +161,12 @@ number of segments and the longest segment are optional.
 
 The module also reads the form of Gramps and Gramps Web, an association `1 ASSO` with `2 RELA DNA` and the table
 of shared segments in the note. It takes the total, the number of segments and the longest segment from the
-table and tells whether a segment is on the X chromosome. It does not show or use the positions of the segments.
+table and tells whether a segment is on the X chromosome; it uses the positions for the chromosome map.
+
+It also reads the form that the [webtrees handbook in the GenWiki](https://wiki.genealogy.net/Webtrees_Handbuch/Genealogischer_Prozess#Kl%C3%A4rung_von_verwandtschaftlichen_Beziehungen_durch_DNA-Tests) proposes (in German): `ASSO` with
+`RELA DNA` and in the note a Markdown table of the segments (`|Chromosom |Anfangsposition |Endposition|Größe |SNPs |`,
+size as `27.5 cM`) and a table with "Gemeinsame Segmente", "Gesamtgröße" and "Größtes Segment". The total counts
+only if it is given in cM. The module keeps writing the form above, which Gramps and Gramps Web can read.
 
 A whole list can be read at once with "Import a list of matches": paste the file that the testing company lets
 you download, either a list with one line per match or a file with one line per shared segment. The module shows

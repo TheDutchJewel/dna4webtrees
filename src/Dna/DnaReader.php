@@ -443,7 +443,7 @@ final class DnaReader
     /**
      * How much of the autosomal DNA of an individual their tested descendants cover, and whose test would add most.
      *
-     * @return array{coverage:float,descendants:int,tested:list<Individual>,candidates:list<array{0:Individual,1:float}>}
+     * @return array{coverage:float,self_tested:bool,descendants:int,tested:list<Individual>,candidates:list<array{0:Individual,1:float}>}
      */
     public function coverage(Individual $ancestor, int $generations): array
     {
@@ -475,6 +475,8 @@ final class DnaReader
 
         return [
             'coverage'    => $now,
+            // Somebody who has tested is covered completely, whatever the descendants have done.
+            'self_tested' => isset($tested[$ancestor->xref()]),
             'descendants' => count($coverage->descendants()),
             'tested'      => $have,
             'candidates'  => array_slice($could, 0, 20),

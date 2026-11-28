@@ -19,6 +19,13 @@ namespace Dna4Webtrees\Dna;
  *   3 CONT Shared matches: I88; M. K.     other matches of this individual who also match this match
  *   3 CONT any other text, or the table of segments in the form of Gramps
  *
+ * Form of the webtrees handbook in the GenWiki, read only: the note holds a Markdown table of the segments
+ * (see SegmentTable) and a table of figures:
+ *
+ *   |Gemeinsame Segmente|3|
+ *   |Gesamtgröße|0,6% (42.9 cM)|
+ *   |Größtes Segment|27.5 cM|
+ *
  * Form of Gramps:
  *
  *   1 ASSO @I12@
@@ -81,8 +88,25 @@ final class MatchData
         $longest  = null;
         $rest     = [];
         $shared   = [];
+        $total    = null;
 
         foreach (preg_split('/\R/', $note) ?: [] as $line) {
+            $figure = self::figure($line);
+
+            if ($figure !== null) {
+                [$key, $number] = $figure;
+
+                if ($key === self::KEY_SEGMENTS) {
+                    $segments ??= (int) $number;
+                } elseif ($key === self::KEY_LONGEST) {
+                    $longest ??= $number;
+                } else {
+                    $total ??= $number;
+                }
+
+                continue;
+            }
+
             if (preg_match('/^(' . self::KEYS . '): *(.*)$/', $line, $match) === 1) {
                 $value = trim($match[2]);
 
@@ -103,6 +127,8 @@ final class MatchData
         $on_x  = null;
         // The table follows the lines with a key, if there are any.
         $table = SegmentTable::parse(implode("\n", $rest));
+
+        $cm ??= $total;
 
         if ($table !== null) {
             $cm       ??= $table->total;
@@ -196,6 +222,36 @@ final class MatchData
         $note = preg_replace('/\n3 CONC ?/', '', $match[1]) ?? '';
 
         return preg_replace('/\n3 CONT ?/', "\n", $note) ?? '';
+    }
+
+    /**
+     * A row of the table of figures in the form of the webtrees handbook: number of segments, total, longest segment.
+     * The total counts only if it is given in cM; a share of the genome depends on the company.
+     *
+     * @return array{0:string,1:float}|null The key of this class and the number
+     */
+    private static function figure(string $line): array|null
+    {
+        if (preg_match('/^\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|?\s*$/u', $line, $match) !== 1) {
+            return null;
+        }
+
+        $name  = mb_strtolower($match[1]);
+        $value = str_replace(',', '.', $match[2]);
+
+        if (in_array($name, ['gemeinsame segmente', 'anzahl segmente', 'segmente', 'shared segments', 'segments'], true) && preg_match('/^\d+$/', $value) === 1) {
+            return [self::KEY_SEGMENTS, (float) $value];
+        }
+
+        if (in_array($name, ['größtes segment', 'längstes segment', 'longest segment', 'largest segment'], true) && preg_match('/(\d+(?:\.\d+)?)\s*cm/i', $value, $number) === 1) {
+            return [self::KEY_LONGEST, (float) $number[1]];
+        }
+
+        if (in_array($name, ['gesamtgröße', 'gesamtgroesse', 'gesamt', 'gemeinsame dna', 'total', 'shared dna', 'total cm'], true) && preg_match('/(\d+(?:\.\d+)?)\s*cm/i', $value, $number) === 1) {
+            return ['total', (float) $number[1]];
+        }
+
+        return null;
     }
 
     /**

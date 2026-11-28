@@ -12,6 +12,7 @@ use Fisharebest\Webtrees\Individual;
  * @var int                               $generations
  * @var Individual                        $individual
  * @var list<Individual>                  $tested
+ * @var bool                              $self_tested
  * @var string                            $title
  */
 
@@ -26,6 +27,12 @@ use Fisharebest\Webtrees\Individual;
 <p class="fs-4">
     <?= I18N::translate('Covered: %s %%', I18N::number(100 * $coverage, 1)) ?>
 </p>
+
+<?php if ($self_tested) : ?>
+    <p class="alert alert-info">
+        <?= I18N::translate('A DNA test or a match is recorded for this individual. Somebody who has tested is covered completely, so tests of descendants add nothing.') ?>
+    </p>
+<?php endif ?>
 
 <p class="small text-muted">
     <?= I18N::translate('Descendants followed: %1$s, over %2$s generations. Counted are autosomal tests and matches that you are allowed to see.', I18N::number($descendants), I18N::number($generations)) ?>

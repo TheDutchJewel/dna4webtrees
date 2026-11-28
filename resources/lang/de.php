@@ -467,4 +467,6 @@ return [
         => 'Achter Grad: Cousins dritten Grades um eine Generation versetzt, Halbcousins dritten Grades',
     'Ninth degree or more distant: fourth cousins and beyond'
         => 'Neunter Grad oder entfernter: Cousins vierten Grades und darüber hinaus',
+    'A DNA test or a match is recorded for this individual. Somebody who has tested is covered completely, so tests of descendants add nothing.'
+        => 'Für diese Person ist ein DNA-Test oder ein Treffer eingetragen. Wer selbst getestet ist, gilt als vollständig abgedeckt; Tests von Nachkommen fügen nichts hinzu.',
 ];
