@@ -151,7 +151,7 @@ $name = static fn (Individual $individual): string => '<a href="' . e($individua
                     <td>
                         <?php if ($match->kinship !== null && $match->other !== null) : ?>
                             <?php $url = $relationship_url($match->entry->individual, $match->other) ?>
-                            <?php $label = $code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code) ?>
+                            <?php $label = $match->relationship !== '' ? $match->relationship : ($code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code)) ?>
                             <?= $url !== '' ? '<a href="' . e($url) . '">' . e($label) . '</a>' : e($label) ?>
                             <?php if ($range !== null && !$match->kinship->multiple) : ?>
                                 <div class="small text-muted"><?= I18N::translate('Usual: %1$s cM (%2$s to %3$s)', I18N::number($range['average']), I18N::number($range['minimum']), I18N::number($range['maximum'])) ?></div>

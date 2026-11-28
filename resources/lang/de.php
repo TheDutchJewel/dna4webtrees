@@ -299,4 +299,6 @@ return [
         => 'Die Segmenttabelle konnte nicht gelesen werden. Nötig ist eine Zeile je Segment mit Chromosom, Start, Ende und cM.',
     'The table contains segments of %s matches. Paste only the lines of one match.'
         => 'Die Tabelle enthält Segmente von %s Treffern. Fügen Sie nur die Zeilen eines Treffers ein.',
+    'Cousin of degree %s, 1 generation removed'
+        => 'Cousin %s. Grades, um 1 Generation versetzt',
 ];

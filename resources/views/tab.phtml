@@ -222,7 +222,7 @@ $lines = [
                         <td>
                             <?php if ($match->kinship !== null) : ?>
                                 <?php $url = $match->other === null ? '' : $relationship_url($match->other) ?>
-                                <?php $label = $code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code) ?>
+                                <?php $label = $match->relationship !== '' ? $match->relationship : ($code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code)) ?>
                                 <?php if ($url !== '') : ?>
                                     <a href="<?= e($url) ?>"><?= e($label) ?></a>
                                 <?php else : ?>

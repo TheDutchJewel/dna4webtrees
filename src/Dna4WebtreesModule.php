@@ -60,7 +60,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleListTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.7.0';
+    public const VERSION = '0.7.1';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -267,7 +267,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'y_line'           => YTreeStore::line(),
             'matches'          => $reader->allMatches(),
             'relationship_url' => fn (Individual $first, Individual $second): string => $this->relationshipUrl($first, $second),
-            'title'            => I18N::translate('DNA') . ' — ' . e($tree->title()),
+            'title'            => I18N::translate('DNA') . ': ' . e($tree->title()),
             'tree'             => $tree,
             'unprotected'      => $is_manager ? count($reader->unprotectedEntries()) : 0,
         ]);
@@ -288,7 +288,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'restriction'  => GedcomWriter::defaultRestriction($individual->isDead()),
             'restrictions' => $this->restrictions(),
             'test_types'   => $this->testTypes(),
-            'title'        => I18N::translate('Add a DNA test') . ' — ' . $individual->fullName(),
+            'title'        => I18N::translate('Add a DNA test') . ': ' . $individual->fullName(),
             'tree'         => $tree,
         ]);
     }
@@ -336,7 +336,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'individual'   => $individual,
             'providers'    => [...self::PROVIDERS, 'GEDmatch'],
             'restrictions' => $this->restrictions(),
-            'title'        => I18N::translate('Add a DNA match') . ' — ' . $individual->fullName(),
+            'title'        => I18N::translate('Add a DNA match') . ': ' . $individual->fullName(),
             'tree'         => $tree,
         ]);
     }
@@ -517,7 +517,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'left_out'   => $left_out,
             'overlaps'   => $overlaps,
             'svg'        => $segments === [] ? '' : ChromosomeMap::svg($segments),
-            'title'      => I18N::translate('Chromosome map') . ' — ' . $individual->fullName(),
+            'title'      => I18N::translate('Chromosome map') . ': ' . $individual->fullName(),
             'tree'       => $tree,
             'without'    => $without,
         ]);
@@ -609,7 +609,7 @@ class Dna4WebtreesModule extends AbstractModule implements
         return $this->viewResponse($this->name() . '::testers', [
             'individual' => $individual,
             'lines'      => $lines,
-            'title'      => I18N::translate('Who could take a test?') . ' — ' . $individual->fullName(),
+            'title'      => I18N::translate('Who could take a test?') . ' ' . $individual->fullName(),
             'tree'       => $tree,
         ]);
     }

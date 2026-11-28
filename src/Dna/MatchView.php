@@ -17,6 +17,7 @@ final class MatchView
      * @param list<Individual>      $commonAncestors The nearest common ancestors that the user may see
      * @param list<Individual>|null $commonX         Common possible X ancestors; null if not determined
      * @param list<string>          $candidates      Relationships for which this amount of cM was reported
+     * @param string                $relationship    How webtrees names the relationship, or an empty string
      */
     public function __construct(
         public readonly DnaEntry $entry,
@@ -26,6 +27,7 @@ final class MatchView
         public readonly array $commonAncestors,
         public readonly array|null $commonX,
         public readonly array $candidates,
+        public readonly string $relationship = '',
     ) {
     }
 }

@@ -10,6 +10,7 @@ use Dna4Webtrees\WebtreesPedigree;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Tree;
 
 /**
@@ -244,7 +245,15 @@ final class DnaReader
 
         $candidates = $kinship === null && $data->cm !== null ? SharedCm::relationshipsFor($data->cm) : [];
 
-        return new MatchView($entry, $data, $other, $kinship, $common, $common_x, $candidates);
+        // webtrees names relationships in the language of the user, with direction and sex ("great-aunt").
+        // It is used for display only; the comparison with the usual cM uses the code of Kinship.
+        $relationship = '';
+
+        if ($kinship !== null && $other instanceof Individual) {
+            $relationship = strip_tags(Registry::container()->get(RelationshipService::class)->getCloseRelationshipName($individual, $other));
+        }
+
+        return new MatchView($entry, $data, $other, $kinship, $common, $common_x, $candidates, $relationship);
     }
 
     /**

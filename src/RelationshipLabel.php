@@ -45,6 +45,11 @@ final class RelationshipLabel
             return I18N::translate('Cousin of degree %s', $degree);
         }
 
+        if ($removed === 1) {
+            /* I18N: %s is a number: cousin of the first degree, one generation removed */
+            return I18N::translate('Cousin of degree %s, 1 generation removed', $degree);
+        }
+
         /* I18N: %1$s and %2$s are numbers: cousin of the first degree, two generations removed */
         return I18N::translate('Cousin of degree %1$s, %2$s generations removed', $degree, I18N::number($removed));
     }
