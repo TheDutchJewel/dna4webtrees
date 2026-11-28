@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Dna\ChromosomeMap;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var Individual $individual
+ * @var list<array{key:string,individual:Individual|null,name:string,cm:float,groups:list<int>,core:bool}> $matches
+ * @var list<array{starter:string,members:list<string>,added:list<string>}> $groups
+ * @var list<array{0:int,1:int}> $overlaps
+ * @var int          $pairs
+ * @var list<string> $unknown
+ * @var float        $minimum
+ * @var float        $maximum
+ * @var float        $minimum_cm
+ * @var float        $minimum_cm_x
+ * @var array{rows:list<array{first:Individual,second:Individual,independent:bool,regions:list<array{chromosome:string,start:int,end:int,cm:float}>}>,unchecked:int}|null $triangulations
+ * @var string       $title
+ */
+
+$colour = static fn (int $number): string => ChromosomeMap::COLOURS[$number % count(ChromosomeMap::COLOURS)];
+$letter = static fn (int $number): string => chr(65 + $number % 26) . ($number >= 26 ? (string) intdiv($number, 26) : '');
+$label  = static function (array $row): string {
+    if ($row['individual'] instanceof Individual) {
+        return '<a href="' . e($row['individual']->url()) . '">' . $row['individual']->fullName() . '</a>';
+    }
+
+    return $row['name'] === '' ? I18N::translate('Private') : e($row['name']);
+};
+
+$in_range = count(array_filter($matches, static fn (array $row): bool => $row['core']));
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p>
+    <?= I18N::translate('This page sorts the matches of this individual into groups of people who also match each other. Such a group usually descends from the same ancestors, so it shows from which part of the family a match comes, even if nobody knows yet how the match is related.') ?>
+</p>
+
+<?php if (count($matches) < 2) : ?>
+    <p><?= I18N::translate('Fewer than two matches with an amount of shared DNA are recorded for this individual.') ?></p>
+<?php else : ?>
+    <p class="small text-muted">
+        <?= I18N::translate('Matches: %1$s, of them from %2$s to %3$s cM: %4$s. Pairs of matches who match each other: %5$s. Counted is what you are allowed to see.', I18N::number(count($matches)), I18N::number($minimum), I18N::number($maximum), I18N::number($in_range), I18N::number($pairs)) ?>
+    </p>
+
+    <?php if ($pairs === 0) : ?>
+        <p class="alert alert-info">
+            <?= I18N::translate('Nothing is recorded yet about which of these matches match each other, so every match stands alone. Groups form when matches between the matches themselves are recorded in the tree, or when the field "Shared matches" is filled in for a match.') ?>
+        </p>
+    <?php endif ?>
+
+    <?php if ($in_range === 0) : ?>
+        <p class="alert alert-info">
+            <?= I18N::translate('No match shares between %1$s and %2$s cM. The method starts its groups from such matches, second and third cousins, so there is nothing to start from.', I18N::number($minimum), I18N::number($maximum)) ?>
+        </p>
+    <?php endif ?>
+
+    <table class="table table-sm wt-facts-table">
+        <thead>
+            <tr>
+                <th><?= I18N::translate('DNA match') ?></th>
+                <th class="text-end"><?= I18N::translate('Shared cM') ?></th>
+                <?php foreach ($groups as $number => $group) : ?>
+                    <th class="text-center" style="background:<?= e($colour($number)) ?>;color:<?= in_array($colour($number), ['#F0E442', '#E69F00', '#56B4E9'], true) ? '#000' : '#fff' ?>" title="<?= I18N::translate('Group %s', $letter($number)) ?>"><?= e($letter($number)) ?></th>
+                <?php endforeach ?>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($matches as $row) : ?>
+                <tr<?= $row['core'] ? '' : ' class="text-muted"' ?>>
+                    <td>
+                        <?= $label($row) ?>
+                        <?php if (!$row['core']) : ?>
+                            <span class="small">(<?= $row['cm'] > $maximum ? I18N::translate('closer, added afterwards') : I18N::translate('more distant, added afterwards') ?>)</span>
+                        <?php endif ?>
+                    </td>
+                    <td class="text-end"><?= I18N::number($row['cm'], 1) ?></td>
+                    <?php foreach ($groups as $number => $group) : ?>
+                        <?php if (in_array($number, $row['groups'], true)) : ?>
+                            <td class="text-center" style="background:<?= e($colour($number)) ?>;color:<?= in_array($colour($number), ['#F0E442', '#E69F00', '#56B4E9'], true) ? '#000' : '#fff' ?>"><?= $group['starter'] === $row['key'] ? '★' : e($letter($number)) ?></td>
+                        <?php else : ?>
+                            <td></td>
+                        <?php endif ?>
+                    <?php endforeach ?>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+
+    <p class="small text-muted">
+        <?= I18N::translate('This is the Leeds method of Dana Leeds. The match with the most shared DNA between %1$s and %2$s cM starts the first group (★); everybody who also matches that match joins it. The highest match without a group starts the next one, and so on. Somebody can be in several groups. Closer relatives descend from more than one pair of great-grandparents and would tie groups together, so they start no group; they and the more distant matches are shown in every group of the people they match.', I18N::number($minimum), I18N::number($maximum)) ?>
+        <?= I18N::translate('With enough second cousins there are four groups, one for each pair of great-grandparents. More groups without anybody in two of them mostly mean that second cousins are missing. According to Leeds the method does not work where ancestors are related to each other in many ways.') ?>
+        <?= I18N::translate('Somebody who is recorded twice counts with the higher amount.') ?>
+    </p>
+
+    <?php foreach ($overlaps as [$first, $second]) : ?>
+        <?php if ($first < $second || !in_array([$second, $first], $overlaps, true)) : ?>
+            <p class="alert alert-info">
+                <?= I18N::translate('Most of the people in group %1$s are in group %2$s as well. Leeds joins such groups into one: the two probably stand for the same part of the family.', e($letter($first)), e($letter($second))) ?>
+            </p>
+        <?php endif ?>
+    <?php endforeach ?>
+
+    <?php if ($unknown !== []) : ?>
+        <p class="alert alert-warning">
+            <?= I18N::translate('Named as shared matches, but not recorded as a match of this individual, and left out: %s', e(implode(', ', $unknown))) ?><br>
+            <?= I18N::translate('A name must be written exactly as at the match itself; an individual in the tree is given by the ID.') ?>
+        </p>
+    <?php endif ?>
+
+    <p class="alert alert-warning">
+        <?= I18N::translate('A group is a hint, not proof. That two people both match a third does not mean that all three share the same DNA. People outside the tree are told apart by the recorded name only: two different people with the same name or initials count as one.') ?>
+    </p>
+<?php endif ?>
+
+<?php if ($triangulations !== null) : ?>
+    <h3 class="h5 mt-4"><?= I18N::translate('Segments shared by three') ?></h3>
+
+    <p>
+        <?= I18N::translate('Here all three pairs share the same region: this individual with each of the two matches, and the two matches with each other. Then the region is one segment that all three have from the same ancestor. Counted is the part common to all three, from %1$s cM, on the X chromosome from %2$s cM.', I18N::number($minimum_cm), I18N::number($minimum_cm_x)) ?>
+    </p>
+
+    <?php if ($triangulations['rows'] === []) : ?>
+        <p><?= I18N::translate('No such region was found. It takes three tables of segments: for each of the two matches with this individual, and for the match between the two.') ?></p>
+    <?php else : ?>
+        <table class="table table-sm wt-facts-table">
+            <thead>
+                <tr>
+                    <th colspan="2"><?= I18N::translate('DNA matches') ?></th>
+                    <th><?= I18N::translate('Chromosome') ?></th>
+                    <th><?= I18N::translate('Region (Mb)') ?></th>
+                    <th class="text-end">cM</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($triangulations['rows'] as $row) : ?>
+                    <?php foreach ($row['regions'] as $index => $region) : ?>
+                        <tr>
+                            <?php if ($index === 0) : ?>
+                                <td rowspan="<?= count($row['regions']) ?>"><a href="<?= e($row['first']->url()) ?>"><?= $row['first']->fullName() ?></a></td>
+                                <td rowspan="<?= count($row['regions']) ?>">
+                                    <a href="<?= e($row['second']->url()) ?>"><?= $row['second']->fullName() ?></a>
+                                    <?php if (!$row['independent']) : ?>
+                                        <div class="small text-muted"><?= I18N::translate('Two of the three are parent and child, grandparent and grandchild or siblings. They say the same thing twice; this counts like a match of two.') ?></div>
+                                    <?php endif ?>
+                                </td>
+                            <?php endif ?>
+                            <td><?= e($region['chromosome']) ?></td>
+                            <td><?= I18N::number($region['start'] / 1e6, 1) ?>–<?= I18N::number($region['end'] / 1e6, 1) ?></td>
+                            <td class="text-end"><?= I18N::number($region['cm'], 1) ?></td>
+                        </tr>
+                    <?php endforeach ?>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    <?php endif ?>
+
+    <?php if ($triangulations['unchecked'] > 0) : ?>
+        <p class="small text-muted">
+            <?= I18N::translate('Pairs of matches whose segments with this individual overlap, but for whom no table of their own match is recorded: %s. Whether they share the region with each other cannot be told.', I18N::number($triangulations['unchecked'])) ?>
+        </p>
+    <?php endif ?>
+
+    <p class="small text-muted">
+        <?= I18N::translate('The cM of the common region are read from the genetic map of the HapMap project for the reference genome %s. The companies use their own maps, so their figures can differ by a centimorgan or two. A shared segment says that there is a common ancestor, not who it is; small segments can be shared by chance. Positions of segments are sensitive: this part is never shown to visitors.', e(ChromosomeMap::BUILD)) ?>
+    </p>
+<?php endif ?>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>

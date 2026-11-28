@@ -148,7 +148,7 @@ return [
     'has an entry for this line'
         => 'hat einen Eintrag für diese Linie',
     'DNA matches'
-        => 'DNA-Treffer',
+        => 'Treffer',
     'Match'
         => 'Treffer',
     'Shared DNA'
@@ -389,4 +389,56 @@ return [
         => '%1$s und %2$s: %3$s cM',
     'No parents are recorded for this individual.'
         => 'Für diese Person sind keine Eltern eingetragen.',
+    'Groups of shared matches'
+        => 'Gruppen gemeinsamer Treffer',
+    'This page sorts the matches of this individual into groups of people who also match each other. Such a group usually descends from the same ancestors, so it shows from which part of the family a match comes, even if nobody knows yet how the match is related.'
+        => 'Diese Seite ordnet die Treffer dieser Person in Gruppen von Menschen, die auch untereinander Treffer sind. Eine solche Gruppe stammt meist von denselben Vorfahren ab. So zeigt sie, aus welchem Teil der Familie ein Treffer kommt, auch wenn noch niemand weiß, wie er verwandt ist.',
+    'Fewer than two matches with an amount of shared DNA are recorded for this individual.'
+        => 'Für diese Person sind weniger als zwei Treffer mit einer Menge gemeinsamer DNA eingetragen.',
+    'Matches: %1$s, of them from %2$s to %3$s cM: %4$s. Pairs of matches who match each other: %5$s. Counted is what you are allowed to see.'
+        => 'Treffer: %1$s, davon von %2$s bis %3$s cM: %4$s. Paare von Treffern, die untereinander Treffer sind: %5$s. Gezählt wird, was Sie sehen dürfen.',
+    'Nothing is recorded yet about which of these matches match each other, so every match stands alone. Groups form when matches between the matches themselves are recorded in the tree, or when the field "Shared matches" is filled in for a match.'
+        => 'Bisher ist nicht eingetragen, welche dieser Treffer untereinander Treffer sind; deshalb steht jeder für sich. Gruppen entstehen, wenn Treffer zwischen den Treffern selbst im Baum eingetragen sind oder wenn bei einem Treffer das Feld „Gemeinsame Treffer“ ausgefüllt ist.',
+    'No match shares between %1$s and %2$s cM. The method starts its groups from such matches, second and third cousins, so there is nothing to start from.'
+        => 'Kein Treffer teilt zwischen %1$s und %2$s cM. Die Methode beginnt ihre Gruppen bei solchen Treffern, Cousins zweiten und dritten Grades; es gibt also nichts, womit sie beginnen könnte.',
+    'DNA match'
+        => 'Treffer',
+    'Shared cM'
+        => 'Gemeinsame cM',
+    'Group %s'
+        => 'Gruppe %s',
+    'closer, added afterwards'
+        => 'näher, nachträglich zugeordnet',
+    'more distant, added afterwards'
+        => 'entfernter, nachträglich zugeordnet',
+    'This is the Leeds method of Dana Leeds. The match with the most shared DNA between %1$s and %2$s cM starts the first group (★); everybody who also matches that match joins it. The highest match without a group starts the next one, and so on. Somebody can be in several groups. Closer relatives descend from more than one pair of great-grandparents and would tie groups together, so they start no group; they and the more distant matches are shown in every group of the people they match.'
+        => 'Das ist die Leeds-Methode von Dana Leeds. Der Treffer mit der meisten gemeinsamen DNA zwischen %1$s und %2$s cM beginnt die erste Gruppe (★); wer auch mit diesem Treffer übereinstimmt, kommt dazu. Der höchste Treffer ohne Gruppe beginnt die nächste, und so weiter. Jemand kann in mehreren Gruppen stehen. Nähere Verwandte stammen von mehr als einem Urgroßelternpaar ab und würden Gruppen verbinden; sie beginnen deshalb keine Gruppe. Sie und die entfernteren Treffer stehen in jeder Gruppe der Menschen, mit denen sie übereinstimmen.',
+    'With enough second cousins there are four groups, one for each pair of great-grandparents. More groups without anybody in two of them mostly mean that second cousins are missing. According to Leeds the method does not work where ancestors are related to each other in many ways.'
+        => 'Mit genügend Cousins zweiten Grades ergeben sich vier Gruppen, eine für jedes Urgroßelternpaar. Mehr Gruppen, ohne dass jemand in zweien steht, bedeuten meist, dass Cousins zweiten Grades fehlen. Laut Leeds taugt die Methode nicht, wo die Vorfahren vielfach untereinander verwandt sind.',
+    'Somebody who is recorded twice counts with the higher amount.'
+        => 'Wer zweimal eingetragen ist, zählt mit der höheren Menge.',
+    'Most of the people in group %1$s are in group %2$s as well. Leeds joins such groups into one: the two probably stand for the same part of the family.'
+        => 'Die meisten aus Gruppe %1$s stehen auch in Gruppe %2$s. Leeds legt solche Gruppen zusammen: Beide stehen wahrscheinlich für denselben Teil der Familie.',
+    'Named as shared matches, but not recorded as a match of this individual, and left out: %s'
+        => 'Als gemeinsame Treffer genannt, aber nicht als Treffer dieser Person eingetragen und deshalb ausgelassen: %s',
+    'A name must be written exactly as at the match itself; an individual in the tree is given by the ID.'
+        => 'Ein Name muss genau so geschrieben sein wie beim Treffer selbst; eine Person im Baum wird mit der Kennung angegeben.',
+    'A group is a hint, not proof. That two people both match a third does not mean that all three share the same DNA. People outside the tree are told apart by the recorded name only: two different people with the same name or initials count as one.'
+        => 'Eine Gruppe ist ein Hinweis, kein Beweis. Dass zwei Menschen beide mit einem dritten übereinstimmen, heißt nicht, dass alle drei dieselbe DNA teilen. Menschen außerhalb des Baums werden nur am eingetragenen Namen unterschieden: Zwei verschiedene Menschen mit demselben Namen oder denselben Initialen zählen als einer.',
+    'Segments shared by three'
+        => 'Von dreien geteilte Segmente',
+    'Here all three pairs share the same region: this individual with each of the two matches, and the two matches with each other. Then the region is one segment that all three have from the same ancestor. Counted is the part common to all three, from %1$s cM, on the X chromosome from %2$s cM.'
+        => 'Hier teilen alle drei Paare dieselbe Region: diese Person mit jedem der beiden Treffer und die beiden Treffer untereinander. Dann ist die Region ein Segment, das alle drei vom selben Vorfahren haben. Gezählt wird der Teil, der allen dreien gemeinsam ist, ab %1$s cM, auf dem X-Chromosom ab %2$s cM.',
+    'No such region was found. It takes three tables of segments: for each of the two matches with this individual, and for the match between the two.'
+        => 'Keine solche Region gefunden. Dafür braucht es drei Segmenttabellen: je eine für die beiden Treffer mit dieser Person und eine für den Treffer zwischen den beiden.',
+    'Two of the three are parent and child, grandparent and grandchild or siblings. They say the same thing twice; this counts like a match of two.'
+        => 'Zwei der drei sind Elternteil und Kind, Großelternteil und Enkel oder Geschwister. Sie sagen dasselbe zweimal; das zählt wie ein Treffer zwischen zweien.',
+    'Pairs of matches whose segments with this individual overlap, but for whom no table of their own match is recorded: %s. Whether they share the region with each other cannot be told.'
+        => 'Paare von Treffern, deren Segmente mit dieser Person sich überlappen, für die aber keine Tabelle ihres eigenen Treffers eingetragen ist: %s. Ob sie die Region auch untereinander teilen, lässt sich nicht sagen.',
+    'The cM of the common region are read from the genetic map of the HapMap project for the reference genome %s. The companies use their own maps, so their figures can differ by a centimorgan or two. A shared segment says that there is a common ancestor, not who it is; small segments can be shared by chance. Positions of segments are sensitive: this part is never shown to visitors.'
+        => 'Die cM der gemeinsamen Region stammen aus der Genkarte des HapMap-Projekts für das Referenzgenom %s. Die Anbieter nutzen eigene Karten; ihre Zahlen können um ein bis zwei Centimorgan abweichen. Ein gemeinsames Segment sagt, dass es einen gemeinsamen Vorfahren gibt, nicht, wer es ist; kleine Segmente können zufällig übereinstimmen. Positionen von Segmenten sind heikel: Dieser Teil wird Besuchern nie gezeigt.',
+    'Shared matches'
+        => 'Gemeinsame Treffer',
+    'Optional. Other matches of %s who also match this match, as the testing company lists them, separated by semicolons. For an individual in the tree give the ID, as in I88; for anybody else the name exactly as it is recorded at their own match. The groups of shared matches are formed from this.'
+        => 'Freiwillig. Andere Treffer von %s, die auch mit diesem Treffer übereinstimmen, wie der Testanbieter sie auflistet, durch Semikolon getrennt. Für eine Person im Baum die Kennung angeben, etwa I88; für alle anderen den Namen genau so, wie er bei ihrem eigenen Treffer eingetragen ist. Daraus entstehen die Gruppen gemeinsamer Treffer.',
 ];

@@ -94,6 +94,16 @@ use Fisharebest\Webtrees\Tree;
     </div>
 
     <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="shared"><?= I18N::translate('Shared matches') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="form-control" type="text" id="shared" name="shared" maxlength="1000" placeholder="I88; M. K.">
+            <div class="form-text">
+                <?= I18N::translate('Optional. Other matches of %s who also match this match, as the testing company lists them, separated by semicolons. For an individual in the tree give the ID, as in I88; for anybody else the name exactly as it is recorded at their own match. The groups of shared matches are formed from this.', $individual->fullName()) ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="table"><?= I18N::translate('Table of segments') ?></label>
         <div class="col-sm-9 wt-page-options-value">
             <textarea class="form-control font-monospace" id="table" name="table" rows="5" placeholder="Chromosome,Start,End,cM"></textarea>

@@ -16,6 +16,7 @@ namespace Dna4Webtrees\Dna;
  *   2 NOTE Match: J. S.           name of the match, if they are not in the tree
  *   3 CONT Segments: 25
  *   3 CONT Longest segment: 46.9
+ *   3 CONT Shared matches: I88; M. K.     other matches of this individual who also match this match
  *   3 CONT any other text, or the table of segments in the form of Gramps
  *
  * Form of Gramps:
@@ -30,6 +31,9 @@ final class MatchData
     public const KEY_NAME     = 'Match';
     public const KEY_SEGMENTS = 'Segments';
     public const KEY_LONGEST  = 'Longest segment';
+    public const KEY_SHARED   = 'Shared matches';
+
+    private const KEYS = self::KEY_NAME . '|' . self::KEY_SEGMENTS . '|' . self::KEY_LONGEST . '|' . self::KEY_SHARED;
 
     /**
      * @param string|null $xref     The other individual, null if they are not in the tree
@@ -40,6 +44,8 @@ final class MatchData
      * @param int|null    $onX      Number of segments on the X chromosome, null if no segment table is recorded
      * @param string      $text     The rest of the note
      * @param list<array{chromosome:string,start:int,end:int,cm:float}> $positions Segments with a position, if recorded
+     * @param list<string> $shared Other matches of the same individual who also match this match: the XREF ("I88") for an
+     *                             individual in the tree, otherwise the name as it is recorded at that other match
      */
     private function __construct(
         public readonly string|null $xref,
@@ -50,6 +56,7 @@ final class MatchData
         public readonly int|null $onX,
         public readonly string $text,
         public readonly array $positions = [],
+        public readonly array $shared = [],
     ) {
     }
 
@@ -73,13 +80,16 @@ final class MatchData
         $segments = null;
         $longest  = null;
         $rest     = [];
+        $shared   = [];
 
         foreach (preg_split('/\R/', $note) ?: [] as $line) {
-            if (preg_match('/^(' . self::KEY_NAME . '|' . self::KEY_SEGMENTS . '|' . self::KEY_LONGEST . '): *(.*)$/', $line, $match) === 1) {
+            if (preg_match('/^(' . self::KEYS . '): *(.*)$/', $line, $match) === 1) {
                 $value = trim($match[2]);
 
                 if ($match[1] === self::KEY_NAME) {
                     $name = $value;
+                } elseif ($match[1] === self::KEY_SHARED) {
+                    array_push($shared, ...self::sharedList($value));
                 } elseif ($match[1] === self::KEY_SEGMENTS && preg_match('/^\d+$/', $value) === 1) {
                     $segments = (int) $value;
                 } elseif ($match[1] === self::KEY_LONGEST && preg_match('/^\d+(?:[.,]\d+)?/', $value, $number) === 1) {
@@ -102,7 +112,7 @@ final class MatchData
             $rest     = [];
         }
 
-        return new self($xref, $name, $cm, $segments, $longest, $on_x, trim(implode("\n", $rest)), $table?->rows ?? []);
+        return new self($xref, $name, $cm, $segments, $longest, $on_x, trim(implode("\n", $rest)), $table?->rows ?? [], array_values(array_unique($shared)));
     }
 
     /**
@@ -118,7 +128,8 @@ final class MatchData
         string $provider,
         string $note,
         string $restriction,
-        SegmentTable|null $table = null
+        SegmentTable|null $table = null,
+        string $shared = ''
     ): string {
         $gedcom = '1 FACT ' . self::format($cm) . "\n2 TYPE " . Classifier::TYPE_MATCH;
 
@@ -150,6 +161,10 @@ final class MatchData
             $lines[] = self::KEY_LONGEST . ': ' . self::format($longest);
         }
 
+        if (self::sharedList($shared) !== []) {
+            $lines[] = self::KEY_SHARED . ': ' . implode('; ', self::sharedList($shared));
+        }
+
         foreach (preg_split('/\R/', trim($note)) ?: [] as $line) {
             if (GedcomWriter::line($line) !== '') {
                 $lines[] = GedcomWriter::line($line);
@@ -158,7 +173,7 @@ final class MatchData
 
         // A table of segments replaces free text: both in one note could not be told apart when reading.
         if ($table !== null && $table->rows !== []) {
-            $lines = array_values(array_filter($lines, static fn (string $line): bool => preg_match('/^(' . self::KEY_NAME . '|' . self::KEY_SEGMENTS . '|' . self::KEY_LONGEST . '):/', $line) === 1));
+            $lines = array_values(array_filter($lines, static fn (string $line): bool => preg_match('/^(' . self::KEYS . '):/', $line) === 1));
             array_push($lines, ...explode("\n", $table->normalised()));
         }
 
@@ -181,6 +196,26 @@ final class MatchData
         $note = preg_replace('/\n3 CONC ?/', '', $match[1]) ?? '';
 
         return preg_replace('/\n3 CONT ?/', "\n", $note) ?? '';
+    }
+
+    /**
+     * The names in a list of shared matches, separated by semicolons or line breaks.
+     *
+     * @return list<string>
+     */
+    public static function sharedList(string $text): array
+    {
+        $names = [];
+
+        foreach (preg_split('/[;\r\n]+/', $text) ?: [] as $name) {
+            $name = GedcomWriter::line($name);
+
+            if ($name !== '') {
+                $names[$name] = true;
+            }
+        }
+
+        return array_map(strval(...), array_keys($names));
     }
 
     private static function format(float $number): string

@@ -234,6 +234,51 @@ Cousins brauchen drei Personen, die dasselbe Segment teilen; das wird nicht betr
 die auf mehr als eine Weise verwandt sind, bleiben außen vor. In den Baum wird nichts geschrieben; die Seite ist
 aus den Treffern abgeleitet.
 
+## Gruppen gemeinsamer Treffer
+
+"Gruppen gemeinsamer Treffer" im Reiter ordnet die Treffer einer Person in Gruppen von Menschen, die auch
+untereinander Treffer sind. Eine solche Gruppe stammt meist von denselben Vorfahren ab und zeigt, aus welchem Teil
+der Familie ein Treffer kommt. Das Verfahren ist die Leeds-Methode von Dana Leeds
+([DNA Color Clustering](https://www.danaleeds.com/dna-color-clustering-the-leeds-method-for-easily-visualizing-matches/)):
+
+- Gruppen beginnen bei Treffern von 90 bis 400 cM (Cousins zweiten und dritten Grades). Der höchste beginnt die
+  erste Gruppe, wer auch mit ihm übereinstimmt, kommt dazu. Der höchste Treffer ohne Gruppe beginnt die nächste.
+  Jemand kann in mehreren Gruppen stehen.
+- Nähere Verwandte (über 400 cM) und entferntere (unter 90 cM) beginnen keine Gruppe. Sie stehen in jeder Gruppe
+  der Menschen, mit denen sie übereinstimmen.
+- Stehen die meisten einer Gruppe auch in einer anderen, weist die Seite darauf hin. Leeds legt solche Gruppen
+  zusammen; das Modul legt nichts von selbst zusammen.
+
+Zwei Treffer gelten als übereinstimmend, wenn zwischen ihnen ein Treffer im Baum eingetragen ist oder wenn einer
+im Feld "Gemeinsame Treffer" des anderen steht. Das Feld schreibt eine Notizzeile:
+
+```
+2 NOTE Match: J. S.
+3 CONT Shared matches: I88; M. K.
+```
+
+Eine Person im Baum wird dort mit ihrer Kennung genannt, alle anderen mit dem Namen, wie er bei ihrem eigenen
+Treffer steht. Menschen außerhalb des Baums unterscheidet das Modul nur an diesem Namen: Zwei verschiedene Menschen
+mit denselben Initialen zählen als einer. Eine Gruppe ist ein Hinweis, kein Beweis. Laut Leeds taugt die Methode
+nicht, wo die Vorfahren vielfach untereinander verwandt sind.
+
+### Von dreien geteilte Segmente
+
+Dieselbe Seite zeigt Mitgliedern des Baums, wo die Person und zwei ihrer Treffer alle drei dieselbe Region teilen
+(Triangulation). Dafür müssen alle drei Paare die Region teilen, auch die beiden Treffer untereinander
+(Blaine Bettinger, [A Triangulation Intervention](https://thegeneticgenealogist.com/2016/06/19/a-triangulation-intervention/));
+es braucht also drei Segmenttabellen. Gezählt wird der Teil, der allen dreien gemeinsam ist, ab 7 cM, auf dem
+X-Chromosom ab 15 cM (Empfehlung im
+[MyHeritage-Wiki](https://www.myheritage.com/wiki/Genetic_triangulation)). Sind zwei der drei Elternteil und Kind,
+Großelternteil und Enkel oder Geschwister, steht das dabei: Sie sagen dasselbe zweimal.
+
+Die cM der gemeinsamen Region lassen sich nicht aus den cM der Segmente errechnen. Das Modul liest sie aus der
+Genkarte des HapMap-Projekts (Phase II, GRCh37), in der ausgedünnten Fassung von Amy Williams
+([min_map](https://github.com/williamslab/min_map), GPL-3.0), mit linearer Interpolation zwischen den Punkten. So
+rechnet auch DNA Painter. Die Anbieter nutzen eigene Karten; ihre Zahlen können um ein bis zwei cM abweichen.
+Ein gemeinsames Segment sagt, dass es einen gemeinsamen Vorfahren gibt, nicht, wer es ist. Die Seite "Durch DNA
+gestützte Vorfahren" wertet diese Segmente nicht aus.
+
 ## Chromosomen-Karte
 
 Haben Treffer eine Tabelle gemeinsamer Segmente mit Positionen (die Schreibweise von Gramps), verweist der Reiter

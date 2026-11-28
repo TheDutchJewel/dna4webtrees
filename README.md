@@ -225,6 +225,51 @@ Supported is not proven: the DNA fits the tree, and it could fit another tree as
 three people who share the same segment; that is not looked at. Matches between people who are related in more
 than one way are left out. Nothing is written to the tree; the page is derived from the matches.
 
+## Groups of shared matches
+
+"Groups of shared matches" on the tab sorts the matches of an individual into groups of people who also match
+each other. Such a group usually descends from the same ancestors and shows from which part of the family a match
+comes. The procedure is the Leeds method of Dana Leeds
+([DNA Color Clustering](https://www.danaleeds.com/dna-color-clustering-the-leeds-method-for-easily-visualizing-matches/)):
+
+- Groups start from matches of 90 to 400 cM (second and third cousins). The highest starts the first group, and
+  everybody who also matches that match joins it. The highest match without a group starts the next one. Somebody
+  can be in several groups.
+- Closer relatives (above 400 cM) and more distant ones (below 90 cM) start no group. They are shown in every
+  group of the people they match.
+- If most of the people in one group are in another as well, the page says so. Leeds joins such groups; the
+  module joins nothing by itself.
+
+Two matches count as matching each other if a match between them is recorded in the tree, or if one is named in
+the field "Shared matches" of the other. The field writes a line of the note:
+
+```
+2 NOTE Match: J. S.
+3 CONT Shared matches: I88; M. K.
+```
+
+An individual in the tree is named there by the ID, anybody else by the name as it is recorded at their own
+match. The module tells people outside the tree apart by this name only: two different people with the same
+initials count as one. A group is a hint, not proof. According to Leeds the method does not work where ancestors
+are related to each other in many ways.
+
+### Segments shared by three
+
+The same page shows members of the tree where the individual and two of their matches all share the same region
+(triangulation). All three pairs must share the region, the two matches with each other as well
+(Blaine Bettinger, [A Triangulation Intervention](https://thegeneticgenealogist.com/2016/06/19/a-triangulation-intervention/)),
+so it takes three tables of segments. What counts is the part common to all three, from 7 cM, on the X chromosome
+from 15 cM (recommended in the [MyHeritage wiki](https://www.myheritage.com/wiki/Genetic_triangulation)). If two
+of the three are parent and child, grandparent and grandchild or siblings, the page says so: they say the same
+thing twice.
+
+The cM of the common region cannot be worked out from the cM of the segments. The module reads them from the
+genetic map of the HapMap project (phase II, GRCh37), thinned out by Amy Williams
+([min_map](https://github.com/williamslab/min_map), GPL-3.0), with linear interpolation between the points, as
+DNA Painter does. The companies use their own maps, so their figures can differ by a centimorgan or two. A shared
+segment says that there is a common ancestor, not who it is. The page "Ancestors supported by DNA" does not use
+these segments.
+
 ## Chromosome map
 
 If matches have a table of shared segments with positions (the form of Gramps), the tab links to a chromosome map

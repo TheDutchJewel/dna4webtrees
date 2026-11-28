@@ -6,12 +6,14 @@ namespace Dna4Webtrees;
 
 use Dna4Webtrees\Dna\ChromosomeMap;
 use Dna4Webtrees\Dna\Classifier;
+use Dna4Webtrees\Dna\Clusters;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
 use Dna4Webtrees\Dna\GedcomWriter;
 use Dna4Webtrees\Dna\MatchData;
 use Dna4Webtrees\Dna\MatchList;
 use Dna4Webtrees\Dna\SegmentTable;
+use Dna4Webtrees\Dna\Triangulation;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Fisharebest\Webtrees\Auth;
@@ -63,7 +65,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.14.0';
+    public const VERSION = '0.15.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -220,6 +222,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'import_url'  => $this->actionUrl('ImportMatches', $tree, ['xref' => $individual->xref()]),
             'coverage_url' => $this->actionUrl('Coverage', $tree, ['xref' => $individual->xref()]),
             'evidence_url' => $this->actionUrl('Evidence', $tree, ['xref' => $individual->xref()]),
+            'clusters_url' => $this->actionUrl('Clusters', $tree, ['xref' => $individual->xref()]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
             'map_url'     => Auth::isMember($tree) ? $this->actionUrl('Chromosomes', $tree, ['xref' => $individual->xref()]) : '',
             'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
@@ -408,7 +411,7 @@ class Dna4WebtreesModule extends AbstractModule implements
      * Add a match. Used by the form and by the JSON route.
      *
      * @param array<mixed> $input Fields other (XREF), name, cm, segments, longest, provider, provider_other, date,
-     *                            note, table, restriction
+     *                            note, table, shared, restriction
      *
      * @return string|null An error code, or null if the entry was added
      */
@@ -472,7 +475,8 @@ class Dna4WebtreesModule extends AbstractModule implements
             $provider,
             $text('note'),
             $restriction,
-            $table
+            $table,
+            $text('shared')
         ), true);
 
         return null;
@@ -892,6 +896,35 @@ class Dna4WebtreesModule extends AbstractModule implements
             'rows'        => (new DnaReader($tree))->evidence($individual, self::EVIDENCE_GENERATIONS),
             'title'       => I18N::translate('Ancestors supported by DNA') . ': ' . $individual->fullName(),
             'tree'        => $tree,
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Groups of matches who also match each other, and segments shared by three
+    // ------------------------------------------------------------------
+
+    public function getClustersAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
+        $individual = Auth::checkIndividualAccess($individual);
+
+        $reader = new DnaReader($tree);
+
+        return $this->viewResponse($this->name() . '::clusters', $reader->clusters($individual) + [
+            'individual'     => $individual,
+            'minimum'        => Clusters::MINIMUM,
+            'maximum'        => Clusters::MAXIMUM,
+            'minimum_cm'     => Triangulation::MINIMUM,
+            'minimum_cm_x'   => Triangulation::MINIMUM_X,
+            // Positions of segments are never shown to visitors, as on the chromosome map.
+            'triangulations' => Auth::isMember($tree, $user) ? $reader->triangulations($individual) : null,
+            'title'          => I18N::translate('Groups of shared matches') . ': ' . $individual->fullName(),
+            'tree'           => $tree,
         ]);
     }
 

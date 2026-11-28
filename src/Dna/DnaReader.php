@@ -545,6 +545,180 @@ final class DnaReader
     }
 
     /**
+     * The matches of an individual, sorted into groups of people who also match each other (Leeds method).
+     *
+     * Two matches count as matching each other if a match between them is recorded in the tree, or if the entry
+     * of one of them at this individual names the other in its line "Shared matches". Somebody outside the tree
+     * is known by the recorded name only.
+     *
+     * @return array{
+     *     matches:list<array{key:string,individual:Individual|null,name:string,cm:float,groups:list<int>,core:bool}>,
+     *     groups:list<array{starter:string,members:list<string>,added:list<string>}>,
+     *     overlaps:list<array{0:int,1:int}>,
+     *     pairs:int,
+     *     unknown:list<string>
+     * }
+     */
+    public function clusters(Individual $individual): array
+    {
+        $focus    = $individual->xref();
+        $rows     = [];
+        $declared = [];
+
+        foreach ($this->matches($individual) as $match) {
+            $at_focus = $match->entry->individual->xref() === $focus;
+            $partner  = $at_focus ? $match->data->xref : $match->entry->individual->xref();
+
+            if ($match->data->cm === null || $partner === $focus) {
+                continue;
+            }
+
+            if ($partner !== null) {
+                $key = 'x:' . $partner;
+            } elseif ($match->data->name !== '') {
+                $key = 'n:' . $match->data->name;
+            } else {
+                continue;
+            }
+
+            $rows[$key] ??= ['key' => $key, 'individual' => $match->other, 'name' => $partner === null ? $match->data->name : '', 'cm' => 0.0];
+
+            // The same person can be recorded twice, from two companies. The higher amount counts.
+            $rows[$key]['cm'] = max($rows[$key]['cm'], $match->data->cm);
+
+            if ($at_focus) {
+                foreach ($match->data->shared as $name) {
+                    $declared[] = [$key, $name];
+                }
+            }
+        }
+
+        $pairs   = [];
+        $unknown = [];
+
+        foreach ($declared as [$key, $name]) {
+            if (isset($rows['x:' . $name])) {
+                $pairs[] = [$key, 'x:' . $name];
+            } elseif (isset($rows['n:' . $name])) {
+                $pairs[] = [$key, 'n:' . $name];
+            } else {
+                $unknown[$name] = true;
+            }
+        }
+
+        foreach ($this->allMatches() as $match) {
+            $first  = 'x:' . $match->entry->individual->xref();
+            $second = 'x:' . ($match->data->xref ?? '');
+
+            if (isset($rows[$first], $rows[$second])) {
+                $pairs[] = [$first, $second];
+            }
+        }
+
+        $result = Clusters::leeds(array_map(static fn (array $row): float => $row['cm'], $rows), $pairs);
+
+        usort($rows, static fn (array $a, array $b): int => [$b['cm'], $a['key']] <=> [$a['cm'], $b['key']]);
+
+        $matches = [];
+
+        foreach ($rows as $row) {
+            $matches[] = $row + [
+                'groups' => $result['of'][$row['key']] ?? [],
+                'core'   => $row['cm'] >= Clusters::MINIMUM && $row['cm'] <= Clusters::MAXIMUM,
+            ];
+        }
+
+        return [
+            'matches'  => $matches,
+            'groups'   => $result['groups'],
+            'overlaps' => $result['overlaps'],
+            'pairs'    => $result['pairs'],
+            'unknown'  => array_map(strval(...), array_keys($unknown)),
+        ];
+    }
+
+    /**
+     * Regions that an individual and two of their matches all share with each other. This needs three tables
+     * of segments: one for each pair. The positions are sensitive; the caller decides who may see them.
+     *
+     * @return array{
+     *     rows:list<array{first:Individual,second:Individual,independent:bool,regions:list<array{chromosome:string,start:int,end:int,cm:float}>}>,
+     *     unchecked:int
+     * } "independent" is false if two of the three are parent and child, grandparent and grandchild or
+     *   siblings: they say the same thing twice. "unchecked" counts the pairs of matches with overlapping
+     *   segments for whom no table of their own match is recorded.
+     */
+    public function triangulations(Individual $individual): array
+    {
+        $focus    = $individual->xref();
+        $segments = [];
+
+        foreach ($this->allMatches() as $match) {
+            $first  = $match->entry->individual->xref();
+            $second = $match->data->xref;
+
+            if ($second !== null && $second !== $first && $match->data->positions !== []) {
+                $key            = strcmp($first, $second) < 0 ? $first . '|' . $second : $second . '|' . $first;
+                $segments[$key] = [...($segments[$key] ?? []), ...$match->data->positions];
+            }
+        }
+
+        $with = [];
+
+        foreach ($segments as $key => $positions) {
+            [$first, $second] = explode('|', (string) $key);
+
+            if ($first === $focus || $second === $focus) {
+                $with[$first === $focus ? $second : $first] = $positions;
+            }
+        }
+
+        ksort($with);
+
+        $map       = GeneticMap::grch37();
+        $close     = fn (string $a, string $b): bool => (($kinship = Kinship::between($this->pedigree, $a, $b)) !== null) && $kinship->up1 + $kinship->up2 <= 2;
+        $partners  = array_map(strval(...), array_keys($with));
+        $rows      = [];
+        $unchecked = 0;
+
+        foreach ($partners as $index => $first) {
+            foreach (array_slice($partners, $index + 1) as $second) {
+                $one   = $this->pedigree->individual($first);
+                $other = $this->pedigree->individual($second);
+
+                if (!$one instanceof Individual || !$other instanceof Individual || !$one->canShowName() || !$other->canShowName()) {
+                    continue;
+                }
+
+                $key   = strcmp($first, $second) < 0 ? $first . '|' . $second : $second . '|' . $first;
+                $third = $segments[$key] ?? null;
+
+                if ($third === null) {
+                    // What the two would share with each other if they are on the same copy of the chromosome.
+                    if (Triangulation::regions($with[$first], $with[$second], [...$with[$first], ...$with[$second]], $map) !== []) {
+                        $unchecked++;
+                    }
+
+                    continue;
+                }
+
+                $regions = Triangulation::regions($with[$first], $with[$second], $third, $map);
+
+                if ($regions !== []) {
+                    $rows[] = [
+                        'first'       => $one,
+                        'second'      => $other,
+                        'independent' => !$close($focus, $first) && !$close($focus, $second) && !$close($first, $second),
+                        'regions'     => $regions,
+                    ];
+                }
+            }
+        }
+
+        return ['rows' => $rows, 'unchecked' => $unchecked];
+    }
+
+    /**
      * Entries without a restriction notice, for the managers of the tree.
      *
      * @return list<DnaEntry>

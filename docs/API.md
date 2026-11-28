@@ -2,7 +2,7 @@
 
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
 these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0, level 5 since
-0.14.0.
+0.14.0, level 6 since 0.15.0.
 
 ## Conventions
 
@@ -32,6 +32,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 | `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected` |
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
 | `ApiCoverage` | `xref` | `coverage` (0 to 1), `descendants`, `generations`, `tested` (XREFs), `candidates` (list of `xref`, `gain`): how much of the autosomal DNA of the individual tested descendants represent, and whose test would add most. Since level 4. |
+| `ApiClusters` | `xref` | The matches of the individual in groups of people who also match each other (`method`: `leeds`, `minimumCm`, `maximumCm`). `matches`: `other` (XREF) or `name`, `private`, `cm`, `inRange`, `groups` (numbers of the groups, from 0). `groups`: `size` (members in range) and `added`. `overlaps`: pairs of group numbers where most of the first group is in the second. `pairs`: pairs of matches known to match each other. `unknownSharedNames`: names in a `Shared matches` line that are no match of the individual. `triangulation`: null unless the user is a member of the tree; else `minimumCm`, `minimumCmX`, `build`, `unchecked` and `groups` with `members` (three XREFs), `independent` and `regions` (`chromosome`, `start`, `end`, `cm` of the part common to all three). Since level 6. |
 | `ApiEvidence` | `xref` | `generations`, `rule` (`wikitree-single-match`), `links`: for each link between `child` and `parent` among the ancestors, `generation`, `supported` and the `matches` that speak for it (`recordedAt`, `factId`, `other`, `cm`, `relationship` as a code). Supported is not proven, see the README. Since level 5. |
 | `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
 | `ApiChromosomes` | `xref` | `svg`, `legend`, `coverage`, `overlaps`, `overlapsLeftOut`, `matchesWithoutSegments`, `build`. Members only. |
@@ -135,7 +136,9 @@ the module unless `restriction` is given.
 | Action | Fields |
 |-|-|
 | `ApiAddTest` | `test_type` (`Autosomal`, `Y-DNA`, `mtDNA`), `provider`, `date`, `haplogroup`, `note`, `restriction` |
-| `ApiAddMatch` | `other` (XREF) or `name`, `cm`, `segments`, `longest`, `provider`, `date`, `note`, `table`, `restriction` |
+| `ApiAddMatch` | `other` (XREF) or `name`, `cm`, `segments`, `longest`, `provider`, `date`, `note`, `table`, `shared`, `restriction` |
 
-`table` takes the lines of one match from the segment file of a testing company. Changing and deleting an entry
+`table` takes the lines of one match from the segment file of a testing company. `shared` (since level 6) takes
+the other matches of the individual who also match this match, separated by semicolons: an XREF for an individual
+in the tree, otherwise the name as recorded at that match. A match has them as `sharedMatches`. Changing and deleting an entry
 is done with the normal editing of webtrees.

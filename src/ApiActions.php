@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees;
 
+use Dna4Webtrees\Dna\ChromosomeMap;
 use Dna4Webtrees\Dna\Classifier;
+use Dna4Webtrees\Dna\Clusters;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
 use Dna4Webtrees\Dna\MatchView;
 use Dna4Webtrees\Dna\SharedCm;
+use Dna4Webtrees\Dna\Triangulation;
 use Dna4Webtrees\Haplo\ExternalLinks;
 use Dna4Webtrees\Haplo\YCladeResult;
 use Dna4Webtrees\Haplo\YLine;
@@ -44,7 +47,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 5;
+    public const API_LEVEL = 6;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -260,6 +263,61 @@ trait ApiActions
                 'generations' => self::EVIDENCE_GENERATIONS,
                 'rule'        => 'wikitree-single-match',
                 'links'       => $links,
+            ];
+        });
+    }
+
+    /**
+     * The matches of an individual in groups of people who also match each other (Leeds method), and the
+     * regions that the individual and two matches all share. Since level 6. ?xref=I1
+     * The regions carry positions, so they are null unless the user is a member of the tree.
+     */
+    public function getApiClustersAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+            $reader     = new DnaReader($individual->tree());
+            $data       = $reader->clusters($individual);
+            $triangles  = null;
+
+            if (Auth::isMember($individual->tree())) {
+                $found     = $reader->triangulations($individual);
+                $triangles = [
+                    'minimumCm'  => Triangulation::MINIMUM,
+                    'minimumCmX' => Triangulation::MINIMUM_X,
+                    'build'      => ChromosomeMap::BUILD,
+                    'unchecked'  => $found['unchecked'],
+                    'groups'     => array_map(static fn (array $row): array => [
+                        'members'     => [$individual->xref(), $row['first']->xref(), $row['second']->xref()],
+                        'independent' => $row['independent'],
+                        'regions'     => $row['regions'],
+                    ], $found['rows']),
+                ];
+            }
+
+            return [
+                'xref'      => $individual->xref(),
+                'method'    => 'leeds',
+                'minimumCm' => Clusters::MINIMUM,
+                'maximumCm' => Clusters::MAXIMUM,
+                'pairs'     => $data['pairs'],
+                'matches'   => array_map(static fn (array $row): array => [
+                    'other'   => $row['individual']?->xref(),
+                    // In the tree, but the user may not see who it is.
+                    'private' => $row['individual'] === null && $row['name'] === '',
+                    'name'    => $row['name'] === '' ? null : $row['name'],
+                    'cm'      => $row['cm'],
+                    'inRange' => $row['core'],
+                    'groups'  => $row['groups'],
+                ], $data['matches']),
+                'groups' => array_map(static fn (array $group): array => [
+                    'size'  => count($group['members']),
+                    'added' => count($group['added']),
+                ], $data['groups']),
+                // Most of the members of the first group are in the second as well.
+                'overlaps'           => $data['overlaps'],
+                'unknownSharedNames' => $data['unknown'],
+                'triangulation'      => $triangles,
             ];
         });
     }
@@ -557,6 +615,8 @@ trait ApiActions
             'warnings' => $warnings,
             // The tool for the Shared cM Project at DNA Painter with this amount. Since level 2.
             'sharedCmUrl' => $match->data->cm === null ? null : ExternalLinks::sharedCm($match->data->cm),
+            // Other matches who also match this match, as recorded: an XREF or a name. Since level 6.
+            'sharedMatches' => $match->data->shared,
         ];
 
         if ($with_restriction) {

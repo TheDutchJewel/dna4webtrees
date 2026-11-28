@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.0 (unreleased)
+
+- Groups of shared matches: the matches of an individual sorted by who also matches whom (Leeds method).
+- Field "Shared matches" when a match is added.
+- Segments shared by three (triangulation), with the cM of the common region from a genetic map.
+- JSON routes level 6: `ApiClusters`, `shared` in `ApiAddMatch`, `sharedMatches` at matches.
+- JSON routes: a language tag that webtrees does not have (`de-DE`) is no longer an error.
+
 ## 0.14.0 (unreleased)
 
 - Ancestors supported by DNA: which links between child and parent the recorded matches speak for.
