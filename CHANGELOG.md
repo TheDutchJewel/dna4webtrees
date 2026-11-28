@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.20.0 (unreleased)
+## 0.20.0 (2026-11-28, pre-release)
 
 - mtDNA haplogroup from a list of mutations (differences from the rCRS or the RSRS), placed in the YFull MTree by
   the method of HaploGrep. The list is always stored for managers only. The trees must be fetched once more.
 - JSON routes level 11: `calculated` for mtDNA lists with `match`, `mutations` in `ApiAddTest`, `mtreeMutations`.
+- Placing a match: a relationship without a usual name is no longer called a direct line.
+- README with screenshots.
 - A match with an individual in the tree and a table of segments is written in the form of Gramps (`1 ASSO` with
   `2 RELA DNA`, the table first in the note), so that Gramps and Gramps Web see it as a match after a GEDCOM
   import. Provider and date are note lines `Provider:` and `Date:` there. Every other match keeps the form

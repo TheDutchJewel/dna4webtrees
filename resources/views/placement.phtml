@@ -38,8 +38,14 @@ $relationship = static function (array $r): string {
         return e(RelationshipLabel::of($r['code']));
     }
 
-    // A direct line beyond great-grandparents
-    return e(I18N::translate('direct line, %s generations', I18N::number($r['up'] + $r['down'])));
+    // No usual name: a direct line beyond great-grandparents, or an aunt or uncle beyond great-great-aunts.
+    if ($r['up'] === 0 || $r['down'] === 0) {
+        return e(I18N::translate('direct line, %s generations', I18N::number($r['up'] + $r['down'])));
+    }
+
+    $text = I18N::translate('common ancestors %1$s and %2$s generations up', I18N::number($r['up']), I18N::number($r['down']));
+
+    return e($r['half'] ? I18N::translate('Half: %s', $text) : $text);
 };
 
 // The form sends a GET request; the route and the other parameters of the URL go along as hidden fields.

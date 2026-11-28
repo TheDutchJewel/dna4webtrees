@@ -543,4 +543,6 @@ return [
         => 'Eine Mutationsliste gehört zu einem mtDNA-Test.',
     'Fetch the trees again so that lists of mtDNA mutations can be placed.'
         => 'Bitte die Bäume neu laden, damit mtDNA-Mutationslisten eingeordnet werden können.',
+    'common ancestors %1$s and %2$s generations up'
+        => 'gemeinsame Vorfahren %1$s und %2$s Generationen höher',
 ];

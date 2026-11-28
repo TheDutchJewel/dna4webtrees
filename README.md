@@ -25,6 +25,31 @@ The chart is derived from the relationships in the family tree. DNA tests and ma
 ordinary GEDCOM 5.5.1 facts. The module has no database tables of its own and reads no raw data files of the
 testing companies; it works with what is recorded in the tree, tables of segments included.
 
+## Screenshots
+
+All data in the pictures are made up: the test tree [Falkenrath](https://github.com/thobgg/falkenrath-demo-tree).
+
+The tab "DNA" with tests, haplogroups (one worked out from a list of mtDNA mutations), relatives on the same line
+and matches set against the tree, with the estimate of the degree of relationship:
+
+![Tab DNA](docs/images/tab-en.png)
+
+Chromosome map, coloured by the nearest common ancestors in the tree (members only):
+
+![Chromosome map](docs/images/chromosomes-en.png)
+
+Groups of shared matches (Leeds method) and segments shared by three:
+
+![Groups of shared matches](docs/images/clusters-en.png)
+
+Where could a match outside the tree hang?
+
+![Place a match in the tree](docs/images/placement-en.png)
+
+The chart of the inheritance lines, here X-DNA:
+
+![Chart X-DNA](docs/images/chart-en.png)
+
 ## Status: early version, in testing
 
 This is an early version. It is tested by automated tests and with a demo family tree that has examples for every

@@ -26,6 +26,31 @@ Das Diagramm wird aus den Verwandtschaften im Stammbaum abgeleitet. DNA-Tests un
 Einträge nach GEDCOM 5.5.1 im Baum. Das Modul hat keine eigenen Tabellen in der Datenbank und liest keine
 Rohdaten-Dateien der Testanbieter; es arbeitet mit dem, was im Baum eingetragen ist, auch mit Segmenttabellen.
 
+## Bilder
+
+Alle Daten in den Bildern sind ausgedacht: der Testbaum [Falkenrath](https://github.com/thobgg/falkenrath-demo-tree).
+
+Der Reiter "DNA" mit Tests, Haplogruppen (eine aus einer mtDNA-Mutationsliste berechnet), Verwandten auf derselben
+Linie und Treffern neben der Verwandtschaft im Baum, mit der Einschätzung des Verwandtschaftsgrads:
+
+![Reiter DNA](docs/images/tab-de.png)
+
+Chromosomen-Karte, gefärbt nach den nächsten gemeinsamen Vorfahren im Baum (nur für Mitglieder):
+
+![Chromosomen-Karte](docs/images/chromosomes-de.png)
+
+Gruppen gemeinsamer Treffer (Leeds-Methode) und von dreien geteilte Segmente:
+
+![Gruppen gemeinsamer Treffer](docs/images/clusters-de.png)
+
+Wo könnte ein Treffer außerhalb des Baums hängen?
+
+![Im Baum einordnen](docs/images/placement-de.png)
+
+Das Diagramm der Vererbungslinien, hier X-DNA:
+
+![Diagramm X-DNA](docs/images/chart-de.png)
+
 ## Stand: frühe Fassung, in der Erprobung
 
 Dies ist eine frühe Fassung. Sie ist mit automatischen Tests geprüft und mit einem Demo-Stammbaum, der für jede
