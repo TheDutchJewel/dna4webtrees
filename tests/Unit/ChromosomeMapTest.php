@@ -55,7 +55,7 @@ final class ChromosomeMapTest extends TestCase
         $gedcom = MatchData::toGedcom($table->total, 'I2', '', $table->segments, $table->longest, '', '', 'free text is dropped', 'confidential', $table);
 
         self::assertSame(
-            "1 FACT 19.8\n2 TYPE DNA Match\n2 _ASSO @I2@\n3 RELA DNA\n2 NOTE Segments: 2\n3 CONT Longest segment: 12.3\n3 CONT Chromosome,Start,End,cM\n3 CONT 1,100,5000000,7.5\n3 CONT X,200,9000000,12.25\n2 RESN confidential",
+            "1 ASSO @I2@\n2 RELA DNA\n2 NOTE Chromosome,Start,End,cM\n3 CONT 1,100,5000000,7.5\n3 CONT X,200,9000000,12.25\n2 RESN confidential",
             $gedcom
         );
 

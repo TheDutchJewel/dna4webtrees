@@ -591,7 +591,7 @@ trait ApiActions
             'value'      => $entry->value(),
             'type'       => $entry->type(),
             'provider'   => $entry->provider(),
-            'date'       => $entry->fact->attribute('DATE'),
+            'date'       => $entry->dateGedcom(),
             'calculated' => $calculated instanceof YCladeResult ? [
                 'clade'   => $calculated->clade,
                 'lineage' => $calculated->lineage,
@@ -664,7 +664,7 @@ trait ApiActions
             'segmentsOnX' => $match->data->onX,
             'hasSegmentTable' => $match->data->positions !== [],
             'provider'   => $match->entry->provider(),
-            'date'       => $match->entry->fact->attribute('DATE'),
+            'date'       => $match->entry->dateGedcom(),
             'relationship' => $kinship === null ? null : [
                 'code'     => $code,
                 'text'     => $match->relationship !== '' ? $match->relationship : ($code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code)),

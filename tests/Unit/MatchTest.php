@@ -109,6 +109,79 @@ final class MatchTest extends TestCase
         self::assertSame('', $match->text);
     }
 
+    public function testAMatchWithATableIsWrittenInTheFormOfGramps(): void
+    {
+        $table = SegmentTable::parse("Chromosome,Start,End,cM\n1,31096348,50093545,21.1\nX,24300000,71900000,38.5");
+
+        self::assertNotNull($table);
+
+        $gedcom = MatchData::toGedcom(59.6, 'I88', 'ignored', null, null, 'mar 2024', 'FamilyTreeDNA', 'free text is dropped', GedcomWriter::RESN_CONFIDENTIAL, $table, 'I12; M. K.');
+
+        self::assertSame(
+            "1 ASSO @I88@\n2 RELA DNA\n2 NOTE Chromosome,Start,End,cM\n3 CONT 1,31096348,50093545,21.1\n3 CONT X,24300000,71900000,38.5"
+            . "\n3 CONT Provider: FamilyTreeDNA\n3 CONT Date: MAR 2024\n3 CONT Shared matches: I12; M. K.\n2 RESN confidential",
+            $gedcom
+        );
+        self::assertSame(Classifier::MATCH, Classifier::classify('ASSO', '@I88@', '', 'DNA'));
+
+        $match = MatchData::fromGedcom($gedcom);
+
+        self::assertSame('I88', $match->xref);
+        self::assertSame(59.6, $match->cm);
+        self::assertSame(2, $match->segments);
+        self::assertSame(38.5, $match->longest);
+        self::assertSame(1, $match->onX);
+        self::assertCount(2, $match->positions);
+        self::assertSame('FamilyTreeDNA', $match->provider);
+        self::assertSame('MAR 2024', $match->date);
+        self::assertSame(['I12', 'M. K.'], $match->shared);
+        self::assertSame('', $match->text);
+    }
+
+    /**
+     * The rules by which Gramps Web reads the note of a match (gramps_webapi/api/dna.py, parse_raw_dna_match_string):
+     * the delimiter is a tab, comma or semicolon that occurs at least three times in the first line, and a line with
+     * fewer than four fields is skipped.
+     */
+    public function testGrampsReadsOnlyTheSegments(): void
+    {
+        $table = SegmentTable::parse("Chromosome,Start,End,cM\n1,100,5000000,7.5\n2,200,9000000,12.25");
+
+        self::assertNotNull($table);
+
+        $gedcom = MatchData::toGedcom(19.75, 'I2', '', 9, 30.0, '2024', 'MyHeritage', '', GedcomWriter::RESN_CONFIDENTIAL, $table, 'Smith, J.; Doe, A.');
+        $lines  = explode("\n", MatchData::note($gedcom));
+
+        self::assertGreaterThanOrEqual(3, substr_count($lines[0], ','));
+
+        $segments = array_filter($lines, static fn (string $line): bool => count(explode(',', $line)) >= 4);
+
+        self::assertSame(['Chromosome,Start,End,cM', '1,100,5000000,7.5', '2,200,9000000,12.25'], array_values($segments));
+        // Figures that differ from the table are kept for this module.
+        self::assertSame(9, MatchData::fromGedcom($gedcom)->segments);
+        self::assertSame(30.0, MatchData::fromGedcom($gedcom)->longest);
+    }
+
+    public function testMatchesThatGrampsCannotHoldKeepTheFormOfThisModule(): void
+    {
+        $table = SegmentTable::parse("Chromosome,Start,End,cM\n1,100,5000000,7.5\n2,200,9000000,12.25");
+
+        self::assertNotNull($table);
+
+        $fact = static fn (string $gedcom): bool => str_starts_with($gedcom, "1 FACT ");
+
+        // Somebody outside the tree: Gramps can only link an individual.
+        self::assertTrue($fact(MatchData::toGedcom(19.75, null, 'J. S.', null, null, '', '', '', 'confidential', $table)));
+        // No table: Gramps would show 0 cM.
+        self::assertTrue($fact(MatchData::toGedcom(849.9, 'I12', '', 25, null, '', '', '', 'confidential')));
+        // A total that is not the sum of the table would be lost.
+        self::assertTrue($fact(MatchData::toGedcom(55.0, 'I12', '', null, null, '', '', '', 'confidential', $table)));
+        // A line with three commas would be a segment for Gramps.
+        self::assertTrue($fact(MatchData::toGedcom(19.75, 'I12', '', null, null, '', '', '', 'confidential', $table, 'A, B; C, D; E, F')));
+        // An XREF that is not plain stays out of a pointer.
+        self::assertTrue($fact(MatchData::toGedcom(19.75, "I1@\n1 NAME X", '', null, null, '', '', '', 'confidential', $table)));
+    }
+
     public function testInputCannotBreakTheGedcomOfAMatch(): void
     {
         $gedcom = MatchData::toGedcom(50.0, "I1@\n1 NAME X", "A\n1 SEX M", null, null, 'x', "P\n2 RESN none", '', GedcomWriter::RESN_CONFIDENTIAL);

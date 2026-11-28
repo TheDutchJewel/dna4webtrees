@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0 (unreleased)
+
+- A match with an individual in the tree and a table of segments is written in the form of Gramps (`1 ASSO` with
+  `2 RELA DNA`, the table first in the note), so that Gramps and Gramps Web see it as a match after a GEDCOM
+  import. Provider and date are note lines `Provider:` and `Date:` there. Every other match keeps the form
+  `1 FACT` with `TYPE DNA Match`, which Gramps imports only as an attribute.
+- README: a restriction (`RESN`) does not survive a GEDCOM import into Gramps or Gramps Web.
+
 ## 0.19.0 (unreleased)
 
 - Find a place in the tree for a match outside the tree: from all matches recorded under the same name, the

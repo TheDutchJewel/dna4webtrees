@@ -125,7 +125,7 @@ $lines = [
                             <?php endif ?>
                         </td>
                         <td><?= e($entry->provider()) ?></td>
-                        <td><?= $entry->fact->date()->display() ?></td>
+                        <td><?= $entry->date()->display() ?></td>
                         <?php if ($can_edit) : ?>
                             <td>
                                 <?php if ($entry->hasRestriction()) : ?>
@@ -229,7 +229,7 @@ $lines = [
                             <?php endif ?>
                             <span class="small text-muted ms-2">
                                 <?= e($match->entry->provider()) ?>
-                                <?= $match->entry->fact->date()->display() ?>
+                                <?= $match->entry->date()->display() ?>
                             </span>
                             <?php if ($can_edit && !$match->entry->hasRestriction()) : ?>
                                 <span class="small text-danger ms-2"><?= I18N::translate('No restriction') ?></span>

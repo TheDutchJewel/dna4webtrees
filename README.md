@@ -148,7 +148,28 @@ wrong entry, or to results of different depth.
 ## DNA matches
 
 A match is the amount of DNA two people share, as a testing company reports it. Editors enter one with
-"Add a DNA match" on the tab. The module writes:
+"Add a DNA match" on the tab.
+
+A match with an individual in the tree and a table of segments is written in the form of Gramps, so that Gramps
+and Gramps Web see it as a match after a GEDCOM import:
+
+```
+1 ASSO @I12@
+2 RELA DNA
+2 NOTE Chromosome,Start,End,cM
+3 CONT 1,31096348,50093545,21.1
+3 CONT 2,58299515,105875496,45.8
+3 CONT Provider: FamilyTreeDNA
+3 CONT Date: MAR 2024
+2 RESN confidential
+```
+
+The table comes first, because Gramps takes the delimiter from the first line of the note. Provider and date
+follow as note lines, since GEDCOM has no place for them under `ASSO`; Gramps skips these lines. The total is the
+sum of the table. If a different total is entered, or a line after the table would contain three commas (Gramps
+would read it as a segment), the match is written in the other form.
+
+Every other match, without a table or with somebody outside the tree, is written as:
 
 ```
 1 FACT 849.9
@@ -164,16 +185,18 @@ A match is the amount of DNA two people share, as a testing company reports it. 
 
 The value is the shared DNA in centimorgans. `_ASSO` links the other individual; webtrees then shows the entry at
 both. A match with somebody who is not in the tree has no `_ASSO` and a note line `Match: J. S.` instead. The
-number of segments and the longest segment are optional.
+number of segments and the longest segment are optional. Gramps and Gramps Web do not recognise this form as a
+match: they import it as an attribute "DNA Match" and drop `_ASSO` and `AGNC`. Without a table Gramps Web could
+not show the amount anyway, since it adds up the segments.
 
-The module also reads the form of Gramps and Gramps Web, an association `1 ASSO` with `2 RELA DNA` and the table
-of shared segments in the note. It takes the total, the number of segments and the longest segment from the
+The module reads both forms, also matches that Gramps and Gramps Web wrote, an association `1 ASSO` with
+`2 RELA DNA` and the table of shared segments in the note. It takes the total, the number of segments and the longest segment from the
 table and tells whether a segment is on the X chromosome; it uses the positions for the chromosome map.
 
 It also reads the form that the [webtrees handbook in the GenWiki](https://wiki.genealogy.net/Webtrees_Handbuch/Genealogischer_Prozess#Kl%C3%A4rung_von_verwandtschaftlichen_Beziehungen_durch_DNA-Tests) proposes (in German): `ASSO` with
 `RELA DNA` and in the note a Markdown table of the segments (`|Chromosom |Anfangsposition |Endposition|Größe |SNPs |`,
 size as `27.5 cM`) and a table with "Gemeinsame Segmente", "Gesamtgröße" and "Größtes Segment". The total counts
-only if it is given in cM. The module keeps writing the form above, which Gramps and Gramps Web can read.
+only if it is given in cM. The module does not write this form.
 
 A whole list can be read at once with "Import a list of matches": paste the file that the testing company lets
 you download, either a list with one line per match or a file with one line per shared segment. The module shows
@@ -364,8 +387,11 @@ tab, in exports with privacy, and for other modules. It keeps working if this mo
   after confirmation. Nothing is changed without confirmation, and an existing restriction is never replaced.
 - A match concerns two people. It is restricted to the managers unless both individuals are in the tree and
   dead; then to the members. The form asks not to enter the full name of a living person who is not in the tree.
-- For a match in the form of Gramps the restriction is written below `ASSO`. GEDCOM 5.5.1 does not define `RESN`
-  there, but webtrees 2.2 applies it and keeps it when the entry is edited. Other programs may ignore the line.
+- For a match in the form of Gramps the restriction is written below `ASSO`. Neither GEDCOM 5.5.1 nor GEDCOM 7.0
+  defines `RESN` there, but webtrees 2.2 applies it and keeps it when the entry is edited.
+- **A restriction does not survive the move to Gramps.** Gramps and Gramps Web drop `RESN` on a GEDCOM import,
+  below `ASSO` as at any other place; `RESN` at an individual does not make it private either (checked with Gramps
+  Web API 3.26.0). After moving a tree with DNA entries to Gramps or Gramps Web, mark them private there.
 
 Whether a haplogroup or the mere fact of a test is "genetic data" under Article 9 GDPR has not been decided by any
 authority or court we could find. Publishing on a public website is not covered by the household exemption (CJEU,

@@ -154,7 +154,28 @@ falschen Verwandtschaft oder einem falschen Eintrag liegen oder an unterschiedli
 ## DNA-Treffer
 
 Ein Treffer ist die Menge an DNA, die zwei Personen teilen, so wie ein Testanbieter sie meldet. Bearbeiter tragen
-ihn im Reiter über "DNA-Treffer eintragen" ein. Das Modul schreibt:
+ihn im Reiter über "DNA-Treffer eintragen" ein.
+
+Ein Treffer mit einer Person im Baum und einer Tabelle der Segmente wird in der Schreibweise von Gramps
+geschrieben, damit Gramps und Gramps Web ihn nach einem GEDCOM-Import als Treffer erkennen:
+
+```
+1 ASSO @I12@
+2 RELA DNA
+2 NOTE Chromosome,Start,End,cM
+3 CONT 1,31096348,50093545,21.1
+3 CONT 2,58299515,105875496,45.8
+3 CONT Provider: FamilyTreeDNA
+3 CONT Date: MAR 2024
+2 RESN confidential
+```
+
+Die Tabelle steht zuerst, weil Gramps das Trennzeichen aus der ersten Zeile der Notiz bestimmt. Anbieter und
+Datum folgen als Notizzeilen, weil GEDCOM unter `ASSO` keinen Platz dafür hat; Gramps überspringt diese Zeilen.
+Die Summe ist die der Tabelle. Wird eine andere Summe eingetragen oder hätte eine Zeile nach der Tabelle drei
+Kommas (Gramps läse sie als Segment), wird der Treffer in der anderen Form geschrieben.
+
+Jeder andere Treffer, ohne Tabelle oder mit jemandem außerhalb des Baums, wird so geschrieben:
 
 ```
 1 FACT 849.9
@@ -170,17 +191,18 @@ ihn im Reiter über "DNA-Treffer eintragen" ein. Das Modul schreibt:
 
 Der Wert ist die gemeinsame DNA in Centimorgan. `_ASSO` verweist auf die andere Person; webtrees zeigt den Eintrag
 dann bei beiden. Ein Treffer mit jemandem, der nicht im Baum steht, hat kein `_ASSO` und stattdessen die
-Notizzeile `Match: J. S.`. Segmentzahl und längstes Segment sind freiwillig.
+Notizzeile `Match: J. S.`. Segmentzahl und längstes Segment sind freiwillig. Gramps und Gramps Web erkennen
+diese Form nicht als Treffer: Sie übernehmen sie als Eigenschaft "DNA Match" und verwerfen `_ASSO` und `AGNC`.
+Ohne Tabelle könnte Gramps Web die Menge ohnehin nicht zeigen, weil es die Segmente zusammenzählt.
 
-Das Modul liest auch die Schreibweise von Gramps und Gramps Web, eine Verbindung `1 ASSO` mit `2 RELA DNA` und der
-Tabelle der gemeinsamen Segmente in der Notiz. Es nimmt Summe, Segmentzahl und längstes Segment aus der Tabelle
+Das Modul liest beide Formen, auch Treffer, die Gramps und Gramps Web geschrieben haben, eine Verbindung `1 ASSO`
+mit `2 RELA DNA` und der Tabelle der gemeinsamen Segmente in der Notiz. Es nimmt Summe, Segmentzahl und längstes Segment aus der Tabelle
 und stellt fest, ob ein Segment auf dem X-Chromosom liegt; die Positionen nutzt es für die Chromosomen-Karte.
 
 Ebenso liest es die Schreibweise, die das [webtrees-Handbuch im GenWiki](https://wiki.genealogy.net/Webtrees_Handbuch/Genealogischer_Prozess#Kl%C3%A4rung_von_verwandtschaftlichen_Beziehungen_durch_DNA-Tests) vorschlägt: `ASSO` mit `RELA DNA`
 und in der Notiz eine Markdown-Tabelle der Segmente (`|Chromosom |Anfangsposition |Endposition|Größe |SNPs |`,
 Größe als `27.5 cM`) sowie eine Tabelle mit "Gemeinsame Segmente", "Gesamtgröße" und "Größtes Segment". Die
-Gesamtgröße zählt nur, wenn sie in cM angegeben ist. Geschrieben wird weiter in der Form oben; die Daten bleiben
-für Gramps und Gramps Web lesbar.
+Gesamtgröße zählt nur, wenn sie in cM angegeben ist. Diese Form schreibt das Modul nicht.
 
 Eine ganze Liste lässt sich auf einmal einlesen ("Trefferliste einlesen"): die Datei einfügen, die der
 Testanbieter zum Herunterladen anbietet, entweder eine Liste mit einer Zeile je Treffer oder eine Datei mit einer
@@ -378,9 +400,12 @@ Tatsachen, im Export mit Datenschutz und für andere Module. Er wirkt weiter, we
 - Ein Treffer betrifft zwei Personen. Er ist auf die Verwalter beschränkt, außer beide Personen stehen im Baum und
   sind verstorben; dann auf die Mitglieder. Das Formular bittet darum, bei einer lebenden Person außerhalb des
   Baums nicht den vollen Namen einzutragen.
-- Bei einem Treffer in der Schreibweise von Gramps wird die Beschränkung unter `ASSO` geschrieben. GEDCOM 5.5.1
-  sieht `RESN` dort nicht vor, webtrees 2.2 wendet sie aber an und erhält sie beim Bearbeiten. Andere Programme
-  übergehen die Zeile möglicherweise.
+- Bei einem Treffer in der Schreibweise von Gramps wird die Beschränkung unter `ASSO` geschrieben. Weder GEDCOM
+  5.5.1 noch GEDCOM 7.0 sehen `RESN` dort vor, webtrees 2.2 wendet sie aber an und erhält sie beim Bearbeiten.
+- **Die Beschränkung übersteht den Wechsel zu Gramps nicht.** Gramps und Gramps Web verwerfen `RESN` beim
+  GEDCOM-Import, unter `ASSO` wie an jeder anderen Stelle; auch `RESN` an einer Person macht sie dort nicht privat
+  (geprüft mit Gramps Web API 3.26.0). Nach dem Umzug eines Baums mit DNA-Einträgen zu Gramps oder Gramps Web
+  sind diese dort von Hand als privat zu kennzeichnen.
 
 Ob eine Haplogruppe oder die bloße Tatsache eines Tests "genetische Daten" nach Art. 9 DSGVO sind, hat keine
 Behörde und kein Gericht entschieden, soweit wir es finden konnten. Die Veröffentlichung auf einer öffentlichen

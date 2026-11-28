@@ -203,7 +203,7 @@ $name = static fn (Individual $individual): string => '<a href="' . e($individua
                     <td><?= e($kinds[$entry->kind] ?? '') ?></td>
                     <td><?= e($entry->value()) ?></td>
                     <td><?= e($entry->provider()) ?></td>
-                    <td><?= $entry->fact->date()->display() ?></td>
+                    <td><?= $entry->date()->display() ?></td>
                     <?php if ($is_manager) : ?>
                         <td>
                             <?php if ($entry->hasRestriction()) : ?>

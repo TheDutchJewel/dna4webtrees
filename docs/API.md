@@ -128,6 +128,8 @@ A match:
 - `sharedCmUrl` (since level 2) is the address of the Shared cM tool at DNA Painter with this amount, or null.
 - `estimate` (since level 7) is null unless the number of segments is recorded and the model applies (not above
   2300 cM). Else: `model` (`ersa-recent-ancestry`, Huff et al. 2011), the figures used (`segments`, `cm`,
+- `provider` and `date` come from `AGNC` and `DATE`, for a match in the form of Gramps from the note lines
+  `Provider:` and `Date:` (since 0.20.0).
   `threshold`), `degrees` as a list of `degree`, `orMore` (true for the ninth degree, which stands for all more
   distant ones) and `probability`, `treeDegree` (the degree of the relationship in the tree, or null),
   `treeRatio` (since level 9: n in "1 : n", how many times more likely the most likely degree is than the
@@ -154,5 +156,7 @@ the module unless `restriction` is given.
 
 `table` takes the lines of one match from the segment file of a testing company. `shared` (since level 6) takes
 the other matches of the individual who also match this match, separated by semicolons: an XREF for an individual
-in the tree, otherwise the name as recorded at that match. A match has them as `sharedMatches`. Changing and deleting an entry
+in the tree, otherwise the name as recorded at that match. A match has them as `sharedMatches`. Since 0.20.0 a
+match with `other` and a `table` is written in the form of Gramps (see the README), unless `cm` differs from the
+total of the table. Changing and deleting an entry
 is done with the normal editing of webtrees.
