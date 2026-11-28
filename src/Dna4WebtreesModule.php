@@ -60,7 +60,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleListTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.8.0';
+    public const VERSION = '0.8.1';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -455,9 +455,10 @@ class Dna4WebtreesModule extends AbstractModule implements
         $legend   = [];
         $lines    = [];
         $without  = 0;
-        $pedigree = new WebtreesPedigree($tree);
+        $reader   = new DnaReader($tree);
+        $pedigree = $reader->pedigree();
 
-        foreach ((new DnaReader($tree))->matches($individual) as $number => $match) {
+        foreach ($reader->matches($individual) as $number => $match) {
             if ($match->data->positions === []) {
                 $without++;
                 continue;
@@ -501,11 +502,16 @@ class Dna4WebtreesModule extends AbstractModule implements
         // chromosome (one from the father, one from the mother, for example). Such overlaps say nothing.
         $overlaps = [];
         $left_out = 0;
+        $same     = [];
 
         foreach (ChromosomeMap::overlaps(array_map(static fn (array $segment): array => ['label' => $segment['name']] + $segment, $segments)) as $overlap) {
             [$first, $second] = $overlap['matches'];
 
-            if ($this->onOneLine($pedigree, $lines[$first] ?? null, $lines[$second] ?? null)) {
+            // Many overlaps are between the same two matches.
+            $pair          = min($first, $second) . ':' . max($first, $second);
+            $same[$pair] ??= $this->onOneLine($pedigree, $lines[$first] ?? null, $lines[$second] ?? null);
+
+            if ($same[$pair]) {
                 $overlaps[] = $overlap;
             } else {
                 $left_out++;

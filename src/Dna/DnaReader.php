@@ -24,8 +24,22 @@ final class DnaReader
     /** @var array<int,list<string>> */
     private static array $candidates = [];
 
+    private readonly WebtreesPedigree $pedigree;
+
+    /** @var array<string,list<DnaEntry>> */
+    private array $entries = [];
+
+    /** @var array<string,array<string,int>> */
+    private array $x_ancestors = [];
+
     public function __construct(private readonly Tree $tree)
     {
+        $this->pedigree = new WebtreesPedigree($tree);
+    }
+
+    public function pedigree(): WebtreesPedigree
+    {
+        return $this->pedigree;
     }
 
     /**
@@ -34,6 +48,14 @@ final class DnaReader
      * @return list<DnaEntry>
      */
     public function entries(Individual $individual): array
+    {
+        return $this->entries[$individual->xref()] ??= $this->findEntries($individual);
+    }
+
+    /**
+     * @return list<DnaEntry>
+     */
+    private function findEntries(Individual $individual): array
     {
         $entries = [];
 
@@ -88,7 +110,7 @@ final class DnaReader
      */
     public function entriesOnSameLine(Individual $individual, string $line): array
     {
-        $pedigree = new WebtreesPedigree($this->tree);
+        $pedigree = $this->pedigree;
         $rules    = new Lines($pedigree);
         $start    = $individual->xref();
 
@@ -130,7 +152,7 @@ final class DnaReader
      */
     public function matches(Individual $individual): array
     {
-        $pedigree = new WebtreesPedigree($this->tree);
+        $pedigree = $this->pedigree;
         $views    = [];
 
         foreach ($this->entries($individual) as $entry) {
@@ -182,7 +204,7 @@ final class DnaReader
      */
     public function allMatches(): array
     {
-        $pedigree = new WebtreesPedigree($this->tree);
+        $pedigree = $this->pedigree;
         $views    = [];
 
         foreach ($this->allEntries() as $entry) {
@@ -203,7 +225,7 @@ final class DnaReader
      */
     public function entriesByLine(string $line): array
     {
-        $rules  = new Lines(new WebtreesPedigree($this->tree));
+        $rules  = new Lines($this->pedigree);
         $groups = [];
 
         foreach ($this->allEntries() as $entry) {
@@ -264,15 +286,20 @@ final class DnaReader
      */
     private function commonXAncestors(WebtreesPedigree $pedigree, string $first, string $second): array
     {
-        $rules = new Lines($pedigree);
-        $sets  = [];
+        $sets = [];
 
         foreach ([$first, $second] as $index => $id) {
-            foreach ($rules->ancestors($id, Lines::X, Kinship::GENERATIONS) as $generation => $entries) {
-                foreach ($entries as $entry) {
-                    $sets[$index][$entry->id] ??= $generation;
+            if (!isset($this->x_ancestors[$id])) {
+                $this->x_ancestors[$id] = [];
+
+                foreach ((new Lines($pedigree))->ancestors($id, Lines::X, Kinship::GENERATIONS) as $generation => $entries) {
+                    foreach ($entries as $entry) {
+                        $this->x_ancestors[$id][$entry->id] ??= $generation;
+                    }
                 }
             }
+
+            $sets[$index] = $this->x_ancestors[$id];
         }
 
         $common = array_intersect_key($sets[0] ?? [], $sets[1] ?? []);

@@ -26,6 +26,16 @@ final class WebtreesPedigree implements Pedigree
     // INDI:FAMC:PEDI values that mean a biological child. An empty value is the usual case.
     private const BIOLOGICAL = ['', 'birth'];
 
+    // The same individuals are asked for again and again while lines and relationships are worked out.
+    /** @var array<string,Parents> */
+    private array $parents = [];
+
+    /** @var array<string,string> */
+    private array $sexes = [];
+
+    /** @var array<string,list<string>> */
+    private array $children = [];
+
     public function __construct(private readonly Tree $tree)
     {
     }
@@ -37,12 +47,25 @@ final class WebtreesPedigree implements Pedigree
 
     public function sex(string $id): string
     {
-        $individual = $this->individual($id);
+        if (!isset($this->sexes[$id])) {
+            $individual       = $this->individual($id);
+            $this->sexes[$id] = $individual instanceof Individual ? self::sexOf($individual) : Pedigree::UNKNOWN;
+        }
 
-        return $individual instanceof Individual ? self::sexOf($individual) : Pedigree::UNKNOWN;
+        return $this->sexes[$id];
     }
 
     public function parents(string $id): Parents
+    {
+        return $this->parents[$id] ??= $this->findParents($id);
+    }
+
+    public function children(string $id): array
+    {
+        return $this->children[$id] ??= $this->findChildren($id);
+    }
+
+    private function findParents(string $id): Parents
     {
         $individual = $this->individual($id);
 
@@ -71,7 +94,10 @@ final class WebtreesPedigree implements Pedigree
         return new Parents(null, null, true);
     }
 
-    public function children(string $id): array
+    /**
+     * @return list<string>
+     */
+    private function findChildren(string $id): array
     {
         $individual = $this->individual($id);
 

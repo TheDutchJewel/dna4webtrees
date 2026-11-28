@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees\Inheritance;
 
+use WeakMap;
+
 /**
  * How two individuals are related through their biological parents, as far as the tree records it.
  */
 final class Kinship
 {
     public const GENERATIONS = 12;
+
+    // The ancestors of an individual are needed for every relationship that involves them.
+    /** @var WeakMap<Pedigree,array<string,array<string,list<int>>>>|null */
+    private static WeakMap|null $cache = null;
 
     /**
      * @param list<string> $ancestors The nearest common ancestors. For a direct line: the older of the two.
@@ -201,6 +207,23 @@ final class Kinship
      * @return array<string,list<int>>
      */
     private static function ancestorDepths(Pedigree $pedigree, string $id): array
+    {
+        self::$cache ??= new WeakMap();
+
+        $cached = self::$cache[$pedigree] ?? [];
+
+        if (!isset($cached[$id])) {
+            $cached[$id]            = self::findAncestorDepths($pedigree, $id);
+            self::$cache[$pedigree] = $cached;
+        }
+
+        return $cached[$id];
+    }
+
+    /**
+     * @return array<string,list<int>>
+     */
+    private static function findAncestorDepths(Pedigree $pedigree, string $id): array
     {
         $depths  = [$id => [0]];
         $current = [$id];
