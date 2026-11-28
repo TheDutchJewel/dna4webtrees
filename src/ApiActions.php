@@ -388,10 +388,13 @@ trait ApiActions
      */
     private function api(ServerRequestInterface $request, callable $answer): ResponseInterface
     {
-        $language = Validator::queryParams($request)->string('lang', '');
-
         try {
-            if (preg_match('/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/', $language) === 1 && $language !== I18N::languageTag()) {
+            // A tag that webtrees does not have (de-DE, nonsense) must not fail: the nearest language is taken,
+            // and without one the language of the session stays.
+            $wanted   = $request->getQueryParams()['lang'] ?? '';
+            $language = is_string($wanted) && $wanted !== '' ? Language::match($wanted, $this->activeLanguageTags()) : null;
+
+            if ($language !== null && $language !== I18N::languageTag()) {
                 I18N::init($language);
             }
 
@@ -404,6 +407,19 @@ trait ApiActions
         }
 
         return response($data, headers: ['Cache-Control' => 'private, no-store']);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function activeLanguageTags(): array
+    {
+        // webtrees 2.3 lists the languages by tag, webtrees 2.2 as locales.
+        if (method_exists(I18N::class, 'activeLanguages')) {
+            return array_map(strval(...), array_keys(I18N::activeLanguages()));
+        }
+
+        return array_values(array_map(static fn ($locale): string => $locale->languageTag(), I18N::activeLocales()));
     }
 
     private function apiTree(ServerRequestInterface $request): Tree
