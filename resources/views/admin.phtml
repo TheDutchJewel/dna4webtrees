@@ -7,7 +7,11 @@ use Fisharebest\Webtrees\Tree;
 
 /**
  * @var string                                                                 $title
- * @var list<array{tree:Tree,unprotected:int,guard_url:string}> $trees
+ * @var  list<array{tree:Tree,unprotected:int,guard_url:string}> $trees
+ * @var int    $ytree_clades
+ * @var string $ytree_source
+ * @var string $ytree_url
+ * @var string $ytree_version
  */
 
 ?>
@@ -39,3 +43,23 @@ use Fisharebest\Webtrees\Tree;
         <?php endforeach ?>
     </tbody>
 </table>
+
+<h2 class="mt-5"><?= I18N::translate('Y-DNA haplogroup tree') ?></h2>
+
+<p>
+    <?= I18N::translate('With the YTree of YFull the module can work out the haplogroup from a list of tested SNPs, and it can tell whether the Y-DNA entries of one paternal line fit together. The tree is not part of the module. It is fetched from %s and stored in the data folder of webtrees. No data from your family trees is sent.', '<a href="' . e($ytree_source) . '">' . e($ytree_source) . '</a>') ?>
+    <?= I18N::translate('YFull publishes the tree under the licence CC BY 4.0 and updates it about once a month.') ?>
+</p>
+
+<p>
+    <?php if ($ytree_version === '') : ?>
+        <?= I18N::translate('The tree has not been fetched yet.') ?>
+    <?php else : ?>
+        <?= I18N::translate('Stored: version %1$s with %2$s clades.', e($ytree_version), I18N::number($ytree_clades)) ?>
+    <?php endif ?>
+</p>
+
+<form method="post" action="<?= e($ytree_url) ?>">
+    <button class="btn btn-primary" type="submit"><?= $ytree_version === '' ? I18N::translate('Fetch the tree') : I18N::translate('Fetch the current tree') ?></button>
+    <?= csrf_field() ?>
+</form>

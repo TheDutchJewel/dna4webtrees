@@ -6,6 +6,7 @@ use Dna4Webtrees\Dna\Classifier;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\MatchView;
 use Dna4Webtrees\Dna\SharedCm;
+use Dna4Webtrees\Haplo\YLine;
 use Dna4Webtrees\Inheritance\Lines;
 use Dna4Webtrees\RelationshipLabel;
 use Fisharebest\Webtrees\I18N;
@@ -19,6 +20,7 @@ use Fisharebest\Webtrees\Individual;
  * @var list<MatchView>                                                                   $matches
  * @var Closure(Individual,Individual):string                                             $relationship_url
  * @var string                                                                            $title
+ * @var YLine                                                                             $y_line
  * @var int                                                                               $unprotected
  */
 
@@ -77,15 +79,8 @@ $name = static fn (Individual $individual): string => '<a href="' . e($individua
             </thead>
             <tbody>
                 <?php foreach ($lines[$line] as $group) : ?>
-                    <?php
-                    $letters = [];
-                    foreach ($group['entries'] as $entry) {
-                        $letter = Classifier::haplogroupLetter($entry->value());
-                        if ($letter !== null) {
-                            $letters[$letter] = $letter;
-                        }
-                    }
-                    ?>
+                    <?php $line_check = $line === Lines::Y ? $y_line : new YLine(null) ?>
+                    <?php $contradiction = $line_check->contradiction(array_map(static fn (DnaEntry $entry): string => $entry->value(), $group['entries'])) ?>
                     <tr>
                         <td>
                             <?php if ($group['ancestor'] === null) : ?>
@@ -98,14 +93,22 @@ $name = static fn (Individual $individual): string => '<a href="' . e($individua
                         </td>
                         <td>
                             <?php foreach ($group['entries'] as $entry) : ?>
-                                <div><?= $name($entry->individual) ?>: <?= e($entry->value()) ?></div>
+                                <?php $calculated = $line === Lines::Y ? $y_line->calculated($entry->value()) : null ?>
+                                <div>
+                                    <?= $name($entry->individual) ?>: <?= e($entry->value()) ?>
+                                    <?php if ($calculated !== null) : ?>
+                                        <span class="small text-muted">(<?= I18N::translate('Calculated:') ?> <?= e($calculated->clade) ?>, YFull v<?= e($calculated->version) ?>)</span>
+                                    <?php endif ?>
+                                </div>
                             <?php endforeach ?>
                         </td>
                         <td>
                             <?php if ($group['ancestor'] === null) : ?>
                                 <span class="text-danger"><?= I18N::translate('Only men have a Y chromosome. Check the entry.') ?></span>
-                            <?php elseif (count($letters) > 1) : ?>
-                                <span class="text-danger"><?= I18N::translate('The haplogroups on this line begin with different letters (%s). This can point to a wrong relationship in the tree or a wrong entry, or the results differ in depth.', e(implode(', ', $letters))) ?></span>
+                            <?php elseif ($contradiction !== null && $contradiction['by'] === 'tree') : ?>
+                                <span class="text-danger"><?= I18N::translate('The entries on this line do not fit one line in the YFull tree (%s). This can point to a wrong relationship in the family tree or a wrong entry.', e(implode(', ', $contradiction['names']))) ?></span>
+                            <?php elseif ($contradiction !== null) : ?>
+                                <span class="text-danger"><?= I18N::translate('The haplogroups on this line begin with different letters (%s). This can point to a wrong relationship in the tree or a wrong entry, or the results differ in depth.', e(implode(', ', $contradiction['names']))) ?></span>
                             <?php endif ?>
                         </td>
                     </tr>

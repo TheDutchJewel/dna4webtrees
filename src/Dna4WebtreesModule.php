@@ -38,6 +38,7 @@ use Fisharebest\Webtrees\View;
 use Fisharebest\Webtrees\Webtrees;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
 
 use function redirect;
 use function route;
@@ -56,7 +57,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleListTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.4.0';
+    public const VERSION = '0.5.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -196,6 +197,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'individual'  => $individual,
             'is_manager'  => $is_manager,
             'own'         => $own,
+            'y_line'      => YTreeStore::line(),
             'matches'     => $reader->matches($individual),
             'match_url'   => $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
@@ -258,6 +260,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'guard_url'        => $this->actionUrl('Guard', $tree),
             'is_manager'       => $is_manager,
             'lines'            => $lines,
+            'y_line'           => YTreeStore::line(),
             'matches'          => $reader->allMatches(),
             'relationship_url' => fn (Individual $first, Individual $second): string => $this->relationshipUrl($first, $second),
             'title'            => I18N::translate('DNA') . ' — ' . e($tree->title()),
@@ -491,10 +494,32 @@ class Dna4WebtreesModule extends AbstractModule implements
             ];
         }
 
+        $index = YTreeStore::index();
+
         return $this->viewResponse($this->name() . '::admin', [
-            'title' => $this->title(),
-            'trees' => $trees,
+            'title'         => $this->title(),
+            'trees'         => $trees,
+            'ytree_clades'  => $index?->count() ?? 0,
+            'ytree_source'  => YTreeStore::SOURCE,
+            'ytree_url'     => $this->moduleUrl('AdminYTree'),
+            'ytree_version' => $index?->version() ?? '',
         ]);
+    }
+
+    /**
+     * Fetch the YFull tree. The name contains "Admin", so webtrees allows administrators only.
+     */
+    public function postAdminYTreeAction(ServerRequestInterface $request): ResponseInterface
+    {
+        try {
+            $result = YTreeStore::fetch();
+
+            FlashMessages::addMessage(I18N::translate('The YFull tree %1$s has been fetched: %2$s clades.', e($result['version']), I18N::number($result['clades'])), 'success');
+        } catch (Throwable $exception) {
+            FlashMessages::addMessage(I18N::translate('The YFull tree could not be fetched: %s', e($exception->getMessage())), 'danger');
+        }
+
+        return redirect($this->moduleUrl('Admin'));
     }
 
     public function getGuardAction(ServerRequestInterface $request): ResponseInterface
@@ -592,6 +617,16 @@ class Dna4WebtreesModule extends AbstractModule implements
         }
 
         return $tree;
+    }
+
+    /**
+     * The URL of an action that does not belong to a tree.
+     */
+    private function moduleUrl(string $action): string
+    {
+        $route = version_compare(Webtrees::VERSION, '2.3', '>=') ? ModuleAction::class : 'module';
+
+        return route($route, ['module' => $this->name(), 'action' => $action]);
     }
 
     /**

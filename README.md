@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.4.0 |
+| Version | 0.5.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -84,9 +84,25 @@ with the normal editing of webtrees; they also appear on the facts tab.
 GEDCOM has no structure for DNA. The module also reads the forms that are in use already and shows them unchanged:
 `FACT` with `TYPE` Y-DNA, mtDNA, Mitochondrial or Autosomal, facts whose type or value names DNA, and `_DNA`.
 
-Haplogroups are not checked and not computed. Write Y-DNA in the short form with the SNP, for example R-U106;
-the long form (R1b1a...) changes with the tree. Names of mtDNA haplogroups depend on the tree and its version,
-so give the date of the result.
+Write a Y-DNA haplogroup in the short form with the SNP, for example R-U106; the long form (R1b1a...) changes with
+the tree. Names of mtDNA haplogroups depend on the tree and its version, so give the date of the result.
+
+### Y-DNA haplogroup from a list of SNPs
+
+Some tests give a list of tested SNPs instead of a haplogroup, for example `M269+, U106+, Z381+, Z301-` (the form
+Gramps Web uses). If an administrator has fetched the YTree of YFull (control panel > Modules > DNA), the module
+works out the clade for such a list and shows it with the version of the tree and a link to yfull.com. It also
+places recorded haplogroups in the tree: two entries of one paternal line contradict each other if neither clade
+is above the other, so R-U106 and R-L21 are recognised as a contradiction.
+
+- The tree is not part of the module. It is fetched from https://github.com/YFullTeam/YTree and stored in the
+  data folder of webtrees (about 12 MB). No data from the family trees is sent. YFull publishes it under CC BY 4.0
+  and updates it about once a month; fetch it again to update.
+- The method is that of [yclade](https://github.com/DavidMStraub/yclade) by David Straub, which Gramps Web uses:
+  the clade with the most positive and fewest negative SNPs on its way from the root. It is a calculation from
+  the SNPs given, not a statement of the testing company.
+- Without the tree the module compares only the first letter of the haplogroups.
+- For mtDNA there is no such calculation; the haplogroup is recorded as the company gives it.
 
 "Same line" lists other individuals with an entry who, according to the tree, share the Y-DNA or mtDNA line. If
 haplogroups on one line begin with different letters the tab says so. That can point to a wrong relationship or a

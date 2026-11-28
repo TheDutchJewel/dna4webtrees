@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.4.0 |
+| Version | 0.5.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -86,9 +86,27 @@ GEDCOM kennt keine Struktur für DNA. Das Modul liest auch die Schreibweisen, di
 sie unverändert: `FACT` mit `TYPE` Y-DNA, mtDNA, Mitochondrial oder Autosomal, Einträge, deren Typ oder Wert DNA
 nennt, und `_DNA`.
 
-Haplogruppen werden nicht geprüft und nicht berechnet. Y-DNA bitte in der Kurzform mit dem SNP schreiben, zum
-Beispiel R-U106; die Langform (R1b1a...) ändert sich mit dem Baum. Die Namen von mtDNA-Haplogruppen hängen vom Baum
-und seiner Fassung ab, deshalb das Datum des Ergebnisses angeben.
+Eine Y-DNA-Haplogruppe bitte in der Kurzform mit dem SNP schreiben, zum Beispiel R-U106; die Langform (R1b1a...)
+ändert sich mit dem Baum. Die Namen von mtDNA-Haplogruppen hängen vom Baum und seiner Fassung ab, deshalb das Datum
+des Ergebnisses angeben.
+
+### Y-DNA-Haplogruppe aus einer SNP-Liste
+
+Manche Tests liefern statt einer Haplogruppe eine Liste getesteter SNPs, zum Beispiel `M269+, U106+, Z381+, Z301-`
+(die Schreibweise von Gramps Web). Hat ein Administrator den YTree von YFull geladen (Verwaltung > Module > DNA),
+bestimmt das Modul zu einer solchen Liste den Zweig und zeigt ihn mit der Fassung des Baums und einem Verweis auf
+yfull.com. Es ordnet auch eingetragene Haplogruppen in den Baum ein: Zwei Einträge einer väterlichen Linie
+widersprechen sich, wenn keiner der beiden Zweige über dem anderen liegt. So wird auch R-U106 gegen R-L21 als
+Widerspruch erkannt.
+
+- Der Baum gehört nicht zum Modul. Er wird von https://github.com/YFullTeam/YTree geladen und im Datenordner von
+  webtrees abgelegt (rund 12 MB). Daten aus den Stammbäumen werden dabei nicht übertragen. YFull veröffentlicht ihn
+  unter CC BY 4.0 und aktualisiert ihn etwa monatlich; zum Aktualisieren erneut laden.
+- Das Verfahren ist das von [yclade](https://github.com/DavidMStraub/yclade) von David Straub, das Gramps Web nutzt:
+  der Zweig mit den meisten positiven und wenigsten negativen SNPs auf dem Weg von der Wurzel. Es ist eine
+  Berechnung aus den angegebenen SNPs und keine Aussage des Testanbieters.
+- Ohne den Baum vergleicht das Modul nur den Anfangsbuchstaben der Haplogruppen.
+- Für mtDNA gibt es keine solche Berechnung; die Haplogruppe wird so eingetragen, wie der Anbieter sie nennt.
 
 "Dieselbe Linie" nennt andere Personen mit einem Eintrag, die nach dem Baum dieselbe Y-DNA- oder mtDNA-Linie haben.
 Beginnen Haplogruppen einer Linie mit verschiedenen Buchstaben, weist der Reiter darauf hin. Das kann an einer

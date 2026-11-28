@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- Y-DNA haplogroup from a list of tested SNPs, with the YTree of YFull fetched on request in the control panel.
+- Entries of one paternal line are checked against that tree.
+
 ## 0.4.0 (unreleased)
 
 - List "DNA" for a tree: lines with an entry, all matches, all tests and haplogroups, with notes on contradictions.

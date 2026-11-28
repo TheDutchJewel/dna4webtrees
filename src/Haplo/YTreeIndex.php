@@ -1,0 +1,248 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dna4Webtrees\Haplo;
+
+use RuntimeException;
+
+/**
+ * A compact, searchable form of the YFull YTree (https://github.com/YFullTeam/YTree, CC BY 4.0).
+ *
+ * The tree is published as one nested JSON document of about 15 MB. Reading that on every request would be
+ * far too slow, so it is converted once into two files:
+ *
+ *   ytree-nodes.json  version, and for every clade its name, parent, and age estimates (parallel lists)
+ *   ytree-snps.txt    one line per SNP name: name, clade, SNP number; sorted, so a name is found by binary search
+ *
+ * A SNP often has several names ("FGC25750/YP2704/V2222"). All names of one SNP share one SNP number.
+ *
+ * No webtrees dependency.
+ */
+final class YTreeIndex
+{
+    public const NODES_FILE = 'ytree-nodes.json';
+    public const SNPS_FILE  = 'ytree-snps.txt';
+
+    /** @var array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>}|null */
+    private array|null $nodes = null;
+
+    /** @var array<string,int>|null */
+    private array|null $by_name = null;
+
+    /** @var resource|null */
+    private $snps = null;
+
+    private int $snps_size = 0;
+
+    public function __construct(private readonly string $directory)
+    {
+    }
+
+    public function exists(): bool
+    {
+        return is_file($this->directory . self::NODES_FILE) && is_file($this->directory . self::SNPS_FILE);
+    }
+
+    /**
+     * Convert the JSON of the YFull tree. Needs about 100 MB of memory while it runs.
+     *
+     * @return array{clades:int,snps:int}
+     */
+    public static function build(string $json, string $version, string $directory): array
+    {
+        $tree = json_decode($json, true, 512);
+
+        if (!is_array($tree) || !isset($tree['children'])) {
+            throw new RuntimeException('This is not the YFull tree.');
+        }
+
+        unset($json);
+
+        $names   = [];
+        $parents = [];
+        $formed  = [];
+        $tmrca   = [];
+        $snps    = [];
+        $number  = 0;
+
+        // Walk the tree without recursion; it is deep.
+        $stack = [[$tree, -1]];
+
+        while ($stack !== []) {
+            [$node, $parent] = array_pop($stack);
+
+            $index           = count($names);
+            $names[]         = (string) ($node['id'] ?? '');
+            $parents[]       = $parent;
+            $formed[]        = is_int($node['formed'] ?? null) ? $node['formed'] : null;
+            $tmrca[]         = is_int($node['tmrca'] ?? null) ? $node['tmrca'] : null;
+
+            foreach (explode(',', (string) ($node['snps'] ?? '')) as $snp) {
+                $snp = trim($snp);
+
+                if ($snp === '') {
+                    continue;
+                }
+
+                $number++;
+
+                foreach (explode('/', $snp) as $alias) {
+                    $alias = trim($alias);
+
+                    // A name that occurs twice keeps its first place.
+                    if ($alias !== '' && !str_contains($alias, "\t") && !isset($snps[$alias])) {
+                        $snps[$alias] = $index . "\t" . $number;
+                    }
+                }
+            }
+
+            foreach ($node['children'] ?? [] as $child) {
+                $stack[] = [$child, $index];
+            }
+        }
+
+        unset($tree, $stack);
+
+        ksort($snps, SORT_STRING);
+
+        $lines = '';
+
+        foreach ($snps as $name => $place) {
+            $lines .= $name . "\t" . $place . "\n";
+        }
+
+        if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
+            throw new RuntimeException('Cannot create the folder for the tree.');
+        }
+
+        $nodes = json_encode(['version' => $version, 'names' => $names, 'parents' => $parents, 'formed' => $formed, 'tmrca' => $tmrca]);
+
+        if ($nodes === false || file_put_contents($directory . self::SNPS_FILE, $lines) === false || file_put_contents($directory . self::NODES_FILE, $nodes) === false) {
+            throw new RuntimeException('Cannot write the tree.');
+        }
+
+        return ['clades' => count($names), 'snps' => $number];
+    }
+
+    public function version(): string
+    {
+        return $this->nodes()['version'];
+    }
+
+    public function count(): int
+    {
+        return count($this->nodes()['names']);
+    }
+
+    public function name(int $node): string
+    {
+        return $this->nodes()['names'][$node] ?? '';
+    }
+
+    public function parent(int $node): int
+    {
+        return $this->nodes()['parents'][$node] ?? -1;
+    }
+
+    /**
+     * Estimated years before present at which the clade formed and its most recent common ancestor lived.
+     *
+     * @return array{formed:int|null,tmrca:int|null}
+     */
+    public function age(int $node): array
+    {
+        return ['formed' => $this->nodes()['formed'][$node] ?? null, 'tmrca' => $this->nodes()['tmrca'][$node] ?? null];
+    }
+
+    /**
+     * The clade with this name, for example "R-U106".
+     */
+    public function nodeByName(string $name): int|null
+    {
+        if ($this->by_name === null) {
+            $this->by_name = array_flip($this->nodes()['names']);
+        }
+
+        return $this->by_name[$name] ?? null;
+    }
+
+    /**
+     * Where a SNP is in the tree.
+     *
+     * @return array{node:int,snp:int}|null
+     */
+    public function snp(string $name): array|null
+    {
+        if ($this->snps === null) {
+            $handle = fopen($this->directory . self::SNPS_FILE, 'rb');
+
+            if ($handle === false) {
+                return null;
+            }
+
+            $this->snps      = $handle;
+            $this->snps_size = (int) filesize($this->directory . self::SNPS_FILE);
+        }
+
+        $low  = 0;
+        $high = $this->snps_size;
+
+        // Binary search for the line that starts with the name. $low is always at the start of a line.
+        while ($low < $high) {
+            $middle = intdiv($low + $high, 2);
+
+            if ($middle > $low) {
+                // Go to the first line that starts at or after the middle: read from one byte earlier
+                // to the end of that line. If the middle is itself the start of a line, this reads only
+                // the line break before it.
+                fseek($this->snps, $middle - 1);
+                fgets($this->snps);
+            } else {
+                fseek($this->snps, $middle);
+            }
+
+            $start = ftell($this->snps);
+            $line  = $start < $high ? fgets($this->snps) : false;
+
+            if ($line === false) {
+                $high = $middle;
+                continue;
+            }
+
+            [$found, $node, $number] = explode("\t", rtrim($line, "\n")) + ['', '0', '0'];
+
+            $order = strcmp($name, $found);
+
+            if ($order === 0) {
+                return ['node' => (int) $node, 'snp' => (int) $number];
+            }
+
+            if ($order < 0) {
+                $high = $middle;
+            } else {
+                $low = (int) ftell($this->snps);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>}
+     */
+    private function nodes(): array
+    {
+        if ($this->nodes === null) {
+            $nodes = json_decode((string) file_get_contents($this->directory . self::NODES_FILE), true);
+
+            if (!is_array($nodes) || !isset($nodes['names'], $nodes['parents'])) {
+                throw new RuntimeException('The tree cannot be read.');
+            }
+
+            $this->nodes = $nodes;
+        }
+
+        return $this->nodes;
+    }
+}

@@ -235,4 +235,30 @@ return [
         => 'Nur Männer haben ein Y-Chromosom. Prüfen Sie den Eintrag.',
     'Tests and haplogroups'
         => 'Tests und Haplogruppen',
+    'Y-DNA haplogroup tree'
+        => 'Baum der Y-DNA-Haplogruppen',
+    'With the YTree of YFull the module can work out the haplogroup from a list of tested SNPs, and it can tell whether the Y-DNA entries of one paternal line fit together. The tree is not part of the module. It is fetched from %s and stored in the data folder of webtrees. No data from your family trees is sent.'
+        => 'Mit dem YTree von YFull kann das Modul die Haplogruppe aus einer Liste getesteter SNPs bestimmen und feststellen, ob die Y-DNA-Einträge einer väterlichen Linie zusammenpassen. Der Baum gehört nicht zum Modul. Er wird von %s geladen und im Datenordner von webtrees abgelegt. Daten aus Ihren Stammbäumen werden dabei nicht übertragen.',
+    'YFull publishes the tree under the licence CC BY 4.0 and updates it about once a month.'
+        => 'YFull veröffentlicht den Baum unter der Lizenz CC BY 4.0 und aktualisiert ihn etwa monatlich.',
+    'The tree has not been fetched yet.'
+        => 'Der Baum wurde noch nicht geladen.',
+    'Stored: version %1$s with %2$s clades.'
+        => 'Gespeichert: Fassung %1$s mit %2$s Zweigen.',
+    'Fetch the tree'
+        => 'Baum laden',
+    'Fetch the current tree'
+        => 'Aktuellen Baum laden',
+    'The YFull tree %1$s has been fetched: %2$s clades.'
+        => 'Der YFull-Baum %1$s wurde geladen: %2$s Zweige.',
+    'The YFull tree could not be fetched: %s'
+        => 'Der YFull-Baum konnte nicht geladen werden: %s',
+    'The entries on this line do not fit one line in the YFull tree (%s). This can point to a wrong relationship in the family tree or a wrong entry.'
+        => 'Die Einträge dieser Linie passen im YFull-Baum nicht auf eine Linie (%s). Das kann auf eine falsche Verwandtschaft im Stammbaum oder einen falschen Eintrag hinweisen.',
+    'Calculated:'
+        => 'Berechnet:',
+    'another clade fits equally well'
+        => 'ein anderer Zweig passt gleich gut',
+    'SNPs not in the tree: %s'
+        => 'SNPs, die nicht im Baum stehen: %s',
 ];
