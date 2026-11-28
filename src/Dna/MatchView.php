@@ -35,14 +35,14 @@ final class MatchView
      * How likely each degree of relationship is for the recorded figures, and how well the relationship
      * in the tree fits them. See Estimate.
      *
-     * @return array{degrees:array<int,float>,treeDegree:int|null,fit:float|null,ratio:int|null,conflict:bool,segments:int,total:float,threshold:float}|null
+     * @return array{degrees:array<int,float>,firstDegree:string|null,treeDegree:int|null,fit:float|null,ratio:int|null,conflict:bool,segments:int,total:float,threshold:float,coverage:float|null}|null
      *         "ratio" is n in "1 : n": how many times more likely the best degree is than the relationship in the tree
      *         Null if the number of segments is not recorded or the model does not apply
      */
     public function estimate(): array|null
     {
         $input   = Estimate::input($this->data);
-        $degrees = $input === null ? null : Estimate::degrees($input['segments'], $input['total'], $input['threshold']);
+        $degrees = $input === null ? null : Estimate::degrees($input['segments'], $input['total'], $input['threshold'], $input['coverage']);
 
         if ($input === null || $degrees === null) {
             return null;
@@ -55,12 +55,13 @@ final class MatchView
             $meioses = $this->kinship->up1 + $this->kinship->up2;
             // One common ancestor in a direct line and for half relatives, a couple otherwise.
             $ancestors = $this->kinship->up1 === 0 || $this->kinship->up2 === 0 || $this->kinship->half ? 1 : 2;
-            $fit       = Estimate::fit($input['segments'], $input['total'], $meioses, $ancestors, $input['threshold']);
+            $fit       = Estimate::fit($input['segments'], $input['total'], $meioses, $ancestors, $input['threshold'], $input['coverage']);
             $degree    = $fit === null ? null : min(Estimate::MAXIMUM_DEGREE, Estimate::degree($meioses, $ancestors));
         }
 
         return [
-            'degrees'    => $degrees,
+            'degrees'     => $degrees,
+            'firstDegree' => isset($degrees[1]) ? Estimate::firstDegree($input['coverage']) : null,
             'treeDegree' => $degree,
             'fit'        => $fit,
             'ratio'      => $fit === null || $fit <= 0.0 ? null : (int) min(PHP_INT_MAX, round(1 / $fit)),

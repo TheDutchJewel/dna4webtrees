@@ -20,8 +20,14 @@ namespace Dna4Webtrees\Dna;
  * that the companies report for a match are enough. Gramps Web estimates relationships with the same model.
  *
  * What is left out: the second half of ERSA, the DNA that two unrelated people of one population share. Without
- * it distant relationships are not calibrated. Parent and child and full siblings do not fit the model either:
- * they share whole chromosomes, or both copies, and are not estimated here.
+ * it distant relationships are not calibrated.
+ *
+ * Parent and child and full siblings do not fit the model: they share whole chromosomes, or both copies. With a
+ * table of segments with positions they are told by the coverage, the share of the chromosomes 1 to 22 (in cM of
+ * the genetic map) covered by at least one shared segment, as Gramps Web does it. A parent and a child share all of
+ * it; full siblings about 3/4, other relatives of the second degree about 1/2. The spread is that of a simulation,
+ * tools/coverage-simulation.py, which reproduces the values of Hill and Weir (2011) for half siblings and
+ * grandparents. Without positions they are not recognised, and amounts above MAXIMUM_CM get no estimate.
  *
  * Huff et al. report for the full method: within one degree for 97 % of relatives of the first to fifth
  * degree and for 80 % of the sixth and seventh degree; it "drops off rapidly beyond this point".
@@ -44,6 +50,18 @@ final class Estimate
 
     // The relationship in the tree is called unlikely below this share of the best likelihood, as in Gramps Web.
     public const CONFLICT = 0.01;
+
+    // Coverage above which the two are parent and child. Of 20000 simulated pairs of full siblings the highest
+    // coverage was 0.903, the 99.9th percentile 0.872.
+    public const PARENT_CHILD_COVERAGE = 0.9;
+
+    // Mean and standard deviation of the coverage (tools/coverage-simulation.py). For the second degree the
+    // widest spread is taken, that of grandparent and grandchild.
+    public const FULL_SIBLING_COVERAGE  = [0.75, 0.0435];
+    public const SECOND_DEGREE_COVERAGE = [0.5, 0.0712];
+
+    public const PARENT_CHILD  = 'parent-child';
+    public const FULL_SIBLINGS = 'full-siblings';
 
     /**
      * The degree of a relationship: half siblings, grandparents and aunts are of the second degree,
@@ -78,9 +96,14 @@ final class Estimate
      * @return array<int,float>|null Degree => probability, the degrees from MAXIMUM_DEGREE on as one.
      *                               Null if the model does not apply to these figures.
      */
-    public static function degrees(int $segments, float $total, float $threshold = self::THRESHOLD): array|null
+    public static function degrees(int $segments, float $total, float $threshold = self::THRESHOLD, float|null $coverage = null): array|null
     {
-        if (!self::applies($segments, $total, $threshold)) {
+        if ($coverage !== null && $coverage > self::PARENT_CHILD_COVERAGE) {
+            // Parent and child: degree 1, see firstDegree()
+            return [1 => 1.0];
+        }
+
+        if (!self::applies($segments, $total, $threshold, $coverage)) {
             return null;
         }
 
@@ -100,9 +123,92 @@ final class Estimate
             $sum              += $weight;
         }
 
+        $degrees = array_map(static fn (float $weight): float => $weight / $sum, $degrees);
+
+        // With the coverage the second degree is split between full siblings (degree 1) and the others.
+        if ($coverage !== null && isset($degrees[2])) {
+            $share      = 1 / (1 + exp(-self::siblingLogRatio($coverage)));
+            $degrees[1] = $degrees[2] * $share;
+            $degrees[2] *= 1 - $share;
+        }
+
         ksort($degrees);
 
-        return array_map(static fn (float $weight): float => $weight / $sum, $degrees);
+        return $degrees;
+    }
+
+    /**
+     * What degree 1 stands for: parent and child if the coverage says so, otherwise full siblings.
+     * Null without a coverage, as degree 1 does not occur then.
+     */
+    public static function firstDegree(float|null $coverage): string|null
+    {
+        if ($coverage === null) {
+            return null;
+        }
+
+        return $coverage > self::PARENT_CHILD_COVERAGE ? self::PARENT_CHILD : self::FULL_SIBLINGS;
+    }
+
+    /**
+     * The share of the chromosomes 1 to 22 covered by at least one of the segments, in cM of the genetic map.
+     * Overlapping segments count once.
+     *
+     * @param list<array{chromosome:string,start:int,end:int}> $positions
+     *
+     * @return float|null Null without a segment on the chromosomes 1 to 22
+     */
+    public static function coverage(array $positions, GeneticMap $map): float|null
+    {
+        $by_chromosome = [];
+
+        foreach ($positions as $position) {
+            if ($position['chromosome'] !== 'X' && $position['end'] > $position['start']) {
+                $by_chromosome[$position['chromosome']][] = [$position['start'], $position['end']];
+            }
+        }
+
+        if ($by_chromosome === []) {
+            return null;
+        }
+
+        $covered = 0.0;
+        $total   = 0.0;
+
+        for ($number = 1; $number <= 22; $number++) {
+            $total += (float) $map->length((string) $number, 0, PHP_INT_MAX);
+        }
+
+        foreach ($by_chromosome as $chromosome => $intervals) {
+            sort($intervals);
+            $current = null;
+
+            foreach ([...$intervals, null] as $interval) {
+                if ($interval !== null && $current !== null && $interval[0] <= $current[1]) {
+                    $current[1] = max($current[1], $interval[1]);
+                    continue;
+                }
+
+                if ($current !== null) {
+                    $covered += (float) $map->length((string) $chromosome, $current[0], $current[1]);
+                }
+
+                $current = $interval;
+            }
+        }
+
+        return $total > 0.0 ? min(1.0, $covered / $total) : null;
+    }
+
+    /**
+     * The log likelihood ratio of the coverage for full siblings against the other relatives of the second degree,
+     * under a normal approximation.
+     */
+    private static function siblingLogRatio(float $coverage): float
+    {
+        $log_normal = static fn (array $distribution): float => -log($distribution[1]) - (($coverage - $distribution[0]) ** 2) / (2 * $distribution[1] ** 2);
+
+        return $log_normal(self::FULL_SIBLING_COVERAGE) - $log_normal(self::SECOND_DEGREE_COVERAGE);
     }
 
     /**
@@ -111,27 +217,45 @@ final class Estimate
      *
      * @return float|null Null if the model does not apply to these figures or to this relationship
      */
-    public static function fit(int $segments, float $total, int $meioses, int $ancestors, float $threshold = self::THRESHOLD): float|null
+    public static function fit(int $segments, float $total, int $meioses, int $ancestors, float $threshold = self::THRESHOLD, float|null $coverage = null): float|null
     {
-        // Parent and child, and full siblings.
-        if (!self::applies($segments, $total, $threshold) || $meioses < 2 || $meioses > self::MAXIMUM_MEIOSES || ($meioses === 2 && $ancestors === 2)) {
+        $parent_child = $meioses === 1;
+        $siblings     = $meioses === 2 && $ancestors === 2;
+
+        // Parent and child are told by the coverage alone: it fits or it does not.
+        if ($coverage !== null && ($parent_child || $coverage > self::PARENT_CHILD_COVERAGE)) {
+            return $parent_child === ($coverage > self::PARENT_CHILD_COVERAGE) ? 1.0 : 0.0;
+        }
+
+        if ($parent_child || ($siblings && $coverage === null) || $meioses > self::MAXIMUM_MEIOSES || !self::applies($segments, $total, $threshold, $coverage)) {
             return null;
         }
 
-        $best = -INF;
+        $best          = -INF;
+        $second_degree = -INF;
 
         foreach (self::classes() as [$d, $a]) {
-            $best = max($best, self::logLikelihood($segments, $total, $d, $a, $threshold));
+            $log  = self::logLikelihood($segments, $total, $d, $a, $threshold);
+            $best = max($best, $log);
+
+            if (self::degree($d, $a) === 2) {
+                $second_degree = max($second_degree, $log);
+            }
         }
 
-        return exp(self::logLikelihood($segments, $total, $meioses, $ancestors, $threshold) - $best);
+        // Full siblings: the best of the second degree, weighed by the coverage.
+        $siblings_log = $coverage === null ? -INF : $second_degree + self::siblingLogRatio($coverage);
+        $best         = max($best, $siblings_log);
+        $tree         = $siblings ? $siblings_log : self::logLikelihood($segments, $total, $meioses, $ancestors, $threshold);
+
+        return exp($tree - $best);
     }
 
     /**
      * The figures of a match that the model needs: segments on the chromosomes 1 to 22 and their total length.
      * With a table of segments the X chromosome is left out and the threshold is lowered to the shortest segment.
      *
-     * @return array{segments:int,total:float,threshold:float}|null
+     * @return array{segments:int,total:float,threshold:float,coverage:float|null}|null
      */
     public static function input(MatchData $data): array|null
     {
@@ -148,19 +272,27 @@ final class Estimate
                 return null;
             }
 
-            return ['segments' => count($lengths), 'total' => array_sum($lengths), 'threshold' => min(self::THRESHOLD, min($lengths))];
+            return [
+                'segments'  => count($lengths),
+                'total'     => array_sum($lengths),
+                'threshold' => min(self::THRESHOLD, min($lengths)),
+                'coverage'  => self::coverage($data->positions, GeneticMap::grch37()),
+            ];
         }
 
         if ($data->cm === null || $data->segments === null || $data->segments < 1) {
             return null;
         }
 
-        return ['segments' => $data->segments, 'total' => $data->cm, 'threshold' => self::THRESHOLD];
+        return ['segments' => $data->segments, 'total' => $data->cm, 'threshold' => self::THRESHOLD, 'coverage' => null];
     }
 
-    private static function applies(int $segments, float $total, float $threshold): bool
+    /**
+     * Above MAXIMUM_CM the two can be parent and child, which only the coverage tells.
+     */
+    private static function applies(int $segments, float $total, float $threshold, float|null $coverage = null): bool
     {
-        return $segments >= 1 && $threshold >= 0.0 && $total <= self::MAXIMUM_CM && $total >= $segments * $threshold;
+        return $segments >= 1 && $threshold >= 0.0 && ($coverage !== null || $total <= self::MAXIMUM_CM) && $total >= $segments * $threshold;
     }
 
     /**

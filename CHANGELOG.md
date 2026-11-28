@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.0 (unreleased)
+
+- Find a place in the tree for a match outside the tree: from all matches recorded under the same name, the
+  places as a descendant of a tested individual or of an ancestor are ranked by how well all matches fit (as
+  "What Are The Odds?" at DNA Painter, with the model of the estimate). JSON route `ApiPlacement`.
+- With a table of segments with positions the estimate recognises parent and child and tells full siblings
+  from other relatives of the second degree, by the share of the chromosomes that the segments cover.
+  The limits come from a simulation in tools/coverage-simulation.py. JSON routes level 10: `coverage`, `firstDegree`.
+
 ## 0.18.0 (unreleased)
 
 - A column "Side" (P or M) in a table of segments, as Gramps Web writes it, puts the segment on the paternal or

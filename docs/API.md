@@ -3,7 +3,7 @@
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
 these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0, level 5 since
 0.14.0, level 6 since 0.15.0, level 7 since
-0.16.0, level 8 since 0.17.0, level 9 since 0.18.0.
+0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0.
 
 ## Conventions
 
@@ -34,6 +34,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
 | `ApiCoverage` | `xref` | `coverage` (0 to 1), `descendants`, `generations`, `tested` (XREFs of descendants), `candidates` (list of `xref`, `gain`): how much of the autosomal DNA of the individual tested descendants represent, and whose test would add most. `selfTested` (since level 8): a test or a match is recorded for the individual; then `coverage` is 1 and `candidates` is empty. Since level 4. |
 | `ApiClusters` | `xref` | The matches of the individual in groups of people who also match each other (`method`: `leeds`, `minimumCm`, `maximumCm`). `matches`: `other` (XREF) or `name`, `private`, `cm`, `inRange`, `groups` (numbers of the groups, from 0). `groups`: `size` (members in range) and `added`. `overlaps`: pairs of group numbers where most of the first group is in the second. `pairs`: pairs of matches known to match each other. `unknownSharedNames`: names in a `Shared matches` line that are no match of the individual. `triangulation`: null unless the user is a member of the tree; else `minimumCm`, `minimumCmX`, `build`, `unchecked` and `groups` with `members` (three XREFs), `independent` and `regions` (`chromosome`, `start`, `end`, `cm` of the part common to all three). Since level 6. |
+| `ApiPlacement` | `xref`, `name`, `below` | Where somebody outside the tree could hang, from all matches recorded under `name` (as at the match, e.g. `J. S.`). `used`, `dropped` (a parent has tested too), `siblings`, `without` (no number of segments), `groups`, best first: `ratio` (n in "1 : n" against the best), `places` (`anchor` XREF or null if not visible, `down` generations below it, `withPartner`, `partner` XREF of the other parent in the tree or null) and `relationships` per tested individual (`code`, `text`, `up`, `down`, `half`). `below` limits the places to an individual and their descendants. Since level 10. |
 | `ApiEvidence` | `xref` | `generations`, `rule` (`wikitree-single-match`), `links`: for each link between `child` and `parent` among the ancestors, `generation`, `supported` and the `matches` that speak for it (`recordedAt`, `factId`, `other`, `cm`, `relationship` as a code). Supported is not proven, see the README. Since level 5. |
 | `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
 | `ApiChromosomes` | `xref` | `svg`, `legend`, `coverage`, `overlaps`, `overlapsLeftOut`, `matchesWithoutSegments`, `build`. Members only. |
@@ -130,7 +131,10 @@ A match:
   `threshold`), `degrees` as a list of `degree`, `orMore` (true for the ninth degree, which stands for all more
   distant ones) and `probability`, `treeDegree` (the degree of the relationship in the tree, or null),
   `treeRatio` (since level 9: n in "1 : n", how many times more likely the most likely degree is than the
-  relationship in the tree, or null) and `conflict` (the figures are unlikely for that relationship, n above 100).
+  relationship in the tree, or null; null as well when parent and child do not fit the coverage), `conflict` (the
+  figures are unlikely for that relationship, n above 100), and since level 10 `coverage` (share of the chromosomes
+  1 to 22 covered by the segments, null without positions) and `firstDegree` (`parent-child` or `full-siblings`:
+  what degree 1 in `degrees` stands for, null if degree 1 is not listed). Degree 1 occurs only with a coverage.
   Degrees: 2 half siblings, grandparents, aunts;
   3 first cousins; 5 second cousins; 7 third cousins. See the README for the limits of the model.
 - `warnings`: `unrestricted` (only for users who can change the entry), `outside-range`,

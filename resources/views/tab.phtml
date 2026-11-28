@@ -29,6 +29,7 @@ use Fisharebest\Webtrees\Individual;
  * @var string         $coverage_url
  * @var string         $evidence_url
  * @var string         $clusters_url
+ * @var Closure(string):string $placement_url
  * @var string         $testers_url
  * @var string         $map_url
  * @var Closure(Individual):string $relationship_url
@@ -198,6 +199,7 @@ $lines = [
 
         <?php $has_estimate = false ?>
         <?php $degree_examples = static fn (int $degree): string => match ($degree) {
+            1       => I18N::translate('First degree: parent and child, or full siblings; told apart by the share of the chromosomes that the segments cover'),
             2       => I18N::translate('Second degree: half siblings, grandparents, uncles and aunts'),
             3       => I18N::translate('Third degree: first cousins, great-grandparents, half uncles and aunts'),
             4       => I18N::translate('Fourth degree: first cousins once removed, half first cousins'),
@@ -221,6 +223,9 @@ $lines = [
                             <?php else : ?>
                                 <span class="fw-bold"><?= e($match->data->name) ?></span>
                                 <span class="small text-muted">(<?= I18N::translate('not in the tree') ?>)</span>
+                                <?php if ($match->data->name !== '') : ?>
+                                    <a class="small ms-2" href="<?= e($placement_url($match->data->name)) ?>"><?= I18N::translate('Find a place in the tree') ?></a>
+                                <?php endif ?>
                             <?php endif ?>
                             <span class="small text-muted ms-2">
                                 <?= e($match->entry->provider()) ?>
@@ -296,13 +301,21 @@ $lines = [
                             <?php foreach ($estimate['degrees'] as $degree => $probability) : ?>
                                 <?php if ($probability >= 0.01) : ?>
                                     <span class="me-2<?= $degree === $estimate['treeDegree'] ? ' fw-bold' : '' ?>" title="<?= e($degree_examples($degree)) ?>">
-                                        <?= $degree === Estimate::MAXIMUM_DEGREE ? I18N::translate('degree %s or more distant', I18N::number($degree)) : I18N::translate('degree %s', I18N::number($degree)) ?>
+                                        <?php if ($degree === 1) : ?>
+                                            <?= $estimate['firstDegree'] === Estimate::PARENT_CHILD ? I18N::translate('parent and child') : I18N::translate('full siblings') ?>
+                                        <?php elseif ($degree === Estimate::MAXIMUM_DEGREE) : ?>
+                                            <?= I18N::translate('degree %s or more distant', I18N::number($degree)) ?>
+                                        <?php else : ?>
+                                            <?= I18N::translate('degree %s', I18N::number($degree)) ?>
+                                        <?php endif ?>
                                         <?= I18N::percentage($probability, 0) ?>
                                     </span>
                                 <?php endif ?>
                             <?php endforeach ?>
-                            <?php if ($estimate['conflict']) : ?>
+                            <?php if ($estimate['conflict'] && $estimate['ratio'] !== null) : ?>
                                 <div class="text-danger"><?= I18N::translate('Number and length of the segments are unlikely for the relationship in the tree (degree %1$s): 1 : %2$s against the most likely degree. Check the relationship and the entry.', I18N::number((int) $estimate['treeDegree']), I18N::number((int) $estimate['ratio'])) ?></div>
+                            <?php elseif ($estimate['conflict']) : ?>
+                                <div class="text-danger"><?= I18N::translate('The share of the chromosomes that the segments cover (%s) does not fit the relationship in the tree: parent and child share nearly all of it, other relatives clearly less. Check the relationship and the entry.', I18N::percentage((float) $estimate['coverage'], 0)) ?></div>
                             <?php endif ?>
                         </div>
                     <?php endif ?>
@@ -338,7 +351,7 @@ $lines = [
         </p>
         <?php if ($has_estimate) : ?>
             <p class="small text-muted">
-                <?= I18N::translate('The estimate works out, from the number of shared segments and their total length, how likely each degree of relationship is (model of Huff et al. 2011, as in Gramps Web; every kind of relationship counts as equally likely beforehand, segments are assumed to be reported from %s cM). It is a model, not a test result. It tells degrees apart, not relationships: half siblings, grandparents and aunts are all of the second degree. It does not recognise parent and child or full siblings, it is not valid where ancestors are related to each other in many ways, and beyond the seventh degree it is unreliable. Point at a degree for examples.', I18N::number(Estimate::THRESHOLD)) ?>
+                <?= I18N::translate('The estimate works out, from the number of shared segments and their total length, how likely each degree of relationship is (model of Huff et al. 2011, as in Gramps Web; every kind of relationship counts as equally likely beforehand, segments are assumed to be reported from %s cM). It is a model, not a test result. It tells degrees apart, not relationships: half siblings, grandparents and aunts are all of the second degree. Parent and child and full siblings it recognises only with a table of segments with positions, it is not valid where ancestors are related to each other in many ways, and beyond the seventh degree it is unreliable. Point at a degree for examples.', I18N::number(Estimate::THRESHOLD)) ?>
             </p>
         <?php endif ?>
     <?php endif ?>

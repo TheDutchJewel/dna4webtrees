@@ -65,7 +65,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.18.0';
+    public const VERSION = '0.19.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -223,6 +223,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'coverage_url' => $this->actionUrl('Coverage', $tree, ['xref' => $individual->xref()]),
             'evidence_url' => $this->actionUrl('Evidence', $tree, ['xref' => $individual->xref()]),
             'clusters_url' => $this->actionUrl('Clusters', $tree, ['xref' => $individual->xref()]),
+            'placement_url' => fn (string $name): string => $this->actionUrl('Placement', $tree, ['xref' => $individual->xref(), 'name' => $name]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
             'map_url'     => Auth::isMember($tree) ? $this->actionUrl('Chromosomes', $tree, ['xref' => $individual->xref()]) : '',
             'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
@@ -904,6 +905,49 @@ class Dna4WebtreesModule extends AbstractModule implements
     // ------------------------------------------------------------------
     // Groups of matches who also match each other, and segments shared by three
     // ------------------------------------------------------------------
+
+    /**
+     * Where somebody outside the tree could hang. ?xref= the individual the page was opened from, name=, below=
+     */
+    public function getPlacementAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
+        $individual = Auth::checkIndividualAccess($individual);
+        [$name, $below] = $this->placementParameters($request);
+
+        $reader = new DnaReader($tree);
+
+        return $this->viewResponse($this->name() . '::placement', $reader->placement($name, $below) + [
+            'below'      => $below,
+            'down'       => Dna\Placement::GENERATIONS_DOWN,
+            'up'         => Dna\Placement::GENERATIONS_UP,
+            'individual' => $individual,
+            'name'       => $name,
+            'pedigree'   => $reader->pedigree(),
+            'title'      => I18N::translate('Place a match in the tree') . ': ' . e($name),
+            'tree'       => $tree,
+            'url'        => $this->actionUrl('Placement', $tree, ['xref' => $individual->xref(), 'name' => $name]),
+        ]);
+    }
+
+    /**
+     * The name of the match and the individual the search is limited to, from the query.
+     *
+     * @return array{0:string,1:string|null}
+     */
+    private function placementParameters(ServerRequestInterface $request): array
+    {
+        // A validator keeps its rules, so each parameter gets its own.
+        $name  = mb_substr(trim(Validator::queryParams($request)->string('name', '')), 0, 120);
+        $below = Validator::queryParams($request)->string('below', '');
+
+        return [$name, preg_match('/^[A-Za-z0-9:_.-]{1,20}$/', $below) === 1 ? $below : null];
+    }
 
     public function getClustersAction(ServerRequestInterface $request): ResponseInterface
     {

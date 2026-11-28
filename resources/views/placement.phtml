@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Dna\MatchView;
+use Dna4Webtrees\RelationshipLabel;
+use Dna4Webtrees\WebtreesPedigree;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var string|null           $below
+ * @var int                   $down
+ * @var int                   $up
+ * @var Individual            $individual
+ * @var string                $name
+ * @var list<MatchView>       $matches
+ * @var list<MatchView>       $without
+ * @var array<string,mixed>|null $result
+ * @var list<Individual>      $anchors
+ * @var WebtreesPedigree      $pedigree
+ * @var string                $title
+ * @var string                $url
+ */
+
+$person = static function (string $xref) use ($pedigree): string {
+    $individual = $pedigree->individual($xref);
+
+    if ($individual instanceof Individual && $individual->canShowName()) {
+        return '<a href="' . e($individual->url()) . '">' . $individual->fullName() . '</a>';
+    }
+
+    return I18N::translate('Private');
+};
+
+$relationship = static function (array $r): string {
+    if ($r['code'] !== null) {
+        return e(RelationshipLabel::of($r['code']));
+    }
+
+    // A direct line beyond great-grandparents
+    return e(I18N::translate('direct line, %s generations', I18N::number($r['up'] + $r['down'])));
+};
+
+// The form sends a GET request; the route and the other parameters of the URL go along as hidden fields.
+parse_str((string) parse_url($url, PHP_URL_QUERY), $hidden);
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p>
+    <?= I18N::translate('%s is not in the tree, but matches individuals who are. This page tries out where the person could hang: as a descendant of one of the tested individuals or of one of their ancestors, up to %s generations further down. For every such place the tree gives the relationship to each tested individual, and the model of the estimate says how well the recorded figures fit it. The places are ranked by how well all matches fit together.', '<strong>' . e($name) . '</strong>', I18N::number($down)) ?>
+</p>
+
+<?php if ($matches === []) : ?>
+    <p class="alert alert-info">
+        <?= I18N::translate('No match under this name has the number of segments, so nothing can be worked out. Add the number of segments, or a table of segments, to the matches.') ?>
+    </p>
+<?php else : ?>
+    <h3 class="h5"><?= I18N::translate('Matches used') ?></h3>
+    <table class="table table-sm wt-facts-table">
+        <thead>
+            <tr>
+                <th><?= I18N::translate('Tested individual') ?></th>
+                <th class="text-end"><?= I18N::translate('Shared cM') ?></th>
+                <th class="text-end"><?= I18N::translate('Segments') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($matches as $match) : ?>
+                <tr<?= in_array($match->entry->individual->xref(), $result['dropped'] ?? [], true) ? ' class="text-muted"' : '' ?>>
+                    <td>
+                        <a href="<?= e($match->entry->individual->url()) ?>"><?= $match->entry->individual->fullName() ?></a>
+                        <?php if (in_array($match->entry->individual->xref(), $result['dropped'] ?? [], true)) : ?>
+                            <span class="small">(<?= I18N::translate('not counted: a parent has tested as well') ?>)</span>
+                        <?php endif ?>
+                    </td>
+                    <td class="text-end"><?= $match->data->cm === null ? '' : I18N::number($match->data->cm, 1) ?></td>
+                    <td class="text-end"><?= $match->data->segments === null ? '' : I18N::number($match->data->segments) ?></td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+
+    <?php if ($without !== []) : ?>
+        <p class="small text-muted">
+            <?= I18N::translate('Not used, because the number of segments is missing: %s', implode(', ', array_map(static fn (MatchView $match): string => $match->entry->individual->fullName(), $without))) ?>
+        </p>
+    <?php endif ?>
+
+    <?php if ($result['siblings'] ?? false) : ?>
+        <p class="alert alert-warning">
+            <?= I18N::translate('Among the tested individuals are siblings. Their matches are not independent of each other, so the result is more certain than it should be. Try it without one of them as well.') ?>
+        </p>
+    <?php endif ?>
+
+    <form method="get" action="<?= e(strtok($url, '?')) ?>" class="row g-2 align-items-end mb-3">
+        <?php foreach ($hidden as $key => $value) : ?>
+            <?php if ($key !== 'below' && is_string($value)) : ?>
+                <input type="hidden" name="<?= e((string) $key) ?>" value="<?= e($value) ?>">
+            <?php endif ?>
+        <?php endforeach ?>
+        <div class="col-auto">
+            <label class="form-label" for="below"><?= I18N::translate('Only below') ?></label>
+            <select class="form-select" id="below" name="below">
+                <option value=""><?= I18N::translate('all ancestors of the tested individuals, up to %s generations', I18N::number($up)) ?></option>
+                <?php foreach ($anchors as $anchor) : ?>
+                    <option value="<?= e($anchor->xref()) ?>"<?= $anchor->xref() === $below ? ' selected' : '' ?>><?= strip_tags($anchor->fullName()) ?> <?= strip_tags($anchor->lifespan()) ?></option>
+                <?php endforeach ?>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" type="submit"><?= I18N::translate('search') ?></button>
+        </div>
+    </form>
+
+    <?php if (($result['groups'] ?? []) === []) : ?>
+        <p><?= I18N::translate('No place in the tree fits. The model leaves out parents, children and full siblings of the tested individuals, and places that are too far away.') ?></p>
+    <?php else : ?>
+        <h3 class="h5"><?= I18N::translate('The most likely places') ?></h3>
+        <table class="table table-sm wt-facts-table">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Compared with the best') ?></th>
+                    <th><?= I18N::translate('Place in the tree') ?></th>
+                    <th><?= I18N::translate('Relationship to the tested individuals') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($result['groups'] as $index => $group) : ?>
+                    <tr>
+                        <td class="text-nowrap">
+                            <?php if ($index === 0) : ?>
+                                <?= I18N::translate('most likely') ?>
+                            <?php elseif ($group['ratio'] >= 1e6) : ?>
+                                <?= I18N::translate('1 : more than %s', I18N::number(1000000)) ?>
+                            <?php else : ?>
+                                1 : <?= I18N::number($group['ratio'] >= 10 ? round($group['ratio']) : $group['ratio'], $group['ratio'] >= 10 ? 0 : 1) ?>
+                            <?php endif ?>
+                        </td>
+                        <td>
+                            <?php foreach (array_slice($group['hypotheses'], 0, 3) as $hypothesis) : ?>
+                                <div>
+                                    <?= $hypothesis['partner'] !== null
+                                        ? I18N::translate('descendant of %1$s and %2$s, %3$s generations below', $person($hypothesis['anchor']), $person($hypothesis['partner']), I18N::number($hypothesis['down']))
+                                        : I18N::translate('descendant of %1$s and somebody not in the tree, %2$s generations below', $person($hypothesis['anchor']), I18N::number($hypothesis['down'])) ?>
+                                </div>
+                            <?php endforeach ?>
+                            <?php if (count($group['hypotheses']) > 3) : ?>
+                                <div class="small text-muted"><?= I18N::translate('and %s more places that fit equally well', I18N::number(count($group['hypotheses']) - 3)) ?></div>
+                            <?php endif ?>
+                        </td>
+                        <td>
+                            <?php foreach ($group['relationships'] as $tested => $r) : ?>
+                                <div><?= $person((string) $tested) ?>: <?= $relationship($r) ?></div>
+                            <?php endforeach ?>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    <?php endif ?>
+<?php endif ?>
+
+<p class="alert alert-warning">
+    <?= I18N::translate('This is a hint, not proof. Places that give the same relationship to all tested individuals cannot be told apart by DNA and are shown together. The matches are taken as independent of each other, and every place counts as equally likely beforehand. The model does not hold where ancestors are related to each other in many ways, and it is unreliable for small amounts. Somebody outside the tree is found by the recorded name only.') ?>
+    <?= I18N::translate('The method is that of "What Are The Odds?" at DNA Painter: the likelihoods of the matches are multiplied. The likelihoods come from the model of Huff et al. (2011), not from the tables of DNA Painter.') ?>
+</p>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>

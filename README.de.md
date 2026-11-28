@@ -226,12 +226,32 @@ Grenzen:
 
 - Es ist ein Modell, kein Testergebnis, und es unterscheidet nur Grade.
 - Jede Art von Verwandtschaft gilt vorab als gleich wahrscheinlich.
-- Eltern und Kind sowie Vollgeschwister erkennt es nicht; über 2300 cM gibt es keine Einschätzung.
+- Eltern und Kind sowie Vollgeschwister erkennt es nur mit einer Segmenttabelle mit Positionen, am Anteil der
+  Chromosomen, den die Segmente bedecken (wie Gramps Web): Eltern und Kind fast alles, Vollgeschwister etwa 3/4,
+  andere Verwandte zweiten Grades etwa 1/2. Die Grenzen stammen aus einer Simulation
+  ([`tools/coverage-simulation.py`](tools/coverage-simulation.py)), die für Halbgeschwister und Großeltern die
+  Werte von Hill und Weir (2011) trifft. Ohne Positionen gibt es über 2300 cM keine Einschätzung.
 - Bei Endogamie, Ahnenschwund und Mehrfachverwandtschaft gilt es nicht.
 - Der zweite Teil von ERSA, die DNA, die Unverwandte einer Bevölkerung teilen, fehlt. Jenseits des siebten Grades
   ist die Einschätzung unzuverlässig. Huff et al. nennen für das volle Verfahren: auf einen Grad genau bei 97 % der
   Verwandten ersten bis fünften Grades und bei 80 % im sechsten und siebten.
 - Das Modell nimmt an, dass Segmente ab 7 cM gemeldet werden. Die Anbieter zählen verschieden.
+
+### Treffer außerhalb des Baums einordnen
+
+Bei einem Treffer mit jemandem außerhalb des Baums führt "Im Baum einordnen" auf eine Seite, die alle Treffer unter
+demselben Namen im Baum sammelt und ausprobiert, wo die Person hängen könnte: als Nachkomme einer getesteten Person
+oder eines ihrer Vorfahren (bis fünf Generationen hinauf), bis zu sechs Generationen darunter, über ein Kind mit einem
+Partner aus dem Baum oder mit jemandem außerhalb des Baums (dann halbe Verwandtschaft über diese Linie). Für jede Stelle ergibt sich aus dem Baum die Verwandtschaft zu jeder
+getesteten Person; das Modell der Einschätzung sagt, wie gut Segmentzahl und Menge dazu passen. Die Werte aller
+Treffer werden multipliziert, wie bei "What Are The Odds?" von DNA Painter; die Seite zeigt die zehn besten
+Gruppen mit dem Verhältnis zur besten ("1 : n"). Stellen mit derselben Verwandtschaft zu allen getesteten Personen
+kann DNA nicht unterscheiden; sie stehen zusammen. Die Suche lässt sich auf die Nachkommen eines Vorfahren begrenzen.
+
+Grenzen: Es zählen nur Treffer mit Segmentzahl. Hat neben einer Person auch ein Elternteil getestet, zählt nur der
+Elternteil. Geschwister unter den getesteten Personen machen das Ergebnis zu sicher; die Seite weist darauf hin.
+Eltern, Kinder und Vollgeschwister der getesteten Personen werden nicht betrachtet. Die Person außerhalb des Baums
+wird nur am eingetragenen Namen erkannt. In den Baum wird nichts geschrieben.
 
 ## Übersicht eines Baums
 

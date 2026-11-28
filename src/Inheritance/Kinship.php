@@ -137,9 +137,18 @@ final class Kinship
      */
     public function code(): string|null
     {
-        $near = min($this->up1, $this->up2);
-        $far  = max($this->up1, $this->up2);
-        $half = $this->half ? 'H' : '';
+        return self::codeFor($this->up1, $this->up2, $this->half);
+    }
+
+    /**
+     * The code for a relationship given by the generations from each of the two up to the common ancestors,
+     * also for somebody who is not in the tree.
+     */
+    public static function codeFor(int $up1, int $up2, bool $half): string|null
+    {
+        $near = min($up1, $up2);
+        $far  = max($up1, $up2);
+        $half = $half ? 'H' : '';
 
         if ($near === 0) {
             return [1 => 'PC', 2 => 'GP', 3 => 'GGP'][$far] ?? null;

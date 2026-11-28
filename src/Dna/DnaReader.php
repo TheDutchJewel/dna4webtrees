@@ -640,6 +640,67 @@ final class DnaReader
     }
 
     /**
+     * Where somebody outside the tree could hang, from all visible matches recorded under this name.
+     * Of several matches of one tested individual with the same name the one with the higher amount counts.
+     *
+     * @return array{
+     *     matches:list<MatchView>,
+     *     without:list<MatchView>,
+     *     result:array<string,mixed>|null,
+     *     anchors:list<Individual>
+     * } "without": matches without the number of segments, which are not used. "anchors": the individuals the
+     *   search can be limited to, the tested individuals and their ancestors that the user may see.
+     */
+    public function placement(string $name, string|null $below): array
+    {
+        $figures = [];
+        $views   = [];
+        $without = [];
+
+        foreach ($this->allMatches() as $match) {
+            if ($match->data->xref !== null || $match->data->name !== $name || $name === '') {
+                continue;
+            }
+
+            $input  = Estimate::input($match->data);
+            $tested = $match->entry->individual->xref();
+
+            if ($input === null) {
+                $without[] = $match;
+            } elseif (!isset($figures[$tested]) || $input['total'] > $figures[$tested]['total']) {
+                $figures[$tested] = ['segments' => $input['segments'], 'total' => $input['total'], 'threshold' => $input['threshold']];
+                $views[$tested]   = $match;
+            }
+        }
+
+        $result  = $figures === [] ? null : (new Placement($this->pedigree))->hypotheses($figures, $below);
+        $anchors = [];
+
+        foreach (array_keys($figures) as $tested) {
+            $current = [(string) $tested];
+
+            for ($generation = 0; $generation <= Placement::GENERATIONS_UP && $current !== []; $generation++) {
+                $next = [];
+
+                foreach ($current as $xref) {
+                    $individual = $this->pedigree->individual($xref);
+
+                    if ($individual instanceof Individual && $individual->canShowName()) {
+                        $anchors[$xref] = $individual;
+                    }
+
+                    $parents = $this->pedigree->parents($xref);
+                    array_push($next, ...array_filter([$parents->father, $parents->mother]));
+                }
+
+                $current = $next;
+            }
+        }
+
+        return ['matches' => array_values($views), 'without' => $without, 'result' => $result, 'anchors' => array_values($anchors)];
+    }
+
+    /**
      * Regions that an individual and two of their matches all share with each other. This needs three tables
      * of segments: one for each pair. The positions are sensitive; the caller decides who may see them.
      *

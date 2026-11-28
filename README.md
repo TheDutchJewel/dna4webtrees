@@ -218,12 +218,32 @@ Limits:
 
 - It is a model, not a test result, and it tells degrees apart only.
 - Every kind of relationship counts as equally likely beforehand.
-- It does not recognise parent and child or full siblings; above 2300 cM there is no estimate.
+- It recognises parent and child and full siblings only with a table of segments with positions, by the share of
+  the chromosomes that the segments cover (as Gramps Web does): parent and child nearly all, full siblings about
+  3/4, other relatives of the second degree about 1/2. The limits come from a simulation
+  ([`tools/coverage-simulation.py`](tools/coverage-simulation.py)) that matches the values of Hill and Weir (2011)
+  for half siblings and grandparents. Without positions there is no estimate above 2300 cM.
 - It is not valid with endogamy, pedigree collapse or more than one relationship.
 - The second half of ERSA, the DNA that unrelated people of one population share, is left out. Beyond the seventh
   degree the estimate is unreliable. Huff et al. report for the full method: within one degree for 97 % of
   relatives of the first to fifth degree and for 80 % of the sixth and seventh.
 - The model assumes that segments are reported from 7 cM. The companies count differently.
+
+### Placing a match outside the tree
+
+For a match with somebody outside the tree, "Find a place in the tree" leads to a page that collects all matches
+recorded under the same name in the tree and tries out where the person could hang: as a descendant of a tested
+individual or of one of their ancestors (up to five generations up), up to six generations below, through a child with a
+partner in the tree or with somebody outside it (then a half relationship along that line). For every place the tree gives the relationship to each tested
+individual; the model of the estimate says how well the number of segments and the amount fit it. The values of
+all matches are multiplied, as in "What Are The Odds?" at DNA Painter; the page shows the ten best groups with the
+ratio to the best ("1 : n"). Places with the same relationship to every tested individual cannot be told apart by
+DNA and are shown together. The search can be limited to the descendants of one ancestor.
+
+Limits: only matches with the number of segments count. If a parent of a tested individual has tested as well,
+only the parent counts. Siblings among the tested individuals make the result too sure; the page says so. Parents,
+children and full siblings of the tested individuals are not considered. The person outside the tree is found by
+the recorded name only. Nothing is written to the tree.
 
 ## Overview of a tree
 

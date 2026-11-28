@@ -441,8 +441,8 @@ return [
         => 'Gemeinsame Treffer',
     'Optional. Other matches of %s who also match this match, as the testing company lists them, separated by semicolons. For an individual in the tree give the ID, as in I88; for anybody else the name exactly as it is recorded at their own match. The groups of shared matches are formed from this.'
         => 'Freiwillig. Andere Treffer von %s, die auch mit diesem Treffer übereinstimmen, wie der Testanbieter sie auflistet, durch Semikolon getrennt. Für eine Person im Baum die Kennung angeben, etwa I88; für alle anderen den Namen genau so, wie er bei ihrem eigenen Treffer eingetragen ist. Daraus entstehen die Gruppen gemeinsamer Treffer.',
-    'The estimate works out, from the number of shared segments and their total length, how likely each degree of relationship is (model of Huff et al. 2011, as in Gramps Web; every kind of relationship counts as equally likely beforehand, segments are assumed to be reported from %s cM). It is a model, not a test result. It tells degrees apart, not relationships: half siblings, grandparents and aunts are all of the second degree. It does not recognise parent and child or full siblings, it is not valid where ancestors are related to each other in many ways, and beyond the seventh degree it is unreliable. Point at a degree for examples.'
-        => 'Die Einschätzung rechnet aus der Zahl der gemeinsamen Segmente und ihrer Gesamtlänge, wie wahrscheinlich jeder Verwandtschaftsgrad ist (Modell von Huff et al. 2011, wie in Gramps Web; jede Art von Verwandtschaft gilt vorab als gleich wahrscheinlich, Segmente werden ab %s cM als gemeldet angenommen). Sie ist ein Modell, kein Testergebnis. Sie unterscheidet Grade, nicht Verwandtschaften: Halbgeschwister, Großeltern und Tanten sind alle zweiten Grades. Eltern und Kind sowie Vollgeschwister erkennt sie nicht, bei vielfach untereinander verwandten Vorfahren gilt sie nicht, und jenseits des siebten Grades ist sie unzuverlässig. Zeigen Sie auf einen Grad für Beispiele.',
+    'The estimate works out, from the number of shared segments and their total length, how likely each degree of relationship is (model of Huff et al. 2011, as in Gramps Web; every kind of relationship counts as equally likely beforehand, segments are assumed to be reported from %s cM). It is a model, not a test result. It tells degrees apart, not relationships: half siblings, grandparents and aunts are all of the second degree. Parent and child and full siblings it recognises only with a table of segments with positions, it is not valid where ancestors are related to each other in many ways, and beyond the seventh degree it is unreliable. Point at a degree for examples.'
+        => 'Die Einschätzung rechnet aus der Zahl der gemeinsamen Segmente und ihrer Gesamtlänge, wie wahrscheinlich jeder Verwandtschaftsgrad ist (Modell von Huff et al. 2011, wie in Gramps Web; jede Art von Verwandtschaft gilt vorab als gleich wahrscheinlich, Segmente werden ab %s cM als gemeldet angenommen). Sie ist ein Modell, kein Testergebnis. Sie unterscheidet Grade, nicht Verwandtschaften: Halbgeschwister, Großeltern und Tanten sind alle zweiten Grades. Eltern und Kind sowie Vollgeschwister erkennt sie nur mit einer Segmenttabelle mit Positionen, bei vielfach untereinander verwandten Vorfahren gilt sie nicht, und jenseits des siebten Grades ist sie unzuverlässig. Zeigen Sie auf einen Grad für Beispiele.',
     'Estimate from the segments'
         => 'Einschätzung aus den Segmenten',
     'degree %s or more distant'
@@ -469,4 +469,62 @@ return [
         => 'Neunter Grad oder entfernter: Cousins vierten Grades und darüber hinaus',
     'A DNA test or a match is recorded for this individual. Somebody who has tested is covered completely, so tests of descendants add nothing.'
         => 'Für diese Person ist ein DNA-Test oder ein Treffer eingetragen. Wer selbst getestet ist, gilt als vollständig abgedeckt; Tests von Nachkommen fügen nichts hinzu.',
+    'First degree: parent and child, or full siblings; told apart by the share of the chromosomes that the segments cover'
+        => 'Erster Grad: Eltern und Kind oder Vollgeschwister; unterschieden am Anteil der Chromosomen, den die Segmente bedecken',
+    'parent and child'
+        => 'Eltern und Kind',
+    'full siblings'
+        => 'Vollgeschwister',
+    'The share of the chromosomes that the segments cover (%s) does not fit the relationship in the tree: parent and child share nearly all of it, other relatives clearly less. Check the relationship and the entry.'
+        => 'Der Anteil der Chromosomen, den die Segmente bedecken (%s), passt nicht zur Verwandtschaft im Baum: Eltern und Kind teilen fast alles, andere Verwandte deutlich weniger. Prüfen Sie die Verwandtschaft und den Eintrag.',
+    'Place a match in the tree'
+        => 'Treffer im Baum einordnen',
+    'Place in the tree'
+        => 'Stelle im Baum',
+    '%s is not in the tree, but matches individuals who are. This page tries out where the person could hang: as a descendant of one of the tested individuals or of one of their ancestors, up to %s generations further down. For every such place the tree gives the relationship to each tested individual, and the model of the estimate says how well the recorded figures fit it. The places are ranked by how well all matches fit together.'
+        => '%s steht nicht im Baum, ist aber ein Treffer von Personen, die darin stehen. Diese Seite probiert aus, wo die Person hängen könnte: als Nachkomme einer der getesteten Personen oder eines ihrer Vorfahren, bis zu %s Generationen weiter unten. Für jede solche Stelle ergibt sich aus dem Baum die Verwandtschaft zu jeder getesteten Person, und das Modell der Einschätzung sagt, wie gut die eingetragenen Zahlen dazu passen. Die Stellen sind danach geordnet, wie gut alle Treffer zusammen passen.',
+    'No match under this name has the number of segments, so nothing can be worked out. Add the number of segments, or a table of segments, to the matches.'
+        => 'Kein Treffer unter diesem Namen hat eine Segmentzahl, deshalb lässt sich nichts rechnen. Tragen Sie bei den Treffern die Segmentzahl oder eine Segmenttabelle ein.',
+    'Matches used'
+        => 'Verwendete Treffer',
+    'Tested individual'
+        => 'Getestete Person',
+    'Segments'
+        => 'Segmente',
+    'not counted: a parent has tested as well'
+        => 'nicht gezählt: ein Elternteil ist ebenfalls getestet',
+    'Not used, because the number of segments is missing: %s'
+        => 'Nicht verwendet, weil die Segmentzahl fehlt: %s',
+    'Among the tested individuals are siblings. Their matches are not independent of each other, so the result is more certain than it should be. Try it without one of them as well.'
+        => 'Unter den getesteten Personen sind Geschwister. Ihre Treffer sind nicht unabhängig voneinander, das Ergebnis wirkt deshalb sicherer, als es ist. Probieren Sie es auch ohne eines der Geschwister.',
+    'Only below'
+        => 'Nur unterhalb von',
+    'all ancestors of the tested individuals, up to %s generations'
+        => 'allen Vorfahren der getesteten Personen, bis zu %s Generationen',
+    'No place in the tree fits. The model leaves out parents, children and full siblings of the tested individuals, and places that are too far away.'
+        => 'Keine Stelle im Baum passt. Das Modell lässt Eltern, Kinder und Vollgeschwister der getesteten Personen aus, ebenso zu weit entfernte Stellen.',
+    'The most likely places'
+        => 'Die wahrscheinlichsten Stellen',
+    'Compared with the best'
+        => 'Verglichen mit der besten',
+    'Relationship to the tested individuals'
+        => 'Verwandtschaft zu den getesteten Personen',
+    'most likely'
+        => 'am wahrscheinlichsten',
+    'and %s more places that fit equally well'
+        => 'und %s weitere Stellen, die genauso gut passen',
+    'direct line, %s generations'
+        => 'direkte Linie, %s Generationen',
+    'This is a hint, not proof. Places that give the same relationship to all tested individuals cannot be told apart by DNA and are shown together. The matches are taken as independent of each other, and every place counts as equally likely beforehand. The model does not hold where ancestors are related to each other in many ways, and it is unreliable for small amounts. Somebody outside the tree is found by the recorded name only.'
+        => 'Das ist ein Hinweis, kein Beweis. Stellen, die zu allen getesteten Personen dieselbe Verwandtschaft ergeben, kann DNA nicht unterscheiden; sie stehen zusammen. Die Treffer gelten als unabhängig voneinander, und jede Stelle gilt vorab als gleich wahrscheinlich. Wo Vorfahren vielfach untereinander verwandt sind, gilt das Modell nicht, und bei kleinen Mengen ist es unzuverlässig. Jemand außerhalb des Baums wird nur am eingetragenen Namen erkannt.',
+    'The method is that of "What Are The Odds?" at DNA Painter: the likelihoods of the matches are multiplied. The likelihoods come from the model of Huff et al. (2011), not from the tables of DNA Painter.'
+        => 'Das Verfahren ist das von „What Are The Odds?“ bei DNA Painter: Die Wahrscheinlichkeiten der Treffer werden multipliziert. Sie stammen aus dem Modell von Huff et al. (2011), nicht aus den Tabellen von DNA Painter.',
+    'Find a place in the tree'
+        => 'Im Baum einordnen',
+    'descendant of %1$s and %2$s, %3$s generations below'
+        => 'Nachkomme von %1$s und %2$s, %3$s Generationen darunter',
+    'descendant of %1$s and somebody not in the tree, %2$s generations below'
+        => 'Nachkomme von %1$s und jemandem außerhalb des Baums, %2$s Generationen darunter',
+    '1 : more than %s'
+        => '1 : mehr als %s',
 ];

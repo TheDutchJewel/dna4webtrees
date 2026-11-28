@@ -48,7 +48,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 9;
+    public const API_LEVEL = 10;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -322,6 +322,66 @@ trait ApiActions
                 'overlaps'           => $data['overlaps'],
                 'unknownSharedNames' => $data['unknown'],
                 'triangulation'      => $triangles,
+            ];
+        });
+    }
+
+    /**
+     * Where somebody outside the tree could hang, from the matches recorded under their name. Since level 10.
+     * ?xref= an individual the user may see (as for the page), name=, optional below=
+     */
+    public function getApiPlacementAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual     = $this->apiIndividual($request);
+            [$name, $below] = $this->placementParameters($request);
+
+            if ($name === '') {
+                throw new RuntimeException('name-missing', 400);
+            }
+
+            $reader = new DnaReader($individual->tree());
+            $data   = $reader->placement($name, $below);
+            $xref   = static function (string $id) use ($reader): string|null {
+                $person = $reader->pedigree()->individual($id);
+
+                return $person instanceof Individual && $person->canShowName() ? $id : null;
+            };
+
+            $groups = [];
+
+            foreach ($data['result']['groups'] ?? [] as $group) {
+                $relationships = [];
+
+                foreach ($group['relationships'] as $tested => $r) {
+                    $relationships[] = [
+                        'tested' => (string) $tested,
+                        'code'   => $r['code'],
+                        'text'   => $r['code'] === null ? null : RelationshipLabel::of($r['code']),
+                        'up'     => $r['up'],
+                        'down'   => $r['down'],
+                        'half'   => $r['half'],
+                    ];
+                }
+
+                $groups[] = [
+                    'ratio'         => round($group['ratio'], 2),
+                    // anchor is null for an individual whose name the user may not see
+                    'places'        => array_map(static fn (array $h): array => ['anchor' => $xref($h['anchor']), 'down' => $h['down'], 'withPartner' => $h['partner'] !== null, 'partner' => $h['partner'] === null ? null : $xref($h['partner'])], $group['hypotheses']),
+                    'relationships' => $relationships,
+                ];
+            }
+
+            return [
+                'name'     => $name,
+                'below'    => $below,
+                'method'   => 'product-of-likelihoods',
+                'model'    => 'ersa-recent-ancestry',
+                'used'     => $data['result']['used'] ?? [],
+                'dropped'  => $data['result']['dropped'] ?? [],
+                'siblings' => $data['result']['siblings'] ?? false,
+                'without'  => array_map(static fn (MatchView $match): string => $match->entry->individual->xref(), $data['without']),
+                'groups'   => $groups,
             ];
         });
     }
@@ -640,6 +700,10 @@ trait ApiActions
                 'treeDegree' => $estimate['treeDegree'],
                 // n in "1 : n" against the most likely degree, as Gramps Web shows it. Since level 9.
                 'treeRatio'  => $estimate['ratio'],
+                // Since level 10: share of the chromosomes 1 to 22 covered by the segments (null without positions),
+                // and what degree 1 stands for: parent-child or full-siblings (null if degree 1 is not listed).
+                'coverage'    => $estimate['coverage'] === null ? null : round($estimate['coverage'], 3),
+                'firstDegree' => $estimate['firstDegree'],
                 'conflict'   => $estimate['conflict'],
             ],
         ];
