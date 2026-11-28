@@ -1,7 +1,7 @@
 # JSON routes
 
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
-these routes. Level 1 since version 0.9.0, level 2 since 0.10.0.
+these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0.
 
 ## Conventions
 
@@ -20,17 +20,44 @@ these routes. Level 1 since version 0.9.0, level 2 since 0.10.0.
 - Writing needs POST and the CSRF token of the session, as a field `_csrf` or a header `X-CSRF-TOKEN`.
 
 Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`, `test-type-unknown`,
-`match-incomplete`, `table-unreadable`, `table-several-matches`, `server-error`.
+`match-incomplete`, `table-unreadable`, `table-several-matches`, `parameter-invalid`, `server-error`.
 
 ## Reading
 
 | Action | Parameters | Answer |
 |-|-|-|
 | `ApiInfo` | | `module`, `version`, `ytree` and `mtree` (versions of the YFull trees or null; `mtree` since level 2), `providers`, `testTypes`, `restrictions` |
+| `ApiLines` | `xref`, `line` (`y`, `mt`, `x`), `direction` (`ancestors`, `descendants`), `generations` | the inheritance line as the chart shows it, see below. Since level 3. |
 | `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected` |
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
 | `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
 | `ApiChromosomes` | `xref` | `svg`, `legend`, `coverage`, `overlaps`, `overlapsLeftOut`, `matchesWithoutSegments`, `build`. Members only. |
+
+### Lines
+
+`generations` is 8 if not given and at most 30 for `y` and `mt`, 12 for `x`. Every individual is given as
+`xref`, `private` (the user may not see who it is) and `sex` (`M`, `F`, `U`).
+
+Ancestors: `root`, `line`, `direction`, `generations` and `generationsList`, a list of
+
+```json
+{"generation": 2, "possible": 2, "people": [{"xref": "I19", "private": false, "sex": "M", "sosa": [6], "carrier": true, "stop": null}]}
+```
+
+Generation 0 is the individual asked for. `possible` is the number of ancestors a complete tree has on this line
+in this generation. `carrier` is false only for a woman at the start of a Y-DNA line; the line shown is that of
+her father. `stop` is null, `non-biological` or `unknown-sex`.
+
+Descendants: `root`, `line`, `direction`, `generations`, `count` and `tree`, a nested
+
+```json
+{"xref": "I21", "private": false, "sex": "M", "carrier": true, "passesOn": true, "stop": null, "children": []}
+```
+
+Whether a line continues through a private individual depends on the tree setting "Show private relationships",
+as on the chart.
+
+### Entries and matches
 
 An entry (test, haplogroup, other DNA entry):
 

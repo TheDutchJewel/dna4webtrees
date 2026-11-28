@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 (unreleased)
+
+- JSON routes level 3: `ApiLines` gives the inheritance lines of an individual.
+
 ## 0.10.0 (unreleased)
 
 - The tree of mitochondrial DNA of YFull is fetched as well; mtDNA haplogroups of one line are checked against it.

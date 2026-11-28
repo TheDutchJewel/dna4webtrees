@@ -44,7 +44,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 2;
+    public const API_LEVEL = 3;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -66,6 +66,82 @@ trait ApiActions
             'testTypes' => Dna\GedcomWriter::TEST_TYPES,
             'restrictions' => Dna\GedcomWriter::RESTRICTIONS,
         ]);
+    }
+
+    /**
+     * The inheritance line of an individual, as the chart shows it. Since level 3.
+     * ?xref=I1&line=y|mt|x&direction=ancestors|descendants&generations=8
+     */
+    public function getApiLinesAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+            $query      = $request->getQueryParams();
+
+            $line      = is_string($query['line'] ?? null) ? $query['line'] : Lines::X;
+            $direction = is_string($query['direction'] ?? null) ? $query['direction'] : self::DIRECTION_ANCESTORS;
+
+            if (!in_array($line, [Lines::Y, Lines::MT, Lines::X], true) || !in_array($direction, [self::DIRECTION_ANCESTORS, self::DIRECTION_DESCENDANTS], true)) {
+                throw new RuntimeException('parameter-invalid', 400);
+            }
+
+            // The number of possible X ancestors grows with every generation, the other lines have one per generation.
+            $maximum     = $line === Lines::X ? 12 : 30;
+            $generations = is_numeric($query['generations'] ?? null) ? (int) $query['generations'] : self::DEFAULT_GENERATIONS;
+            $generations = max(1, min($maximum, $generations));
+
+            $pedigree = new WebtreesPedigree($individual->tree());
+            $rules    = new Lines($pedigree);
+            $sex      = WebtreesPedigree::sexOf($individual);
+
+            $person = static function (string $xref) use ($pedigree): array {
+                $individual = $pedigree->individual($xref);
+
+                return [
+                    'xref'    => $xref,
+                    'private' => !$individual instanceof Individual || !$individual->canShow(),
+                    'sex'     => $pedigree->sex($xref),
+                ];
+            };
+
+            $answer = [
+                'root'        => $individual->xref(),
+                'line'        => $line,
+                'direction'   => $direction,
+                'generations' => $generations,
+            ];
+
+            if ($direction === self::DIRECTION_ANCESTORS) {
+                $list = [];
+
+                foreach ($rules->ancestors($individual->xref(), $line, $generations) as $generation => $entries) {
+                    $list[] = [
+                        'generation' => $generation,
+                        'possible'   => Lines::possibleAncestors($line, $sex, $generation),
+                        'people'     => array_map(static fn (Inheritance\AncestorEntry $entry): array => $person($entry->id) + [
+                            'sosa'    => $entry->sosa,
+                            'carrier' => $entry->carrier,
+                            'stop'    => $entry->stop,
+                        ], $entries),
+                    ];
+                }
+
+                return $answer + ['generationsList' => $list];
+            }
+
+            $node = static function (Inheritance\DescendantNode $descendant) use (&$node, $person): array {
+                return $person($descendant->id) + [
+                    'carrier'  => $descendant->carrier,
+                    'passesOn' => $descendant->passesOn,
+                    'stop'     => $descendant->stop,
+                    'children' => array_map($node, $descendant->children),
+                ];
+            };
+
+            $tree = $rules->descendants($individual->xref(), $line, $generations);
+
+            return $answer + ['count' => $tree->count(), 'tree' => $node($tree)];
+        });
     }
 
     /**
