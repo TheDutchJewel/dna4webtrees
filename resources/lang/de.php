@@ -281,8 +281,8 @@ return [
         => 'Die Segmenttabelle konnte nicht gelesen werden. Nötig ist eine Zeile je Segment mit Chromosom, Start, Ende und cM.',
     'Cousin of degree %s, 1 generation removed'
         => 'Cousin %s. Grades, um 1 Generation versetzt',
-    'Each chromosome has two tracks: above, tinted blue, the copy from the father; below, tinted pink, the copy from the mother. The side follows from the family tree. A third, grey track holds segments whose side the tree does not tell.'
-        => 'Jedes Chromosom hat zwei Spuren: oben, blau getönt, die Kopie vom Vater; unten, rosa getönt, die Kopie von der Mutter. Die Seite ergibt sich aus dem Stammbaum. Eine dritte, graue Spur enthält Segmente, deren Seite der Baum nicht verrät.',
+    'Each chromosome has two tracks: above, tinted blue, the copy from the father; below, tinted pink, the copy from the mother. The side is taken from the table of segments where it says so (column Side, as in Gramps Web), otherwise from the family tree. A third, grey track holds segments whose side is not known.'
+        => 'Jedes Chromosom hat zwei Spuren: oben, blau getönt, die Kopie vom Vater; unten, rosa getönt, die Kopie von der Mutter. Die Seite stammt aus der Segmenttabelle, wo sie dort steht (Spalte Side wie in Gramps Web), sonst aus dem Stammbaum. Eine dritte, graue Spur enthält Segmente, deren Seite nicht bekannt ist.',
     'Covered by segments of known side: %1$s %% of the paternal and %2$s %% of the maternal chromosomes 1 to 22.'
         => 'Von Segmenten bekannter Seite abgedeckt: %1$s %% der väterlichen und %2$s %% der mütterlichen Chromosomen 1 bis 22.',
     'The table contains segments of several matches. Paste only the lines of one match.'
@@ -449,8 +449,8 @@ return [
         => '%s. Grad oder entfernter',
     'degree %s'
         => '%s. Grad',
-    'Number and length of the segments are unlikely for the relationship in the tree (degree %s). Check the relationship and the entry.'
-        => 'Zahl und Länge der Segmente sind für die Verwandtschaft im Baum (%s. Grad) unwahrscheinlich. Prüfen Sie die Verwandtschaft und den Eintrag.',
+    'Number and length of the segments are unlikely for the relationship in the tree (degree %1$s): 1 : %2$s against the most likely degree. Check the relationship and the entry.'
+        => 'Zahl und Länge der Segmente sind für die Verwandtschaft im Baum (%1$s. Grad) unwahrscheinlich: 1 : %2$s gegenüber dem wahrscheinlichsten Grad. Prüfen Sie die Verwandtschaft und den Eintrag.',
     'Second degree: half siblings, grandparents, uncles and aunts'
         => 'Zweiter Grad: Halbgeschwister, Großeltern, Onkel und Tanten',
     'Third degree: first cousins, great-grandparents, half uncles and aunts'

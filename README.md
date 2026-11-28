@@ -211,7 +211,8 @@ tables of probabilities (DNA Painter, AncestryDNA) are not used; they are not fr
 
 Degrees: the second degree are half siblings, grandparents, uncles and aunts; the third first cousins; the fifth
 second cousins; the seventh third cousins. If number and amount fit the relationship in the tree badly (less than
-a hundredth of the likelihood of the best degree), the match carries a note.
+a hundredth of the likelihood of the best degree), the match carries a note with the ratio, as in Gramps Web,
+for example "1 : 500" against the most likely degree.
 
 Limits:
 
@@ -312,7 +313,8 @@ If matches have a table of shared segments with positions (the form of Gramps), 
 of the individual. It draws the chromosomes 1 to 22 and X with the shared segments.
 
 - Each chromosome has two tracks, one for the copy from the father and one for the copy from the mother. The side
-  follows from the tree. The page also tells which share of the chromosomes the segments of each side cover.
+  follows from the tree; if the table of segments gives it (column `Side` with `P` or `M`, as in Gramps Web), the
+  table counts. The page also tells which share of the chromosomes the segments of each side cover.
 - A segment has the colour of the nearest common ancestors of the two individuals in the tree. Without any work
   by hand this shows from which line a stretch of DNA comes, as far as the tree is right. Matches without a
   relationship in the tree are grey.

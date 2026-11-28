@@ -65,7 +65,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.17.0';
+    public const VERSION = '0.18.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -748,6 +748,8 @@ class Dna4WebtreesModule extends AbstractModule implements
                 $legend['none']['xrefs'][]   = $match->other?->xref();
             }
 
+            // A side recorded in the table (column Side, as in Gramps Web) wins over the side from the tree:
+            // the + keeps the keys of the position.
             foreach ($match->data->positions as $position) {
                 $segments[] = $position + [
                     'group' => $group,

@@ -48,7 +48,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 8;
+    public const API_LEVEL = 9;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -638,6 +638,8 @@ trait ApiActions
                     'probability' => round($probability, 4),
                 ], array_keys($estimate['degrees']), array_values($estimate['degrees'])),
                 'treeDegree' => $estimate['treeDegree'],
+                // n in "1 : n" against the most likely degree, as Gramps Web shows it. Since level 9.
+                'treeRatio'  => $estimate['ratio'],
                 'conflict'   => $estimate['conflict'],
             ],
         ];

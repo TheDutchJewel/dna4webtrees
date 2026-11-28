@@ -23,7 +23,7 @@ namespace Dna4Webtrees\Dna;
  * A single line with three numbers is the summary form for AncestryDNA: shared cM, unweighted shared cM,
  * longest segment.
  *
- * Only totals are returned. The positions of the segments are not used.
+ * A column "Side" with P (from the father) or M (from the mother), as Gramps Web allows it, is kept with the segment.
  */
 final class SegmentTable
 {
@@ -32,7 +32,8 @@ final class SegmentTable
      * @param int|null   $segments Number of segments, null if only a summary is given
      * @param float|null $longest  Longest segment in cM
      * @param int        $onX      Number of segments on the X chromosome
-     * @param list<array{chromosome:string,start:int,end:int,cm:float}> $rows The segments with a usable position
+     * @param list<array{chromosome:string,start:int,end:int,cm:float,side?:string}> $rows The segments with a usable position;
+     *        "side" is ChromosomeMap::PATERNAL or ChromosomeMap::MATERNAL if the table says so
      * @param int        $matches  Number of different matches in the table, if it has a column with their names
      */
     private function __construct(
@@ -78,6 +79,7 @@ final class SegmentTable
         $end        = 2;
         $length     = 3;
         $match      = null;
+        $side       = null;
         $header     = self::cells($lines[0], $delimiter);
 
         if (!self::hasNumber($header)) {
@@ -86,7 +88,9 @@ final class SegmentTable
             foreach ($header as $index => $name) {
                 $name = mb_strtolower($name);
 
-                if (str_contains($name, 'größe') || str_contains($name, 'groesse') || str_contains($name, 'länge') || str_contains($name, 'laenge') || str_contains($name, 'length')) {
+                if ($name === 'side' || $name === 'seite') {
+                    $side = $index;
+                } elseif (str_contains($name, 'größe') || str_contains($name, 'groesse') || str_contains($name, 'länge') || str_contains($name, 'laenge') || str_contains($name, 'length')) {
                     // The size of a segment in cM, in the German form of the handbook.
                     $length = $index;
                 } elseif (str_contains($name, 'match') && !str_contains($name, 'snp')) {
@@ -142,7 +146,13 @@ final class SegmentTable
             $to   = (int) preg_replace('/\D/', '', $cells[$end] ?? '');
 
             if ($to > $from && (preg_match('/^(?:[1-9]|1\d|2[0-2]|X)$/', $name) === 1)) {
-                $rows[] = ['chromosome' => $name, 'start' => $from, 'end' => $to, 'cm' => $cm];
+                $row = ['chromosome' => $name, 'start' => $from, 'end' => $to, 'cm' => $cm];
+
+                if ($side !== null && self::side($cells[$side] ?? '') !== null) {
+                    $row['side'] = self::side($cells[$side] ?? '');
+                }
+
+                $rows[] = $row;
             }
         }
 
@@ -159,10 +169,13 @@ final class SegmentTable
      */
     public function normalised(): string
     {
-        $lines = ['Chromosome,Start,End,cM'];
+        $with_side = array_filter($this->rows, static fn (array $row): bool => isset($row['side'])) !== [];
+        $lines     = [$with_side ? 'Chromosome,Start,End,cM,Side' : 'Chromosome,Start,End,cM'];
 
         foreach ($this->rows as $row) {
-            $lines[] = $row['chromosome'] . ',' . $row['start'] . ',' . $row['end'] . ',' . rtrim(rtrim(number_format($row['cm'], 2, '.', ''), '0'), '.');
+            $line = $row['chromosome'] . ',' . $row['start'] . ',' . $row['end'] . ',' . rtrim(rtrim(number_format($row['cm'], 2, '.', ''), '0'), '.');
+
+            $lines[] = $with_side ? $line . ',' . ($row['side'] ?? '') : $line;
         }
 
         return implode("\n", $lines);
@@ -248,6 +261,18 @@ final class SegmentTable
         }
 
         return false;
+    }
+
+    /**
+     * P or M as Gramps Web writes it, or the words for it.
+     */
+    private static function side(string $text): string|null
+    {
+        return match (mb_strtolower(trim($text))) {
+            'p', 'paternal', 'father', 'v', 'väterlich', 'vater' => ChromosomeMap::PATERNAL,
+            'm', 'maternal', 'mother', 'mütterlich', 'mutter'    => ChromosomeMap::MATERNAL,
+            default                                               => null,
+        };
     }
 
     private static function number(string $text): float|null

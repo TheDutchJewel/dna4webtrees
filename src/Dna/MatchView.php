@@ -35,7 +35,8 @@ final class MatchView
      * How likely each degree of relationship is for the recorded figures, and how well the relationship
      * in the tree fits them. See Estimate.
      *
-     * @return array{degrees:array<int,float>,treeDegree:int|null,fit:float|null,conflict:bool,segments:int,total:float,threshold:float}|null
+     * @return array{degrees:array<int,float>,treeDegree:int|null,fit:float|null,ratio:int|null,conflict:bool,segments:int,total:float,threshold:float}|null
+     *         "ratio" is n in "1 : n": how many times more likely the best degree is than the relationship in the tree
      *         Null if the number of segments is not recorded or the model does not apply
      */
     public function estimate(): array|null
@@ -62,6 +63,7 @@ final class MatchView
             'degrees'    => $degrees,
             'treeDegree' => $degree,
             'fit'        => $fit,
+            'ratio'      => $fit === null || $fit <= 0.0 ? null : (int) min(PHP_INT_MAX, round(1 / $fit)),
             'conflict'   => $fit !== null && $fit < Estimate::CONFLICT,
         ] + $input;
     }

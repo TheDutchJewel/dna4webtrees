@@ -50,7 +50,7 @@ final class MatchData
      * @param float|null  $longest  Longest segment in cM
      * @param int|null    $onX      Number of segments on the X chromosome, null if no segment table is recorded
      * @param string      $text     The rest of the note
-     * @param list<array{chromosome:string,start:int,end:int,cm:float}> $positions Segments with a position, if recorded
+     * @param list<array{chromosome:string,start:int,end:int,cm:float,side?:string}> $positions Segments with a position, if recorded
      * @param list<string> $shared Other matches of the same individual who also match this match: the XREF ("I88") for an
      *                             individual in the tree, otherwise the name as it is recorded at that other match
      */

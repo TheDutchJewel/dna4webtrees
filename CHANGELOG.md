@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0 (unreleased)
+
+- A column "Side" (P or M) in a table of segments, as Gramps Web writes it, puts the segment on the paternal or
+  maternal track of the chromosome map.
+- A relationship in the tree that the segments speak against is shown as "1 : n", as in Gramps Web; JSON routes
+  level 9: `treeRatio`.
+
 ## 0.17.0 (2026-11-28, first published version)
 
 - Matches in the form of the webtrees handbook in the GenWiki are read: Markdown tables of segments and figures.

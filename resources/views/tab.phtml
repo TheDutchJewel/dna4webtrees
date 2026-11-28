@@ -302,7 +302,7 @@ $lines = [
                                 <?php endif ?>
                             <?php endforeach ?>
                             <?php if ($estimate['conflict']) : ?>
-                                <div class="text-danger"><?= I18N::translate('Number and length of the segments are unlikely for the relationship in the tree (degree %s). Check the relationship and the entry.', I18N::number((int) $estimate['treeDegree'])) ?></div>
+                                <div class="text-danger"><?= I18N::translate('Number and length of the segments are unlikely for the relationship in the tree (degree %1$s): 1 : %2$s against the most likely degree. Check the relationship and the entry.', I18N::number((int) $estimate['treeDegree']), I18N::number((int) $estimate['ratio'])) ?></div>
                             <?php endif ?>
                         </div>
                     <?php endif ?>

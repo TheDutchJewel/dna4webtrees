@@ -219,7 +219,8 @@ Tabellen mit Wahrscheinlichkeiten (DNA Painter, AncestryDNA) nutzt das Modul nic
 
 Grade: zweiter Grad sind Halbgeschwister, Großeltern, Onkel und Tanten; dritter Cousins ersten Grades; fünfter
 Cousins zweiten Grades; siebter Cousins dritten Grades. Passen Segmentzahl und Menge schlecht zur Verwandtschaft im
-Baum (weniger als ein Hundertstel der Wahrscheinlichkeit des besten Grades), steht ein Hinweis am Treffer.
+Baum (weniger als ein Hundertstel der Wahrscheinlichkeit des besten Grades), steht ein Hinweis am Treffer, mit dem
+Verhältnis wie in Gramps Web, etwa "1 : 500" gegenüber dem wahrscheinlichsten Grad.
 
 Grenzen:
 
@@ -323,7 +324,8 @@ Haben Treffer eine Tabelle gemeinsamer Segmente mit Positionen (die Schreibweise
 auf eine Chromosomen-Karte der Person. Sie zeichnet die Chromosomen 1 bis 22 und X mit den gemeinsamen Segmenten.
 
 - Jedes Chromosom hat zwei Spuren, eine für die Kopie vom Vater und eine für die Kopie von der Mutter. Die Seite
-  ergibt sich aus dem Baum. Die Seite nennt auch, welchen Anteil der Chromosomen die Segmente jeder Seite abdecken.
+  ergibt sich aus dem Baum; steht sie in der Segmenttabelle (Spalte `Side` mit `P` oder `M` wie in Gramps Web), gilt
+  die Angabe der Tabelle. Die Seite nennt auch, welchen Anteil der Chromosomen die Segmente jeder Seite abdecken.
 - Ein Segment hat die Farbe der nächsten gemeinsamen Vorfahren der beiden Personen im Baum. Ohne Handarbeit zeigt
   das, aus welcher Linie ein Stück DNA stammt, soweit der Baum stimmt. Treffer ohne Verwandtschaft im Baum sind grau.
 - Unter der Karte: Bereiche, in denen sich Segmente verschiedener Treffer überlappen. Aufgeführt werden nur Treffer
