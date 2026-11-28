@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0 (unreleased)
+
+- DNA coverage: how much of the DNA of an ancestor tested descendants represent, and whose test would add most.
+- JSON routes level 4: `ApiCoverage`.
+
 ## 0.12.0 (unreleased)
 
 - Import a whole list of matches from the file of a testing company, with a preview and a proposal for each match.

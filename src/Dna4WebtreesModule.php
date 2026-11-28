@@ -63,7 +63,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.12.0';
+    public const VERSION = '0.13.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -218,6 +218,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'matches'     => $reader->matches($individual),
             'match_url'   => $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]),
             'import_url'  => $this->actionUrl('ImportMatches', $tree, ['xref' => $individual->xref()]),
+            'coverage_url' => $this->actionUrl('Coverage', $tree, ['xref' => $individual->xref()]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
             'map_url'     => Auth::isMember($tree) ? $this->actionUrl('Chromosomes', $tree, ['xref' => $individual->xref()]) : '',
             'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
@@ -842,6 +843,30 @@ class Dna4WebtreesModule extends AbstractModule implements
         }
 
         return false;
+    }
+
+    // ------------------------------------------------------------------
+    // Coverage of an ancestor by tested descendants
+    // ------------------------------------------------------------------
+
+    public const COVERAGE_GENERATIONS = 8;
+
+    public function getCoverageAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
+        $individual = Auth::checkIndividualAccess($individual);
+
+        return $this->viewResponse($this->name() . '::coverage', (new DnaReader($tree))->coverage($individual, self::COVERAGE_GENERATIONS) + [
+            'generations' => self::COVERAGE_GENERATIONS,
+            'individual'  => $individual,
+            'title'       => I18N::translate('DNA coverage') . ': ' . $individual->fullName(),
+            'tree'        => $tree,
+        ]);
     }
 
     // ------------------------------------------------------------------

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees\Dna;
 
+use Dna4Webtrees\Inheritance\Coverage;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Dna4Webtrees\WebtreesPedigree;
@@ -409,6 +410,74 @@ final class DnaReader
         }
 
         return $lines;
+    }
+
+    /**
+     * The individuals who have taken an autosomal test, as far as the current user may see it:
+     * those with such a test recorded, and both sides of every recorded match.
+     *
+     * @return array<string,bool> XREF => true
+     */
+    public function autosomalTesters(): array
+    {
+        $tested = [];
+
+        foreach ($this->allEntries() as $entry) {
+            if ($entry->kind === Classifier::AUTOSOMAL || ($entry->kind === Classifier::TEST && stripos($entry->value(), 'auto') !== false)) {
+                $tested[$entry->individual->xref()] = true;
+            } elseif ($entry->kind === Classifier::MATCH) {
+                $tested[$entry->individual->xref()] = true;
+
+                $other = MatchData::fromGedcom($entry->fact->gedcom())->xref;
+
+                if ($other !== null) {
+                    $tested[$other] = true;
+                }
+            }
+        }
+
+        return $tested;
+    }
+
+    /**
+     * How much of the autosomal DNA of an individual their tested descendants cover, and whose test would add most.
+     *
+     * @return array{coverage:float,descendants:int,tested:list<Individual>,candidates:list<array{0:Individual,1:float}>}
+     */
+    public function coverage(Individual $ancestor, int $generations): array
+    {
+        $tested   = $this->autosomalTesters();
+        $coverage = new Coverage($this->pedigree, $ancestor->xref(), $tested, $generations);
+        $now      = $coverage->coverage();
+        $have     = [];
+        $could    = [];
+
+        foreach ($coverage->descendants() as $index => $xref) {
+            $descendant = $this->pedigree->individual($xref);
+
+            if (!$descendant instanceof Individual || !$descendant->canShow()) {
+                continue;
+            }
+
+            if (isset($tested[$xref])) {
+                $have[] = $descendant;
+            } elseif (!$descendant->isDead() && count($could) < 400) {
+                $gain = $coverage->coverageWith($xref) - $now;
+
+                if ($gain > 0.00005) {
+                    $could[] = [$descendant, $gain];
+                }
+            }
+        }
+
+        usort($could, static fn (array $a, array $b): int => $b[1] <=> $a[1]);
+
+        return [
+            'coverage'    => $now,
+            'descendants' => count($coverage->descendants()),
+            'tested'      => $have,
+            'candidates'  => array_slice($could, 0, 20),
+        ];
     }
 
     /**

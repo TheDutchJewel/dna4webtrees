@@ -44,7 +44,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 3;
+    public const API_LEVEL = 4;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -205,6 +205,27 @@ trait ApiActions
             }
 
             return ['xref' => $individual->xref(), 'lines' => $lines];
+        });
+    }
+
+    /**
+     * How much of the autosomal DNA of an individual their tested descendants cover, and whose test would add
+     * most. Since level 4. ?xref=I1
+     */
+    public function getApiCoverageAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+            $data       = (new DnaReader($individual->tree()))->coverage($individual, self::COVERAGE_GENERATIONS);
+
+            return [
+                'xref'        => $individual->xref(),
+                'generations' => self::COVERAGE_GENERATIONS,
+                'coverage'    => round($data['coverage'], 4),
+                'descendants' => $data['descendants'],
+                'tested'      => array_map(static fn (Individual $tested): string => $tested->xref(), $data['tested']),
+                'candidates'  => array_map(static fn (array $row): array => ['xref' => $row[0]->xref(), 'gain' => round($row[1], 4)], $data['candidates']),
+            ];
         });
     }
 

@@ -1,7 +1,7 @@
 # JSON routes
 
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
-these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0.
+these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0.
 
 ## Conventions
 
@@ -30,6 +30,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 | `ApiLines` | `xref`, `line` (`y`, `mt`, `x`), `direction` (`ancestors`, `descendants`), `generations` | the inheritance line as the chart shows it, see below. Since level 3. |
 | `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected` |
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
+| `ApiCoverage` | `xref` | `coverage` (0 to 1), `descendants`, `generations`, `tested` (XREFs), `candidates` (list of `xref`, `gain`): how much of the autosomal DNA of the individual tested descendants represent, and whose test would add most. Since level 4. |
 | `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
 | `ApiChromosomes` | `xref` | `svg`, `legend`, `coverage`, `overlaps`, `overlapsLeftOut`, `matchesWithoutSegments`, `build`. Members only. |
 

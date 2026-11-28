@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.12.0 |
+| Version | 0.13.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -206,6 +206,18 @@ Listen > DNA zeigt alles, was der Benutzer in einem Baum sehen darf:
 - alle Tests und Haplogruppen; Verwalter sehen zusätzlich die Beschränkung jedes Eintrags.
 
 Der Menüeintrag erscheint, sobald der Baum DNA-Einträge hat.
+
+## DNA-Abdeckung
+
+Einen verstorbenen Vorfahren kann niemand testen, aber seine Nachkommen tragen Teile seiner DNA. "DNA-Abdeckung" im
+Reiter schätzt, wie viel der autosomalen DNA einer Person durch Nachkommen mit Test vertreten ist, und nennt die
+lebenden Nachkommen, deren Test am meisten hinzufügen würde.
+
+Die Schätzung folgt Paul Woodbury,
+[Covering your bases: introduction to autosomal DNA coverage](https://www.legacytree.com/blog/introduction-autosomal-dna-coverage)
+(Legacy Tree Genealogists, 2018): Ein Kind hat die Hälfte der DNA eines Elternteils, zwei Kinder zusammen etwa 75 %,
+und jede Generation halbiert den Anteil. Gezählt werden autosomale Tests und beide Seiten jedes Treffers, soweit der
+Benutzer sie sehen darf. Die Werte sind Durchschnittswerte.
 
 ## Chromosomen-Karte
 

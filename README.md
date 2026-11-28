@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.12.0 |
+| Version | 0.13.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -199,6 +199,18 @@ Lists > DNA shows everything the user may see in one tree:
 - all tests and haplogroups; managers also see the restriction of each entry.
 
 The menu entry appears as soon as the tree has DNA entries.
+
+## DNA coverage
+
+Nobody can test an ancestor who has died, but their descendants carry parts of their DNA. "DNA coverage" on the
+tab estimates how much of the autosomal DNA of an individual is represented by descendants with a test, and lists
+the living descendants whose test would add most.
+
+The estimate follows Paul Woodbury,
+[Covering your bases: introduction to autosomal DNA coverage](https://www.legacytree.com/blog/introduction-autosomal-dna-coverage)
+(Legacy Tree Genealogists, 2018): a child has half of the DNA of a parent, two children together about 75 %, and
+every generation halves the share. Counted are autosomal tests and both sides of every match that the user may
+see. The figures are averages.
 
 ## Chromosome map
 

@@ -345,4 +345,26 @@ return [
         => 'Gewählte Treffer eintragen',
     'Matches added: %s'
         => 'Treffer eingetragen: %s',
+    'DNA coverage'
+        => 'DNA-Abdeckung',
+    'Nobody can test an ancestor who has died, but their descendants carry parts of their DNA. This page estimates how much of the autosomal DNA of this individual is represented by descendants with a test, and whose test would add most.'
+        => 'Einen verstorbenen Vorfahren kann niemand testen, aber seine Nachkommen tragen Teile seiner DNA. Diese Seite schätzt, wie viel der autosomalen DNA dieser Person durch Nachkommen mit Test vertreten ist und wessen Test am meisten hinzufügen würde.',
+    'Covered: %s %%'
+        => 'Abgedeckt: %s %%',
+    'Descendants followed: %1$s, over %2$s generations. Counted are autosomal tests and matches that you are allowed to see.'
+        => 'Verfolgte Nachkommen: %1$s, über %2$s Generationen. Gezählt werden autosomale Tests und Treffer, die Sie sehen dürfen.',
+    'The estimate follows Paul Woodbury (Legacy Tree Genealogists, 2018): a child has half of the DNA of a parent, two children together about 75 %%, and every generation halves the share. These are averages; what a descendant really inherited varies. The page is derived from the family tree.'
+        => 'Die Schätzung folgt Paul Woodbury (Legacy Tree Genealogists, 2018): Ein Kind hat die Hälfte der DNA eines Elternteils, zwei Kinder zusammen etwa 75 %%, und jede Generation halbiert den Anteil. Das sind Durchschnittswerte; was ein Nachkomme wirklich geerbt hat, schwankt. Die Seite ist aus dem Stammbaum abgeleitet.',
+    'Descendants with a test'
+        => 'Nachkommen mit Test',
+    'No descendant with an autosomal test is visible to you.'
+        => 'Für Sie ist kein Nachkomme mit autosomalem Test sichtbar.',
+    'Whose test would add most'
+        => 'Wessen Test am meisten brächte',
+    'No living descendant without a test is visible to you.'
+        => 'Für Sie ist kein lebender Nachkomme ohne Test sichtbar.',
+    'Coverage would rise by'
+        => 'Abdeckung stiege um',
+    '%s percentage points'
+        => '%s Prozentpunkte',
 ];

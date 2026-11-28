@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var list<array{0:Individual,1:float}> $candidates
+ * @var float                             $coverage
+ * @var int                               $descendants
+ * @var int                               $generations
+ * @var Individual                        $individual
+ * @var list<Individual>                  $tested
+ * @var string                            $title
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p>
+    <?= I18N::translate('Nobody can test an ancestor who has died, but their descendants carry parts of their DNA. This page estimates how much of the autosomal DNA of this individual is represented by descendants with a test, and whose test would add most.') ?>
+</p>
+
+<p class="fs-4">
+    <?= I18N::translate('Covered: %s %%', I18N::number(100 * $coverage, 1)) ?>
+</p>
+
+<p class="small text-muted">
+    <?= I18N::translate('Descendants followed: %1$s, over %2$s generations. Counted are autosomal tests and matches that you are allowed to see.', I18N::number($descendants), I18N::number($generations)) ?>
+    <?= I18N::translate('The estimate follows Paul Woodbury (Legacy Tree Genealogists, 2018): a child has half of the DNA of a parent, two children together about 75 %%, and every generation halves the share. These are averages; what a descendant really inherited varies. The page is derived from the family tree.') ?>
+</p>
+
+<h3 class="h5 mt-4"><?= I18N::translate('Descendants with a test') ?></h3>
+
+<?php if ($tested === []) : ?>
+    <p><?= I18N::translate('No descendant with an autosomal test is visible to you.') ?></p>
+<?php else : ?>
+    <table class="table table-sm wt-facts-table">
+        <tbody>
+            <?php foreach ($tested as $descendant) : ?>
+                <tr>
+                    <td><a href="<?= e($descendant->url()) ?>"><?= $descendant->fullName() ?></a></td>
+                    <td><?= $descendant->lifespan() ?></td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+<?php endif ?>
+
+<h3 class="h5 mt-4"><?= I18N::translate('Whose test would add most') ?></h3>
+
+<?php if ($candidates === []) : ?>
+    <p><?= I18N::translate('No living descendant without a test is visible to you.') ?></p>
+<?php else : ?>
+    <table class="table table-sm wt-facts-table">
+        <thead>
+            <tr>
+                <th><?= I18N::translate('Individual') ?></th>
+                <th></th>
+                <th><?= I18N::translate('Coverage would rise by') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($candidates as [$descendant, $gain]) : ?>
+                <tr>
+                    <td><a href="<?= e($descendant->url()) ?>"><?= $descendant->fullName() ?></a></td>
+                    <td><?= $descendant->lifespan() ?></td>
+                    <td><?= I18N::translate('%s percentage points', I18N::number(100 * $gain, 1)) ?></td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+<?php endif ?>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>
