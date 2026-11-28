@@ -33,56 +33,115 @@ final class ChromosomeMap
     private const GAP    = 9;
     private const MINIMUM_OVERLAP = 1_000_000;
 
+    public const PATERNAL = 'P';
+    public const MATERNAL = 'M';
+    public const UNKNOWN  = 'U';
+
     /**
-     * @param list<array{chromosome:string,start:int,end:int,cm:float,group:int|null,label:string}> $segments
+     * Every chromosome has a track for the copy from the father and one for the copy from the mother,
+     * as on the maps of DNA Painter. Segments whose side is not known get a third track where needed.
+     *
+     * @param list<array{chromosome:string,start:int,end:int,cm:float,group:int|null,label:string,side:string}> $segments
      *        "group" is the number of the colour, null for grey. "label" is shown when the mouse rests on a segment.
+     *        "side" is PATERNAL, MATERNAL or UNKNOWN.
+     * @param bool $male A man has his only X chromosome from his mother, so the paternal track of X is left out.
      */
-    public static function svg(array $segments): string
+    public static function svg(array $segments, bool $male = false): string
     {
         $scale = (self::WIDTH - self::LABEL - 4) / self::LENGTHS['1'];
         $rows  = '';
         $y     = 4;
 
         foreach (self::LENGTHS as $chromosome => $length) {
-            $lanes = self::lanes(array_values(array_filter(
-                $segments,
-                static fn (array $segment): bool => $segment['chromosome'] === (string) $chromosome
-            )));
+            $chromosome = (string) $chromosome;
+            $width      = round($length * $scale, 1);
+            $top        = $y;
 
-            $height = max(1, count($lanes)) * self::LANE;
-            $width  = round($length * $scale, 1);
+            foreach ([self::PATERNAL, self::MATERNAL, self::UNKNOWN] as $side) {
+                $on_track = array_values(array_filter(
+                    $segments,
+                    static fn (array $segment): bool => $segment['chromosome'] === $chromosome && $segment['side'] === $side
+                ));
 
-            $rows .= sprintf('<text x="%d" y="%s" text-anchor="end" class="dna4webtrees-label">%s</text>', self::LABEL - 6, $y + $height / 2 + 4, $chromosome);
-            $rows .= sprintf('<rect x="%d" y="%d" width="%s" height="%d" rx="3" class="dna4webtrees-chromosome"/>', self::LABEL, $y, $width, $height);
-
-            foreach ($lanes as $lane => $in_lane) {
-                foreach ($in_lane as $segment) {
-                    $x      = self::LABEL + round(min($segment['start'], $length) * $scale, 1);
-                    $w      = max(1.5, round((min($segment['end'], $length) - min($segment['start'], $length)) * $scale, 1));
-                    $colour = $segment['group'] === null ? self::GREY : self::COLOURS[$segment['group'] % count(self::COLOURS)];
-
-                    $rows .= sprintf(
-                        '<rect x="%s" y="%d" width="%s" height="%d" fill="%s"><title>%s</title></rect>',
-                        $x,
-                        $y + $lane * self::LANE + 1,
-                        $w,
-                        self::LANE - 2,
-                        $colour,
-                        htmlspecialchars($segment['label'], ENT_QUOTES | ENT_XML1)
-                    );
+                if (($side === self::UNKNOWN && $on_track === []) || ($side === self::PATERNAL && $chromosome === 'X' && $male && $on_track === [])) {
+                    continue;
                 }
+
+                $lanes  = self::lanes($on_track);
+                $height = max(1, count($lanes)) * self::LANE;
+
+                $rows .= sprintf('<rect x="%d" y="%d" width="%s" height="%d" rx="2" class="dna4webtrees-track-%s"/>', self::LABEL, $y, $width, $height, strtolower($side));
+
+                foreach ($lanes as $lane => $in_lane) {
+                    foreach ($in_lane as $segment) {
+                        $x      = self::LABEL + round(min($segment['start'], $length) * $scale, 1);
+                        $w      = max(1.5, round((min($segment['end'], $length) - min($segment['start'], $length)) * $scale, 1));
+                        $colour = $segment['group'] === null ? self::GREY : self::COLOURS[$segment['group'] % count(self::COLOURS)];
+
+                        $rows .= sprintf(
+                            '<rect x="%s" y="%d" width="%s" height="%d" fill="%s"><title>%s</title></rect>',
+                            $x,
+                            $y + $lane * self::LANE + 1,
+                            $w,
+                            self::LANE - 2,
+                            $colour,
+                            htmlspecialchars($segment['label'], ENT_QUOTES | ENT_XML1)
+                        );
+                    }
+                }
+
+                $y += $height + 1;
             }
 
-            $y += $height + self::GAP;
+            $rows .= sprintf('<text x="%d" y="%s" text-anchor="end" class="dna4webtrees-label">%s</text>', self::LABEL - 6, ($top + $y) / 2 + 4, $chromosome);
+
+            $y += self::GAP;
         }
 
         return sprintf(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" class="dna4webtrees-map">'
-            . '<style>.dna4webtrees-label{font:12px sans-serif;fill:currentColor}.dna4webtrees-chromosome{fill:currentColor;fill-opacity:.12}</style>%s</svg>',
+            . '<style>.dna4webtrees-label{font:12px sans-serif;fill:currentColor}'
+            . '.dna4webtrees-track-p{fill:#0072B2;fill-opacity:.10}.dna4webtrees-track-m{fill:#CC79A7;fill-opacity:.14}.dna4webtrees-track-u{fill:currentColor;fill-opacity:.10}</style>%s</svg>',
             self::WIDTH,
             $y,
             $rows
         );
+    }
+
+    /**
+     * The share of the chromosomes 1 to 22 that the segments of one side cover, in percent.
+     *
+     * @param list<array{chromosome:string,start:int,end:int}> $segments
+     */
+    public static function coverage(array $segments): float
+    {
+        $covered = 0;
+        $total   = 0;
+
+        foreach (self::LENGTHS as $chromosome => $length) {
+            if ((string) $chromosome === 'X') {
+                continue;
+            }
+
+            $total += $length;
+
+            $parts = array_values(array_filter($segments, static fn (array $segment): bool => $segment['chromosome'] === (string) $chromosome));
+            usort($parts, static fn (array $a, array $b): int => $a['start'] <=> $b['start']);
+
+            $end = 0;
+
+            foreach ($parts as $part) {
+                $from = max($end, $part['start']);
+                $to   = min($length, $part['end']);
+
+                if ($to > $from) {
+                    $covered += $to - $from;
+                    $end     = $to;
+                }
+            }
+        }
+
+        return round(100 * $covered / $total, 1);
     }
 
     /**
@@ -122,9 +181,9 @@ final class ChromosomeMap
     /**
      * Put the segments of one chromosome into as few rows as possible, so that none overlap within a row.
      *
-     * @param list<array{chromosome:string,start:int,end:int,cm:float,group:int|null,label:string}> $segments
+     * @param list<array<string,mixed>> $segments
      *
-     * @return list<list<array{chromosome:string,start:int,end:int,cm:float,group:int|null,label:string}>>
+     * @return list<list<array<string,mixed>>>
      */
     private static function lanes(array $segments): array
     {

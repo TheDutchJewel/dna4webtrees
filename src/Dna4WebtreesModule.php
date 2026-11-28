@@ -60,7 +60,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleListTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.7.1';
+    public const VERSION = '0.8.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -455,6 +455,7 @@ class Dna4WebtreesModule extends AbstractModule implements
         $legend   = [];
         $lines    = [];
         $without  = 0;
+        $pedigree = new WebtreesPedigree($tree);
 
         foreach ((new DnaReader($tree))->matches($individual) as $number => $match) {
             if ($match->data->positions === []) {
@@ -466,6 +467,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             $name = strip_tags($name);
 
             $lines[$number] = $match->kinship !== null && !$match->kinship->multiple ? $match->kinship->ancestors : null;
+            $side           = $lines[$number] === null ? ChromosomeMap::UNKNOWN : $this->side($pedigree, $individual->xref(), $lines[$number]);
 
             // Matches with the same nearest common ancestors get the same colour.
             $group = null;
@@ -487,6 +489,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             foreach ($match->data->positions as $position) {
                 $segments[] = $position + [
                     'group' => $group,
+                    'side'  => $side,
                     'match' => $number,
                     'label' => sprintf('%s · %s cM · %s: %s–%s Mb', $name, I18N::number($position['cm'], 1), $position['chromosome'], I18N::number($position['start'] / 1e6, 1), I18N::number($position['end'] / 1e6, 1)),
                     'name'  => $name,
@@ -496,7 +499,6 @@ class Dna4WebtreesModule extends AbstractModule implements
 
         // Two matches from different lines of the tree share their segments with different copies of the
         // chromosome (one from the father, one from the mother, for example). Such overlaps say nothing.
-        $pedigree = new WebtreesPedigree($tree);
         $overlaps = [];
         $left_out = 0;
 
@@ -516,11 +518,45 @@ class Dna4WebtreesModule extends AbstractModule implements
             'legend'     => $legend,
             'left_out'   => $left_out,
             'overlaps'   => $overlaps,
-            'svg'        => $segments === [] ? '' : ChromosomeMap::svg($segments),
+            'coverage'   => [
+                'paternal' => ChromosomeMap::coverage(array_values(array_filter($segments, static fn (array $segment): bool => $segment['side'] === ChromosomeMap::PATERNAL))),
+                'maternal' => ChromosomeMap::coverage(array_values(array_filter($segments, static fn (array $segment): bool => $segment['side'] === ChromosomeMap::MATERNAL))),
+            ],
+            'svg'        => $segments === [] ? '' : ChromosomeMap::svg($segments, WebtreesPedigree::sexOf($individual) === 'M'),
             'title'      => I18N::translate('Chromosome map') . ': ' . $individual->fullName(),
             'tree'       => $tree,
             'without'    => $without,
         ]);
+    }
+
+    /**
+     * On which copy of a chromosome is a segment that comes from these common ancestors:
+     * the one from the father or the one from the mother? Unknown if the ancestors are not on exactly one side,
+     * for example for a sibling or a child.
+     *
+     * @param list<string> $ancestors
+     */
+    private function side(WebtreesPedigree $pedigree, string $xref, array $ancestors): string
+    {
+        $parents = $pedigree->parents($xref);
+        $sides   = [];
+
+        foreach ([ChromosomeMap::PATERNAL => $parents->father, ChromosomeMap::MATERNAL => $parents->mother] as $side => $parent) {
+            if ($parent === null) {
+                continue;
+            }
+
+            foreach ($ancestors as $ancestor) {
+                $kinship = $ancestor === $parent ? null : Kinship::between($pedigree, $parent, $ancestor);
+
+                // The ancestor is the parent, or an ancestor of the parent.
+                if ($ancestor === $parent || ($kinship !== null && $kinship->up2 === 0)) {
+                    $sides[$side] = true;
+                }
+            }
+        }
+
+        return count($sides) === 1 ? (string) array_key_first($sides) : ChromosomeMap::UNKNOWN;
     }
 
     /**

@@ -301,4 +301,8 @@ return [
         => 'Die Tabelle enthält Segmente von %s Treffern. Fügen Sie nur die Zeilen eines Treffers ein.',
     'Cousin of degree %s, 1 generation removed'
         => 'Cousin %s. Grades, um 1 Generation versetzt',
+    'Each chromosome has two tracks: above, tinted blue, the copy from the father; below, tinted pink, the copy from the mother. The side follows from the family tree. A third, grey track holds segments whose side the tree does not tell.'
+        => 'Jedes Chromosom hat zwei Spuren: oben, blau getönt, die Kopie vom Vater; unten, rosa getönt, die Kopie von der Mutter. Die Seite ergibt sich aus dem Stammbaum. Eine dritte, graue Spur enthält Segmente, deren Seite der Baum nicht verrät.',
+    'Covered by segments of known side: %1$s %% of the paternal and %2$s %% of the maternal chromosomes 1 to 22.'
+        => 'Von Segmenten bekannter Seite abgedeckt: %1$s %% der väterlichen und %2$s %% der mütterlichen Chromosomen 1 bis 22.',
 ];

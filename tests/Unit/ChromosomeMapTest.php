@@ -81,25 +81,53 @@ final class ChromosomeMapTest extends TestCase
     public function testTheMapDrawsEveryChromosomeAndEverySegment(): void
     {
         $svg = ChromosomeMap::svg([
-            ['chromosome' => '1', 'start' => 10_000_000, 'end' => 60_000_000, 'cm' => 40.0, 'group' => 0, 'label' => 'A & B <x>'],
-            ['chromosome' => '1', 'start' => 30_000_000, 'end' => 80_000_000, 'cm' => 42.0, 'group' => 1, 'label' => 'C'],
-            ['chromosome' => 'X', 'start' => 1, 'end' => 5_000_000, 'cm' => 9.0, 'group' => null, 'label' => 'D'],
+            ['chromosome' => '1', 'start' => 10_000_000, 'end' => 60_000_000, 'cm' => 40.0, 'group' => 0, 'label' => 'A & B <x>', 'side' => ChromosomeMap::PATERNAL],
+            ['chromosome' => '1', 'start' => 30_000_000, 'end' => 80_000_000, 'cm' => 42.0, 'group' => 1, 'label' => 'C', 'side' => ChromosomeMap::PATERNAL],
+            ['chromosome' => '1', 'start' => 30_000_000, 'end' => 80_000_000, 'cm' => 42.0, 'group' => 2, 'label' => 'E', 'side' => ChromosomeMap::MATERNAL],
+            ['chromosome' => 'X', 'start' => 1, 'end' => 5_000_000, 'cm' => 9.0, 'group' => null, 'label' => 'D', 'side' => ChromosomeMap::UNKNOWN],
         ]);
 
         self::assertStringStartsWith('<svg ', $svg);
-        self::assertSame(23, substr_count($svg, 'class="dna4webtrees-chromosome"'));
-        self::assertSame(3, substr_count($svg, '<title>'));
+
+        // A track for the father and one for the mother on each of the 23 chromosomes, and one for the unknown side on X.
+        self::assertSame(23, substr_count($svg, 'class="dna4webtrees-track-p"'));
+        self::assertSame(23, substr_count($svg, 'class="dna4webtrees-track-m"'));
+        self::assertSame(1, substr_count($svg, 'class="dna4webtrees-track-u"'));
+        self::assertSame(4, substr_count($svg, '<title>'));
         self::assertStringContainsString('A &amp; B &lt;x&gt;', $svg);
         self::assertStringContainsString(ChromosomeMap::COLOURS[0], $svg);
-        self::assertStringContainsString(ChromosomeMap::COLOURS[1], $svg);
         self::assertStringContainsString(ChromosomeMap::GREY, $svg);
 
-        // The two overlapping segments on chromosome 1 are in two rows: the second is drawn lower.
+        // The two overlapping paternal segments on chromosome 1 are in two rows: the second is drawn lower.
         preg_match_all('/<rect x="[\d.]+" y="(\d+)" width="[\d.]+" height="\d+" fill="#/', $svg, $matches);
         self::assertNotSame($matches[1][0], $matches[1][1]);
 
         // The image is valid XML.
         self::assertNotFalse(simplexml_load_string($svg));
+    }
+
+    public function testAManHasNoPaternalTrackOnX(): void
+    {
+        $svg = ChromosomeMap::svg([], true);
+
+        self::assertSame(22, substr_count($svg, 'class="dna4webtrees-track-p"'));
+        self::assertSame(23, substr_count($svg, 'class="dna4webtrees-track-m"'));
+    }
+
+    public function testCoverageCountsOverlappingSegmentsOnce(): void
+    {
+        $autosomes = array_sum(ChromosomeMap::LENGTHS) - ChromosomeMap::LENGTHS['X'];
+
+        self::assertSame(0.0, ChromosomeMap::coverage([]));
+        self::assertSame(
+            round(100 * 60_000_000 / $autosomes, 1),
+            ChromosomeMap::coverage([
+                ['chromosome' => '1', 'start' => 10_000_000, 'end' => 50_000_000],
+                ['chromosome' => '1', 'start' => 30_000_000, 'end' => 60_000_000],
+                ['chromosome' => '2', 'start' => 0, 'end' => 10_000_000],
+                ['chromosome' => 'X', 'start' => 0, 'end' => 90_000_000],
+            ])
+        );
     }
 
     public function testOverlapsOfDifferentMatches(): void

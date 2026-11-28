@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (unreleased)
+
+- Chromosome map with a paternal and a maternal track per chromosome and the share covered on each side.
+- Matches on the tab as cards; relationships named as webtrees names them.
+
 ## 0.7.0 (unreleased)
 
 - A table of segments from the file of a testing company can be pasted when a match is added.

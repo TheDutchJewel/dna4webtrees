@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.7.1 |
+| Version | 0.8.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -169,6 +169,8 @@ The menu entry appears as soon as the tree has DNA entries.
 If matches have a table of shared segments with positions (the form of Gramps), the tab links to a chromosome map
 of the individual. It draws the chromosomes 1 to 22 and X with the shared segments.
 
+- Each chromosome has two tracks, one for the copy from the father and one for the copy from the mother. The side
+  follows from the tree. The page also tells which share of the chromosomes the segments of each side cover.
 - A segment has the colour of the nearest common ancestors of the two individuals in the tree. Without any work
   by hand this shows from which line a stretch of DNA comes, as far as the tree is right. Matches without a
   relationship in the tree are grey.

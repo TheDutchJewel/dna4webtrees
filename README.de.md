@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.7.1 |
+| Version | 0.8.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -174,6 +174,8 @@ Der Menüeintrag erscheint, sobald der Baum DNA-Einträge hat.
 Haben Treffer eine Tabelle gemeinsamer Segmente mit Positionen (die Schreibweise von Gramps), verweist der Reiter
 auf eine Chromosomen-Karte der Person. Sie zeichnet die Chromosomen 1 bis 22 und X mit den gemeinsamen Segmenten.
 
+- Jedes Chromosom hat zwei Spuren, eine für die Kopie vom Vater und eine für die Kopie von der Mutter. Die Seite
+  ergibt sich aus dem Baum. Die Seite nennt auch, welchen Anteil der Chromosomen die Segmente jeder Seite abdecken.
 - Ein Segment hat die Farbe der nächsten gemeinsamen Vorfahren der beiden Personen im Baum. Ohne Handarbeit zeigt
   das, aus welcher Linie ein Stück DNA stammt, soweit der Baum stimmt. Treffer ohne Verwandtschaft im Baum sind grau.
 - Unter der Karte: Bereiche, in denen sich Segmente verschiedener Treffer überlappen. Aufgeführt werden nur Treffer
