@@ -20,6 +20,26 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 Das Diagramm wird aus den Verwandtschaften im Stammbaum abgeleitet. DNA-Tests stehen als gewöhnliche Einträge
 nach GEDCOM 5.5.1 im Baum. Das Modul hat keine eigenen Tabellen und verarbeitet keine Rohdaten, Marker oder Segmente.
 
+## Stand: frühe Fassung, in der Erprobung
+
+Dies ist eine frühe Fassung. Sie ist mit automatischen Tests geprüft und mit einem Demo-Stammbaum, der für jede
+Funktion Beispiele enthält, auch bewusst eingebaute Fehler, die das Modul finden muss. Was ihr als Nächstes fehlt,
+ist die Erfahrung mit echten Testergebnissen der verschiedenen Anbieter.
+
+DNA-Angaben brauchen mehr Sorgfalt als der übrige Stammbaum:
+
+- Das Modul ist nicht von einem Juristen oder einer Datenschutzbehörde geprüft. Der Abschnitt zum Schutz weiter
+  unten nennt, was die Quellen sagen und was offen ist. Er ist keine Rechtsberatung.
+- Wer eine webtrees-Seite betreibt, entscheidet, was eingetragen wird und wer es sieht, und ist dafür nach dem für
+  ihn geltenden Recht verantwortlich, in der EU nach der DSGVO. Genetische Daten sind dort besonders geschützt
+  (Artikel 9).
+- DNA-Angaben betreffen immer auch Verwandte, auch solche, die nie einen Test gemacht haben. Tragen Sie den Test
+  oder den Treffer einer lebenden Person nur mit deren Zustimmung ein.
+- Vorerst empfohlen: das Modul zuerst an einer Testkopie ausprobieren, DNA-Einträge auf Verwalter oder Mitglieder
+  beschränkt lassen und Besuchern einer öffentlichen Seite nicht zeigen.
+
+Rückmeldungen aus der Praxis, Fehlermeldungen und Hinweise auf Unklares sind als Issue willkommen.
+
 ## Installation
 
 Den Ordner nach `modules_v4/dna4webtrees` kopieren. Das Diagramm erscheint dann im Menü Diagramme. Die

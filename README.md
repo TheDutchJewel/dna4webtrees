@@ -20,6 +20,25 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 The chart is derived from the relationships in the family tree. DNA tests are stored in the tree as ordinary
 GEDCOM 5.5.1 facts. The module has no tables of its own and handles no raw data, markers or segments.
 
+## Status: early version, in testing
+
+This is an early version. It is tested by automated tests and with a demo family tree that has examples for every
+function, including deliberate errors that the module has to find. Experience with real test results from the
+different companies is what it needs next.
+
+DNA information needs more care than the rest of a family tree:
+
+- The module has not been reviewed by a lawyer or a data protection authority. The section on protection below
+  says what the sources say and what remains open. It is not legal advice.
+- Whoever runs a webtrees site decides what is recorded and who sees it, and is responsible for it under the law
+  that applies to them, in the EU the GDPR. Genetic data is specially protected there (Article 9).
+- DNA information always concerns relatives too, including people who never took a test. Record the test or the
+  match of a living person only with their consent.
+- Recommended for now: use the module on a test copy first, keep DNA entries restricted to managers or members,
+  and do not show them to visitors of a public site.
+
+Reports from practice, of errors and of anything that is unclear, are welcome as issues.
+
 ## Installation
 
 Copy the folder to `modules_v4/dna4webtrees`. The chart then appears in the Charts menu. The access level per
