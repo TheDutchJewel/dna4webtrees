@@ -2,23 +2,28 @@
 
 **English** · [Deutsch](README.de.md)
 
-A custom module for [webtrees](https://webtrees.net/) with two functions:
+A custom module for [webtrees](https://webtrees.net/) for DNA in family history:
 
 - a chart that shows, for one individual, the lines along which Y-DNA, mitochondrial DNA and X-DNA are
   inherited: the ancestors the individual can have it from, and the descendants who can have it from them;
 - a tab "DNA" on the page of an individual with their DNA tests and haplogroups, with the relatives who
   according to the tree are on the same Y-DNA or mtDNA line, and with their DNA matches set against the
-  relationship in the tree.
+  relationship in the tree;
+- analyses of the matches: chromosome map, groups of shared matches, segments shared by three, estimate of the
+  degree of relationship, coverage of an ancestor by tested descendants and ancestors supported by DNA;
+- a list "DNA" for the whole tree, a guard for unprotected entries and JSON routes for other programs, such as
+  the apps wtWin, wtTux and wtAnd.
 
 | | |
 |-|-|
-| Version | 0.14.0 |
+| Version | 0.17.0, first published version |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
 
-The chart is derived from the relationships in the family tree. DNA tests are stored in the tree as ordinary
-GEDCOM 5.5.1 facts. The module has no tables of its own and handles no raw data, markers or segments.
+The chart is derived from the relationships in the family tree. DNA tests and matches are stored in the tree as
+ordinary GEDCOM 5.5.1 facts. The module has no database tables of its own and reads no raw data files of the
+testing companies; it works with what is recorded in the tree, tables of segments included.
 
 ## Status: early version, in testing
 
@@ -41,8 +46,10 @@ Reports from practice, of errors and of anything that is unclear, are welcome as
 
 ## Installation
 
-Copy the folder to `modules_v4/dna4webtrees`. The chart then appears in the Charts menu. The access level per
-tree is set in the control panel under Modules > Charts, as for any other chart.
+Download the ZIP file of the [latest version](https://github.com/thobgg/dna4webtrees/releases/latest) and unpack it in the folder `modules_v4` of webtrees, so that
+there is `modules_v4/dna4webtrees/module.php`. The chart appears in the Charts menu, the tab on the page of an
+individual, the list in the Lists menu. The access levels per tree are set in the control panel under Modules, as
+for any other module.
 
 ## Use
 

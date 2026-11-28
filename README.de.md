@@ -2,23 +2,29 @@
 
 [English](README.md) · **Deutsch**
 
-Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
+Ein Zusatzmodul für [webtrees](https://webtrees.net/) für DNA in der Familienforschung:
 
 - ein Diagramm, das für eine Person die Vererbungslinien von Y-DNA, mitochondrialer DNA und X-DNA zeigt: die
   Vorfahren, von denen die Person sie haben kann, und die Nachkommen, die sie von ihr haben können;
 - ein Reiter "DNA" auf der Personenseite mit den DNA-Tests und Haplogruppen der Person, mit den Verwandten, die
   nach dem Baum auf derselben Y-DNA- oder mtDNA-Linie liegen, und mit ihren DNA-Treffern neben der Verwandtschaft
-  aus dem Baum.
+  aus dem Baum;
+- Auswertungen der Treffer: Chromosomen-Karte, Gruppen gemeinsamer Treffer, von dreien geteilte Segmente,
+  Einschätzung des Verwandtschaftsgrads, Abdeckung eines Vorfahren durch getestete Nachkommen und durch DNA
+  gestützte Vorfahren;
+- eine Liste "DNA" für den ganzen Baum, einen Wächter für ungeschützte Einträge und JSON-Routen für andere
+  Programme, etwa die Apps wtWin, wtTux und wtAnd.
 
 | | |
 |-|-|
-| Version | 0.14.0 |
+| Version | 0.17.0, erste veröffentlichte Fassung |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
 
-Das Diagramm wird aus den Verwandtschaften im Stammbaum abgeleitet. DNA-Tests stehen als gewöhnliche Einträge
-nach GEDCOM 5.5.1 im Baum. Das Modul hat keine eigenen Tabellen und verarbeitet keine Rohdaten, Marker oder Segmente.
+Das Diagramm wird aus den Verwandtschaften im Stammbaum abgeleitet. DNA-Tests und Treffer stehen als gewöhnliche
+Einträge nach GEDCOM 5.5.1 im Baum. Das Modul hat keine eigenen Tabellen in der Datenbank und liest keine
+Rohdaten-Dateien der Testanbieter; es arbeitet mit dem, was im Baum eingetragen ist, auch mit Segmenttabellen.
 
 ## Stand: frühe Fassung, in der Erprobung
 
@@ -42,8 +48,10 @@ Rückmeldungen aus der Praxis, Fehlermeldungen und Hinweise auf Unklares sind al
 
 ## Installation
 
-Den Ordner nach `modules_v4/dna4webtrees` kopieren. Das Diagramm erscheint dann im Menü Diagramme. Die
-Zugriffsstufe je Baum wird in der Verwaltung unter Module > Diagramme eingestellt wie bei jedem anderen Diagramm.
+Die ZIP-Datei der [neuesten Fassung](https://github.com/thobgg/dna4webtrees/releases/latest) herunterladen und im Ordner `modules_v4` von webtrees entpacken.
+Danach liegt dort `modules_v4/dna4webtrees/module.php`. Das Diagramm erscheint im Menü Diagramme, der Reiter auf der
+Personenseite, die Liste im Menü Listen. Die Zugriffsstufen je Baum werden in der Verwaltung unter Module
+eingestellt wie bei jedem anderen Modul.
 
 ## Bedienung
 
