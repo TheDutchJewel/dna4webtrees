@@ -2,19 +2,22 @@
 
 [English](README.md) · **Deutsch**
 
-Ein Zusatzmodul für [webtrees](https://webtrees.net/). Es ergänzt ein Diagramm, das für eine Person die
-Vererbungslinien von Y-DNA, mitochondrialer DNA und X-DNA zeigt: die Vorfahren, von denen die Person sie haben
-kann, und die Nachkommen, die sie von der Person haben können.
+Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
+
+- ein Diagramm, das für eine Person die Vererbungslinien von Y-DNA, mitochondrialer DNA und X-DNA zeigt: die
+  Vorfahren, von denen die Person sie haben kann, und die Nachkommen, die sie von ihr haben können;
+- ein Reiter "DNA" auf der Personenseite mit den DNA-Tests und Haplogruppen der Person und mit den Verwandten,
+  die nach dem Baum auf derselben Y-DNA- oder mtDNA-Linie liegen.
 
 | | |
 |-|-|
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
 
-Das Diagramm wird aus den Verwandtschaften im Stammbaum abgeleitet. Das Modul speichert nichts und liest keine
-Daten aus DNA-Tests.
+Das Diagramm wird aus den Verwandtschaften im Stammbaum abgeleitet. DNA-Tests stehen als gewöhnliche Einträge
+nach GEDCOM 5.5.1 im Baum. Das Modul hat keine eigenen Tabellen und verarbeitet keine Rohdaten, Marker oder Segmente.
 
 ## Installation
 
@@ -55,9 +58,64 @@ Einzelheiten:
   der Anteil eines Vorfahren kann null sein.
 - Eine falsch eingetragene Abstammung kann das Diagramm nicht erkennen.
 
+## DNA-Tests
+
+Der Reiter "DNA" zeigt, was für die Person eingetragen ist. Bearbeiter finden dort die Schaltfläche "DNA-Test
+eintragen". Das Formular schreibt:
+
+```
+1 EVEN Y-DNA
+2 TYPE DNA Test
+2 DATE MAR 2022
+2 AGNC FamilyTreeDNA
+2 NOTE Big Y-700
+2 RESN confidential
+1 FACT R-U106
+2 TYPE Y-DNA Haplogroup
+2 DATE MAR 2022
+2 AGNC FamilyTreeDNA
+2 RESN confidential
+```
+
+Der Wert von `EVEN` ist die Testart (Autosomal, Y-DNA, mtDNA), `AGNC` der Anbieter. Eine Haplogruppe wird nur für
+Y-DNA und mtDNA geschrieben, mit `TYPE Y-DNA Haplogroup` oder `TYPE mtDNA Haplogroup`. Ändern und Löschen geht über
+die normale Bearbeitung von webtrees; die Einträge stehen auch im Reiter der Tatsachen.
+
+GEDCOM kennt keine Struktur für DNA. Das Modul liest auch die Schreibweisen, die schon in Gebrauch sind, und zeigt
+sie unverändert: `FACT` mit `TYPE` Y-DNA, mtDNA, Mitochondrial oder Autosomal, Einträge, deren Typ oder Wert DNA
+nennt, und `_DNA`.
+
+Haplogruppen werden nicht geprüft und nicht berechnet. Y-DNA bitte in der Kurzform mit dem SNP schreiben, zum
+Beispiel R-U106; die Langform (R1b1a...) ändert sich mit dem Baum. Die Namen von mtDNA-Haplogruppen hängen vom Baum
+und seiner Fassung ab, deshalb das Datum des Ergebnisses angeben.
+
+"Dieselbe Linie" nennt andere Personen mit einem Eintrag, die nach dem Baum dieselbe Y-DNA- oder mtDNA-Linie haben.
+Beginnen Haplogruppen einer Linie mit verschiedenen Buchstaben, weist der Reiter darauf hin. Das kann an einer
+falschen Verwandtschaft oder einem falschen Eintrag liegen oder an unterschiedlich genauen Ergebnissen.
+
+### Schutz der DNA-Einträge
+
+DNA-Angaben sind sensibel und sagen auch etwas über Verwandte aus. Das Modul schützt sie mit dem
+Beschränkungsvermerk von GEDCOM (`RESN`) an jedem Eintrag, weil webtrees ihn überall anwendet: im Reiter der
+Tatsachen, im Export mit Datenschutz und für andere Module. Er wirkt weiter, wenn dieses Modul entfernt wird.
+
+- Jeder Eintrag aus dem Formular hat eine Beschränkung: bei einer lebenden Person `confidential` (Verwalter des
+  Baums), sonst `privacy` (Mitglieder). Der Bearbeiter kann eine andere Stufe wählen.
+- Einträge aus einem Import oder aus der normalen Bearbeitung haben keine Beschränkung. Verwalter sehen dazu einen
+  Hinweis im Reiter, und die Verwaltung (Module > DNA) nennt die Zahl je Baum. Eine Seite listet diese Einträge und
+  setzt die Beschränkung nach Bestätigung. Ohne Bestätigung wird nichts geändert, und eine vorhandene Beschränkung
+  wird nie ersetzt.
+- Ein DNA-Treffer, der über eine verbundene Person eingetragen ist (`ASSO` mit `RELA DNA`), wird gezählt, aber nicht
+  geändert, weil GEDCOM 5.5.1 unter `ASSO` keine Beschränkung kennt.
+
+Ob eine Haplogruppe oder die bloße Tatsache eines Tests "genetische Daten" nach Art. 9 DSGVO sind, hat keine
+Behörde und kein Gericht entschieden, soweit wir es finden konnten. Die Veröffentlichung auf einer öffentlichen
+Webseite fällt nicht unter die Haushaltsausnahme (EuGH, C-101/01 Lindqvist). Der Betreiber einer Seite bleibt für
+das verantwortlich, was sie zeigt. Dieses Modul ist keine Rechtsberatung.
+
 ## Datenschutz
 
-Das Modul zeigt nur Verwandtschaften, die webtrees dem jeweiligen Benutzer zeigt. Es nutzt dieselben Funktionen
+Das Diagramm zeigt nur Verwandtschaften, die webtrees dem jeweiligen Benutzer zeigt. Es nutzt dieselben Funktionen
 wie die Diagramme von webtrees. Lebende Personen bleiben nach den Datenschutz-Einstellungen des Baums verborgen.
 
 Ob eine Linie durch eine private Person weiterläuft, hängt an der Baum-Einstellung "Vertrauliche Beziehungen
@@ -90,4 +148,5 @@ composer test
 ```
 
 Die Regeln liegen in `src/Inheritance/` und hängen nicht von webtrees ab. Die Tests prüfen sie an einem
-lückenlosen Stammbaum, auch die Fibonacci-Zahlen der X-Vorfahren.
+lückenlosen Stammbaum, auch die Fibonacci-Zahlen der X-Vorfahren. `src/Dna/Classifier.php` nennt die
+Schreibweisen von DNA-Einträgen, die das Modul erkennt.

@@ -245,6 +245,32 @@ final class LinesTest extends TestCase
         self::assertSame(['D', 'DD', 'DDS', 'DS', 'DSD', 'S', 'SD', 'SDS'], $this->ids($lines->descendants('GM', Lines::X, 5)));
     }
 
+    public function testEarliestAncestorTellsWhoIsOnTheSameLine(): void
+    {
+        $lines = new Lines($this->family());
+
+        // GF, his son S and his grandson SS are on one Y line. DS has the Y line of his father DH.
+        self::assertSame('GF', $lines->earliestAncestor('SS', Lines::Y));
+        self::assertSame('GF', $lines->earliestAncestor('GF', Lines::Y));
+        self::assertSame('DH', $lines->earliestAncestor('DS', Lines::Y));
+        self::assertNull($lines->earliestAncestor('SD', Lines::Y));
+
+        // GM and all children of her daughters are on one mt line. SS has the mt line of his mother SW.
+        self::assertSame('GM', $lines->earliestAncestor('DDS', Lines::MT));
+        self::assertSame('GM', $lines->earliestAncestor('S', Lines::MT));
+        self::assertSame('SW', $lines->earliestAncestor('SS', Lines::MT));
+
+        self::assertNull($lines->earliestAncestor('GM', Lines::X));
+    }
+
+    public function testEarliestAncestorStopsAtNonBiologicalParents(): void
+    {
+        $pedigree = $this->family();
+        $pedigree->nonBiological('S');
+
+        self::assertSame('S', (new Lines($pedigree))->earliestAncestor('SS', Lines::Y));
+    }
+
     public function testDescendantGenerationsLimitTheDepth(): void
     {
         $lines = new Lines($this->family());

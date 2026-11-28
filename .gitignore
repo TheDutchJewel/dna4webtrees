@@ -2,7 +2,7 @@
 /composer.lock
 /.phpunit.cache/
 /STARTAUFTRAG.md
-/KONZEPT-STUFE1.md
+/KONZEPT-STUFE*.md
 /NOTIZEN.md
 *.bak
 *.tmp

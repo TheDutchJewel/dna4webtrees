@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var Individual           $individual
+ * @var list<string>         $providers
+ * @var string               $restriction
+ * @var array<string,string> $restrictions
+ * @var array<string,string> $test_types
+ * @var string               $title
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p class="alert alert-warning">
+    <?= I18N::translate('DNA information is sensitive and also says something about relatives. Enter the test of a living person only with their consent.') ?>
+    <?= I18N::translate('New entries are restricted: for a living individual to the managers of the tree, otherwise to its members. You can change this below.') ?>
+</p>
+
+<form method="post" class="wt-page-options wt-page-options-dna4webtrees">
+    <div class="row mb-3">
+        <div class="col-sm-3 col-form-label wt-page-options-label"><?= I18N::translate('Individual') ?></div>
+        <div class="col-sm-9 wt-page-options-value">
+            <a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a>
+        </div>
+    </div>
+
+    <fieldset class="row mb-3">
+        <legend class="col-form-label col-sm-3 wt-page-options-label"><?= I18N::translate('Test') ?></legend>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/radios-inline', ['name' => 'test_type', 'options' => $test_types, 'selected' => array_key_first($test_types)]) ?>
+        </div>
+    </fieldset>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="provider"><?= I18N::translate('Provider') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <select class="form-select" id="provider" name="provider">
+                <option value=""><?= I18N::translate('other') ?></option>
+                <?php foreach ($providers as $provider) : ?>
+                    <option value="<?= e($provider) ?>"><?= e($provider) ?></option>
+                <?php endforeach ?>
+            </select>
+            <input class="form-control mt-1" type="text" name="provider_other" maxlength="120" aria-label="<?= I18N::translate('Other provider') ?>" placeholder="<?= I18N::translate('Other provider') ?>">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="date"><?= I18N::translate('Date') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="form-control" type="text" id="date" name="date" maxlength="35" placeholder="2024">
+            <div class="form-text"><?= I18N::translate('Date of the result, for example 2024 or MAR 2024. Haplogroup names change over time.') ?></div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="haplogroup"><?= I18N::translate('Haplogroup') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="form-control" type="text" id="haplogroup" name="haplogroup" maxlength="60">
+            <div class="form-text"><?= I18N::translate('Only for Y-DNA and mtDNA. Y-DNA in the short form with the SNP, for example R-U106. mtDNA for example H1a1.') ?></div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="note"><?= I18N::translate('Note') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <textarea class="form-control" id="note" name="note" rows="3"></textarea>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="restriction"><?= I18N::translate('Visibility') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <select class="form-select" id="restriction" name="restriction">
+                <?php foreach ($restrictions as $value => $label) : ?>
+                    <option value="<?= e($value) ?>" <?= $value === $restriction ? 'selected' : '' ?>><?= e($label) ?></option>
+                <?php endforeach ?>
+            </select>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-sm-3 wt-page-options-label"></div>
+        <div class="col-sm-9 wt-page-options-value">
+            <button class="btn btn-primary" type="submit"><?= I18N::translate('save') ?></button>
+            <a class="btn btn-link" href="<?= e($individual->url()) ?>"><?= I18N::translate('cancel') ?></a>
+        </div>
+    </div>
+
+    <?= csrf_field() ?>
+</form>

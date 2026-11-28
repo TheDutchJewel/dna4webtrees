@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Dna\Classifier;
+use Dna4Webtrees\Dna\DnaEntry;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var string         $add_url
+ * @var bool           $can_edit
+ * @var string         $chart_url
+ * @var string         $guard_url
+ * @var Individual     $individual
+ * @var bool           $is_manager
+ * @var list<DnaEntry> $own
+ * @var list<DnaEntry> $same_mt
+ * @var list<DnaEntry> $same_y
+ * @var int            $unprotected
+ */
+
+$kinds = [
+    Classifier::TEST          => I18N::translate('DNA test'),
+    Classifier::Y_HAPLOGROUP  => I18N::translate('Y-DNA haplogroup'),
+    Classifier::MT_HAPLOGROUP => I18N::translate('mtDNA haplogroup'),
+    Classifier::Y_OTHER       => I18N::translate('Y-DNA'),
+    Classifier::MT_OTHER      => I18N::translate('mtDNA'),
+    Classifier::AUTOSOMAL     => I18N::translate('Autosomal DNA'),
+    Classifier::OTHER         => I18N::translate('DNA'),
+];
+
+$restrictions = [
+    'confidential' => I18N::translate('Show to managers'),
+    'privacy'      => I18N::translate('Show to members'),
+    'none'         => I18N::translate('Show to visitors'),
+];
+
+// Different first letters on one line: a wrong link in the tree, a wrong entry, or results of different depth.
+$letters = static function (array $entries): array {
+    $letters = [];
+
+    foreach ($entries as $entry) {
+        $letter = Classifier::haplogroupLetter($entry->value());
+
+        if ($letter !== null) {
+            $letters[$letter] = $letter;
+        }
+    }
+
+    return array_values($letters);
+};
+
+$own_y  = array_values(array_filter($own, static fn (DnaEntry $entry): bool => $entry->isOnYLine()));
+$own_mt = array_values(array_filter($own, static fn (DnaEntry $entry): bool => $entry->isOnMtLine()));
+
+$lines = [
+    [I18N::translate('Same Y-DNA line'), $same_y, $letters([...$own_y, ...$same_y])],
+    [I18N::translate('Same mtDNA line'), $same_mt, $letters([...$own_mt, ...$same_mt])],
+];
+
+?>
+
+<div class="wt-tab-dna4webtrees py-4">
+    <?php if ($is_manager && $unprotected > 0) : ?>
+        <p class="alert alert-warning">
+            <?= I18N::translate('This tree has DNA entries without a restriction: %s. Everybody who can see the individual can see them.', I18N::number($unprotected)) ?>
+            <a href="<?= e($guard_url) ?>"><?= I18N::translate('Check the entries') ?></a>
+        </p>
+    <?php endif ?>
+
+    <?php if ($own === []) : ?>
+        <p><?= I18N::translate('No DNA information is recorded for this individual.') ?></p>
+    <?php else : ?>
+        <table class="table table-sm wt-facts-table">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Entry') ?></th>
+                    <th><?= I18N::translate('Value') ?></th>
+                    <th><?= I18N::translate('Provider') ?></th>
+                    <th><?= I18N::translate('Date') ?></th>
+                    <?php if ($can_edit) : ?>
+                        <th><?= I18N::translate('Visibility') ?></th>
+                    <?php endif ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($own as $entry) : ?>
+                    <tr>
+                        <td>
+                            <?= e($kinds[$entry->kind] ?? '') ?>
+                            <?php if ($entry->kind === Classifier::OTHER && $entry->type() !== '') : ?>
+                                <span class="text-muted">(<?= e($entry->type()) ?>)</span>
+                            <?php endif ?>
+                        </td>
+                        <td><?= e($entry->value()) ?></td>
+                        <td><?= e($entry->provider()) ?></td>
+                        <td><?= $entry->fact->date()->display() ?></td>
+                        <?php if ($can_edit) : ?>
+                            <td>
+                                <?php if ($entry->hasRestriction()) : ?>
+                                    <?= e($restrictions[$entry->restriction()] ?? $entry->restriction()) ?>
+                                <?php else : ?>
+                                    <span class="text-danger"><?= I18N::translate('No restriction') ?></span>
+                                <?php endif ?>
+                            </td>
+                        <?php endif ?>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    <?php endif ?>
+
+    <?php foreach ($lines as [$heading, $entries, $line_letters]) : ?>
+        <?php if ($entries !== []) : ?>
+            <h3 class="h5 mt-4"><?= $heading ?></h3>
+            <p class="small text-muted">
+                <?= I18N::translate('According to the family tree these individuals are on the same line and should have the same haplogroup. This is derived from the tree, it is not a test result.') ?>
+            </p>
+            <?php if (count($line_letters) > 1) : ?>
+                <p class="alert alert-warning">
+                    <?= I18N::translate('The haplogroups on this line begin with different letters (%s). This can point to a wrong relationship in the tree or a wrong entry, or the results differ in depth.', e(implode(', ', $line_letters))) ?>
+                </p>
+            <?php endif ?>
+            <table class="table table-sm wt-facts-table">
+                <tbody>
+                    <?php foreach ($entries as $entry) : ?>
+                        <tr>
+                            <td><a href="<?= e($entry->individual->url()) ?>"><?= $entry->individual->fullName() ?></a></td>
+                            <td><?= e($kinds[$entry->kind] ?? '') ?></td>
+                            <td><?= e($entry->value()) ?></td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        <?php endif ?>
+    <?php endforeach ?>
+
+    <p class="mt-4">
+        <a href="<?= e($chart_url) ?>"><?= I18N::translate('DNA inheritance lines') ?></a>
+        <?php if ($can_edit) : ?>
+            <a class="btn btn-primary ms-3" href="<?= e($add_url) ?>"><?= I18N::translate('Add a DNA test') ?></a>
+        <?php endif ?>
+    </p>
+</div>

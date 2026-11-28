@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var string                                                                 $title
+ * @var list<array{tree:Tree,fixable:int,matches:int,guard_url:string}> $trees
+ */
+
+?>
+
+<h1><?= $title ?></h1>
+
+<p>
+    <?= I18N::translate('DNA entries are protected by a restriction at the entry itself. The module adds it to every entry it creates. Entries that come from an import or from the normal editing have none until it is added here.') ?>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th><?= I18N::translate('Family tree') ?></th>
+            <th><?= I18N::translate('DNA entries without a restriction') ?></th>
+            <th><?= I18N::translate('DNA matches recorded as an association') ?></th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach ($trees as $row) : ?>
+            <tr>
+                <td><?= e($row['tree']->title()) ?></td>
+                <td>
+                    <?= I18N::number($row['fixable']) ?>
+                    <?php if ($row['fixable'] > 0) : ?>
+                        <a class="ms-2" href="<?= e($row['guard_url']) ?>"><?= I18N::translate('Check the entries') ?></a>
+                    <?php endif ?>
+                </td>
+                <td><?= I18N::number($row['matches']) ?></td>
+            </tr>
+        <?php endforeach ?>
+    </tbody>
+</table>

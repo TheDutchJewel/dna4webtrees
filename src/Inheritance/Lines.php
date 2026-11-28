@@ -135,6 +135,36 @@ final class Lines
     }
 
     /**
+     * The earliest known ancestor on the Y line or the mt line.
+     * Two individuals have the same Y-DNA or mtDNA line exactly when this is the same person for both.
+     *
+     * For the Y line the individual must be a man; a woman is not on a Y line and the result is null.
+     * An individual without recorded parents on the line is their own earliest ancestor.
+     */
+    public function earliestAncestor(string $id, string $line): string|null
+    {
+        if ($line === self::X || ($line === self::Y && $this->pedigree->sex($id) !== Pedigree::MALE)) {
+            return null;
+        }
+
+        $seen = [];
+
+        while (!isset($seen[$id])) {
+            $seen[$id] = true;
+            $parents   = $this->pedigree->parents($id);
+            $parent    = $line === self::Y ? $parents->father : $parents->mother;
+
+            if ($parents->nonBiological || $parent === null) {
+                break;
+            }
+
+            $id = $parent;
+        }
+
+        return $id;
+    }
+
+    /**
      * How many ancestors a complete tree has on this line in a given generation.
      * For X this is a Fibonacci series: 1, 2, 3, 5 … for a man and 2, 3, 5, 8 … for a woman,
      * counted from the parents.
