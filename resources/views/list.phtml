@@ -1,0 +1,216 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Dna\Classifier;
+use Dna4Webtrees\Dna\DnaEntry;
+use Dna4Webtrees\Dna\MatchView;
+use Dna4Webtrees\Dna\SharedCm;
+use Dna4Webtrees\Inheritance\Lines;
+use Dna4Webtrees\RelationshipLabel;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var list<DnaEntry>                                                                    $entries
+ * @var string                                                                            $guard_url
+ * @var bool                                                                              $is_manager
+ * @var array<string,list<array{ancestor:Individual|null,entries:list<DnaEntry>}>> $lines
+ * @var list<MatchView>                                                                   $matches
+ * @var Closure(Individual,Individual):string                                             $relationship_url
+ * @var string                                                                            $title
+ * @var int                                                                               $unprotected
+ */
+
+$kinds = [
+    Classifier::TEST          => I18N::translate('DNA test'),
+    Classifier::Y_HAPLOGROUP  => I18N::translate('Y-DNA haplogroup'),
+    Classifier::MT_HAPLOGROUP => I18N::translate('mtDNA haplogroup'),
+    Classifier::Y_OTHER       => I18N::translate('Y-DNA'),
+    Classifier::MT_OTHER      => I18N::translate('mtDNA'),
+    Classifier::AUTOSOMAL     => I18N::translate('Autosomal DNA'),
+    Classifier::OTHER         => I18N::translate('DNA'),
+];
+
+$restrictions = [
+    'confidential' => I18N::translate('Show to managers'),
+    'privacy'      => I18N::translate('Show to members'),
+    'none'         => I18N::translate('Show to visitors'),
+];
+
+$headings = [
+    Lines::Y  => I18N::translate('Y-DNA lines with an entry'),
+    Lines::MT => I18N::translate('mtDNA lines with an entry'),
+];
+
+$name = static fn (Individual $individual): string => '<a href="' . e($individual->url()) . '">' . $individual->fullName() . '</a>';
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p class="small text-muted">
+    <?= I18N::translate('This list shows only what you are allowed to see. The lines and relationships are derived from the family tree; they are not test results.') ?>
+</p>
+
+<?php if ($is_manager && $unprotected > 0) : ?>
+    <p class="alert alert-warning">
+        <?= I18N::translate('This tree has DNA entries without a restriction: %s. Everybody who can see the individual can see them.', I18N::number($unprotected)) ?>
+        <a href="<?= e($guard_url) ?>"><?= I18N::translate('Check the entries') ?></a>
+    </p>
+<?php endif ?>
+
+<?php if ($entries === [] && $matches === []) : ?>
+    <p><?= I18N::translate('No DNA information is visible to you in this tree.') ?></p>
+<?php endif ?>
+
+<?php foreach ($headings as $line => $heading) : ?>
+    <?php if (($lines[$line] ?? []) !== []) : ?>
+        <h3 class="h5 mt-4"><?= $heading ?></h3>
+        <table class="table table-sm wt-facts-table">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Earliest known ancestor') ?></th>
+                    <th><?= I18N::translate('Individuals with an entry') ?></th>
+                    <th><?= I18N::translate('Note') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($lines[$line] as $group) : ?>
+                    <?php
+                    $letters = [];
+                    foreach ($group['entries'] as $entry) {
+                        $letter = Classifier::haplogroupLetter($entry->value());
+                        if ($letter !== null) {
+                            $letters[$letter] = $letter;
+                        }
+                    }
+                    ?>
+                    <tr>
+                        <td>
+                            <?php if ($group['ancestor'] === null) : ?>
+                                <?= I18N::translate('not on such a line') ?>
+                            <?php elseif ($group['ancestor']->canShowName()) : ?>
+                                <?= $name($group['ancestor']) ?>
+                            <?php else : ?>
+                                <?= I18N::translate('Private') ?>
+                            <?php endif ?>
+                        </td>
+                        <td>
+                            <?php foreach ($group['entries'] as $entry) : ?>
+                                <div><?= $name($entry->individual) ?>: <?= e($entry->value()) ?></div>
+                            <?php endforeach ?>
+                        </td>
+                        <td>
+                            <?php if ($group['ancestor'] === null) : ?>
+                                <span class="text-danger"><?= I18N::translate('Only men have a Y chromosome. Check the entry.') ?></span>
+                            <?php elseif (count($letters) > 1) : ?>
+                                <span class="text-danger"><?= I18N::translate('The haplogroups on this line begin with different letters (%s). This can point to a wrong relationship in the tree or a wrong entry, or the results differ in depth.', e(implode(', ', $letters))) ?></span>
+                            <?php endif ?>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    <?php endif ?>
+<?php endforeach ?>
+
+<?php if ($matches !== []) : ?>
+    <h3 class="h5 mt-4"><?= I18N::translate('DNA matches') ?></h3>
+    <table class="table table-sm wt-facts-table">
+        <thead>
+            <tr>
+                <th><?= I18N::translate('Individual') ?></th>
+                <th><?= I18N::translate('Match') ?></th>
+                <th><?= I18N::translate('Shared DNA') ?></th>
+                <th><?= I18N::translate('Relationship in the tree') ?></th>
+                <th><?= I18N::translate('Note') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($matches as $match) : ?>
+                <?php $code = $match->kinship?->code() ?>
+                <?php $range = $code === null ? null : SharedCm::range($code) ?>
+                <tr>
+                    <td><?= $name($match->entry->individual) ?></td>
+                    <td>
+                        <?php if ($match->other !== null) : ?>
+                            <?= $name($match->other) ?>
+                        <?php elseif ($match->data->xref !== null) : ?>
+                            <?= I18N::translate('Private') ?>
+                        <?php else : ?>
+                            <?= e($match->data->name) ?> <span class="small text-muted">(<?= I18N::translate('not in the tree') ?>)</span>
+                        <?php endif ?>
+                    </td>
+                    <td>
+                        <?= $match->data->cm !== null ? I18N::translate('%s cM', I18N::number($match->data->cm, 1)) : e($match->entry->value()) ?>
+                    </td>
+                    <td>
+                        <?php if ($match->kinship !== null && $match->other !== null) : ?>
+                            <?php $url = $relationship_url($match->entry->individual, $match->other) ?>
+                            <?php $label = $code === null ? I18N::translate('Direct line') : RelationshipLabel::of($code) ?>
+                            <?= $url !== '' ? '<a href="' . e($url) . '">' . e($label) . '</a>' : e($label) ?>
+                            <?php if ($range !== null && !$match->kinship->multiple) : ?>
+                                <div class="small text-muted"><?= I18N::translate('Usual: %1$s cM (%2$s to %3$s)', I18N::number($range['average']), I18N::number($range['minimum']), I18N::number($range['maximum'])) ?></div>
+                            <?php endif ?>
+                        <?php elseif ($match->other !== null) : ?>
+                            <?= I18N::translate('No common ancestor in the tree.') ?>
+                        <?php endif ?>
+                    </td>
+                    <td>
+                        <?php if ($match->kinship !== null && !$match->kinship->multiple && $code !== null && $match->data->cm !== null && SharedCm::isWithinRange($code, $match->data->cm) === false) : ?>
+                            <div class="text-danger"><?= I18N::translate('The recorded value is outside this range. Check the relationship in the tree and the entry.') ?></div>
+                        <?php endif ?>
+                        <?php if (($match->data->onX ?? 0) > 0 && $match->commonX === []) : ?>
+                            <div class="text-danger"><?= I18N::translate('Recorded segments on the X chromosome: %s', I18N::number($match->data->onX)) ?> <?= I18N::translate('The tree shows no common X ancestor. Check the relationship.') ?></div>
+                        <?php endif ?>
+                        <?php if ($is_manager && !$match->entry->hasRestriction()) : ?>
+                            <div class="text-danger"><?= I18N::translate('No restriction') ?></div>
+                        <?php endif ?>
+                    </td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+    <p class="small text-muted">
+        <?= I18N::translate('The relationship is derived from the tree. The usual amounts are from the Shared cM Project 4.0 by Blaine T. Bettinger (CC BY 4.0). They are reported by test-takers and are a hint, not proof.') ?>
+    </p>
+<?php endif ?>
+
+<?php if ($entries !== []) : ?>
+    <h3 class="h5 mt-4"><?= I18N::translate('Tests and haplogroups') ?></h3>
+    <table class="table table-sm wt-facts-table">
+        <thead>
+            <tr>
+                <th><?= I18N::translate('Individual') ?></th>
+                <th><?= I18N::translate('Entry') ?></th>
+                <th><?= I18N::translate('Value') ?></th>
+                <th><?= I18N::translate('Provider') ?></th>
+                <th><?= I18N::translate('Date') ?></th>
+                <?php if ($is_manager) : ?>
+                    <th><?= I18N::translate('Visibility') ?></th>
+                <?php endif ?>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($entries as $entry) : ?>
+                <tr>
+                    <td><?= $name($entry->individual) ?></td>
+                    <td><?= e($kinds[$entry->kind] ?? '') ?></td>
+                    <td><?= e($entry->value()) ?></td>
+                    <td><?= e($entry->provider()) ?></td>
+                    <td><?= $entry->fact->date()->display() ?></td>
+                    <?php if ($is_manager) : ?>
+                        <td>
+                            <?php if ($entry->hasRestriction()) : ?>
+                                <?= e($restrictions[$entry->restriction()] ?? $entry->restriction()) ?>
+                            <?php else : ?>
+                                <span class="text-danger"><?= I18N::translate('No restriction') ?></span>
+                            <?php endif ?>
+                        </td>
+                    <?php endif ?>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+<?php endif ?>

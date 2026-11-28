@@ -24,6 +24,8 @@ use Fisharebest\Webtrees\Module\ModuleConfigInterface;
 use Fisharebest\Webtrees\Module\ModuleConfigTrait;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomTrait;
+use Fisharebest\Webtrees\Module\ModuleListInterface;
+use Fisharebest\Webtrees\Module\ModuleListTrait;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Fisharebest\Webtrees\Module\ModuleTabTrait;
 use Fisharebest\Webtrees\Module\RelationshipsChartModule;
@@ -45,14 +47,16 @@ class Dna4WebtreesModule extends AbstractModule implements
     ModuleCustomInterface,
     ModuleChartInterface,
     ModuleTabInterface,
+    ModuleListInterface,
     ModuleConfigInterface
 {
     use ModuleCustomTrait;
     use ModuleChartTrait;
     use ModuleTabTrait;
+    use ModuleListTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.4.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -199,6 +203,66 @@ class Dna4WebtreesModule extends AbstractModule implements
             'same_y'      => $reader->entriesOnSameLine($individual, Lines::Y),
             'same_mt'     => $reader->entriesOnSameLine($individual, Lines::MT),
             'unprotected' => $is_manager ? count($reader->unprotectedEntries()) : 0,
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // List: all DNA entries of a tree
+    // ------------------------------------------------------------------
+
+    public function listTitle(): string
+    {
+        return I18N::translate('DNA');
+    }
+
+    public function listMenuClass(): string
+    {
+        return 'menu-list-indi';
+    }
+
+    public function listIsEmpty(Tree $tree): bool
+    {
+        return !(new DnaReader($tree))->treeHasDna();
+    }
+
+    public function getListAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        Auth::checkComponentAccess($this, ModuleListInterface::class, $tree, $user);
+
+        $reader   = new DnaReader($tree);
+        $pedigree = new WebtreesPedigree($tree);
+
+        $entries = array_values(array_filter(
+            $reader->allEntries(),
+            static fn (DnaEntry $entry): bool => $entry->kind !== Classifier::MATCH
+        ));
+
+        $lines = [];
+
+        foreach ([Lines::Y, Lines::MT] as $line) {
+            foreach ($reader->entriesByLine($line) as $xref => $group) {
+                $lines[$line][] = [
+                    'ancestor' => $xref === '' ? null : $pedigree->individual((string) $xref),
+                    'entries'  => $group,
+                ];
+            }
+        }
+
+        $is_manager = Auth::isManager($tree, $user);
+
+        return $this->viewResponse($this->name() . '::list', [
+            'entries'          => $entries,
+            'guard_url'        => $this->actionUrl('Guard', $tree),
+            'is_manager'       => $is_manager,
+            'lines'            => $lines,
+            'matches'          => $reader->allMatches(),
+            'relationship_url' => fn (Individual $first, Individual $second): string => $this->relationshipUrl($first, $second),
+            'title'            => I18N::translate('DNA') . ' — ' . e($tree->title()),
+            'tree'             => $tree,
+            'unprotected'      => $is_manager ? count($reader->unprotectedEntries()) : 0,
         ]);
     }
 

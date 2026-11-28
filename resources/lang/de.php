@@ -217,4 +217,22 @@ return [
         => 'Cousin %1$s. Grades, um %2$s Generationen versetzt',
     'The two are also related more distantly in another way.'
         => 'Die beiden sind außerdem auf einem weiteren Weg entfernter verwandt.',
+    'This list shows only what you are allowed to see. The lines and relationships are derived from the family tree; they are not test results.'
+        => 'Diese Liste zeigt nur, was Sie sehen dürfen. Linien und Verwandtschaften sind aus dem Stammbaum abgeleitet und keine Testergebnisse.',
+    'No DNA information is visible to you in this tree.'
+        => 'In diesem Baum sind für Sie keine DNA-Angaben sichtbar.',
+    'Y-DNA lines with an entry'
+        => 'Y-DNA-Linien mit Eintrag',
+    'mtDNA lines with an entry'
+        => 'mtDNA-Linien mit Eintrag',
+    'Earliest known ancestor'
+        => 'Frühester bekannter Vorfahr',
+    'Individuals with an entry'
+        => 'Personen mit Eintrag',
+    'not on such a line'
+        => 'auf keiner solchen Linie',
+    'Only men have a Y chromosome. Check the entry.'
+        => 'Nur Männer haben ein Y-Chromosom. Prüfen Sie den Eintrag.',
+    'Tests and haplogroups'
+        => 'Tests und Haplogruppen',
 ];

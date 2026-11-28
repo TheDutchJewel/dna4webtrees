@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- List "DNA" for a tree: lines with an entry, all matches, all tests and haplogroups, with notes on contradictions.
+
 ## 0.3.0 (unreleased)
 
 - DNA matches on the tab: shared cM, segments and longest segment, set against the relationship in the tree,

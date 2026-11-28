@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.3.0 |
+| Version | 0.4.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -135,6 +135,18 @@ for pedigree collapse or endogamy, and are a hint, not proof.
 
 "Who could take a test?" lists the living individuals on the Y-DNA and mtDNA line of an individual, as far as
 the user may see them, and marks those who have an entry for the line.
+
+## Overview of a tree
+
+Lists > DNA shows everything the user may see in one tree:
+
+- the Y-DNA and mtDNA lines that have an entry, each with its earliest known ancestor and the individuals with an
+  entry, and a note if haplogroups on one line begin with different letters or if Y-DNA is recorded for a woman;
+- all matches with the relationship in the tree, and notes where the recorded amount is outside the usual range
+  or a segment on the X chromosome is recorded without a common X ancestor;
+- all tests and haplogroups; managers also see the restriction of each entry.
+
+The menu entry appears as soon as the tree has DNA entries.
 
 Not part of the module: analysis of segments, a chromosome browser, clustering, raw data.
 

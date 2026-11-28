@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.3.0 |
+| Version | 0.4.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -137,6 +137,19 @@ berücksichtigen weder Ahnenschwund noch Endogamie und sind ein Hinweis, kein Be
 
 "Wer könnte testen?" nennt die lebenden Personen auf der Y-DNA- und der mtDNA-Linie einer Person, soweit der
 Benutzer sie sehen darf, und kennzeichnet, wer schon einen Eintrag für die Linie hat.
+
+## Übersicht eines Baums
+
+Listen > DNA zeigt alles, was der Benutzer in einem Baum sehen darf:
+
+- die Y-DNA- und mtDNA-Linien mit Eintrag, jeweils mit ihrem frühesten bekannten Vorfahren und den Personen mit
+  Eintrag, und einen Hinweis, wenn Haplogruppen einer Linie mit verschiedenen Buchstaben beginnen oder Y-DNA bei
+  einer Frau eingetragen ist;
+- alle Treffer mit der Verwandtschaft im Baum und Hinweisen, wo der eingetragene Wert außerhalb des üblichen
+  Bereichs liegt oder ein Segment auf dem X-Chromosom ohne gemeinsamen X-Vorfahren eingetragen ist;
+- alle Tests und Haplogruppen; Verwalter sehen zusätzlich die Beschränkung jedes Eintrags.
+
+Der Menüeintrag erscheint, sobald der Baum DNA-Einträge hat.
 
 Nicht Teil des Moduls: Auswertung von Segmenten, Chromosomen-Ansicht, Clustering, Rohdaten.
 

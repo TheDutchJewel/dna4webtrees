@@ -159,6 +159,62 @@ final class DnaReader
     }
 
     /**
+     * All DNA entries of the tree that the current user may see.
+     *
+     * @return list<DnaEntry>
+     */
+    public function allEntries(): array
+    {
+        $entries = [];
+
+        foreach ($this->individualsWithDna() as $individual) {
+            array_push($entries, ...$this->entries($individual));
+        }
+
+        return $entries;
+    }
+
+    /**
+     * All matches of the tree that the current user may see, each one once, at the individual where it is recorded.
+     *
+     * @return list<MatchView>
+     */
+    public function allMatches(): array
+    {
+        $pedigree = new WebtreesPedigree($this->tree);
+        $views    = [];
+
+        foreach ($this->allEntries() as $entry) {
+            if ($entry->kind === Classifier::MATCH) {
+                $data    = MatchData::fromGedcom($this->gedcomWithNote($entry));
+                $views[] = $this->matchView($pedigree, $entry->individual, $entry, $data, $data->xref);
+            }
+        }
+
+        return $views;
+    }
+
+    /**
+     * The entries for Y-DNA or mtDNA, grouped by line. The key is the XREF of the earliest known ancestor
+     * of the line, or an empty string for entries that cannot be on such a line (Y-DNA at a woman).
+     *
+     * @return array<string,list<DnaEntry>>
+     */
+    public function entriesByLine(string $line): array
+    {
+        $rules  = new Lines(new WebtreesPedigree($this->tree));
+        $groups = [];
+
+        foreach ($this->allEntries() as $entry) {
+            if ($line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()) {
+                $groups[$rules->earliestAncestor($entry->individual->xref(), $line) ?? ''][] = $entry;
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
      * The other individual of a match, or null if they are not in the tree.
      */
     public function matchPartner(DnaEntry $entry): Individual|null
