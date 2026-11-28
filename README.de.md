@@ -12,7 +12,7 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) mit zwei Funktionen:
 
 | | |
 |-|-|
-| Version | 0.5.0 |
+| Version | 0.6.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -169,7 +169,23 @@ Listen > DNA zeigt alles, was der Benutzer in einem Baum sehen darf:
 
 Der Menüeintrag erscheint, sobald der Baum DNA-Einträge hat.
 
-Nicht Teil des Moduls: Auswertung von Segmenten, Chromosomen-Ansicht, Clustering, Rohdaten.
+## Chromosomen-Karte
+
+Haben Treffer eine Tabelle gemeinsamer Segmente mit Positionen (die Schreibweise von Gramps), verweist der Reiter
+auf eine Chromosomen-Karte der Person. Sie zeichnet die Chromosomen 1 bis 22 und X mit den gemeinsamen Segmenten.
+
+- Ein Segment hat die Farbe der nächsten gemeinsamen Vorfahren der beiden Personen im Baum. Ohne Handarbeit zeigt
+  das, aus welcher Linie ein Stück DNA stammt, soweit der Baum stimmt. Treffer ohne Verwandtschaft im Baum sind grau.
+- Unter der Karte: Bereiche, in denen sich Segmente verschiedener Treffer überlappen. Aufgeführt werden nur Treffer
+  aus derselben Linie des Baums; die übrigen liegen nach dem Baum auf verschiedenen Kopien des Chromosoms. Eine
+  Überlappung ist ein Hinweis auf einen gemeinsamen Vorfahren, sicher erst, wenn die beiden Treffer dort auch
+  untereinander übereinstimmen.
+- Die Karte wird Besuchern nie gezeigt, gleich was die Beschränkung der Einträge sagt; nötig ist ein Mitglied des
+  Baums. Innerhalb davon sieht jeder nur die Treffer, deren Eintrag er sehen darf.
+- Die Positionen werden so übernommen, wie sie eingetragen sind, für das Referenzgenom GRCh37, das die Testanbieter
+  verwenden. Das Bild entsteht auf dem Server; das Modul braucht dafür kein JavaScript.
+
+Nicht Teil des Moduls: Vergleich von Rohdaten, Clustering, Triangulation über mehrere Kits.
 
 ### Schutz der DNA-Einträge
 

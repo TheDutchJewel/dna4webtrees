@@ -12,7 +12,7 @@ A custom module for [webtrees](https://webtrees.net/) with two functions:
 
 | | |
 |-|-|
-| Version | 0.5.0 |
+| Version | 0.6.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -164,7 +164,23 @@ Lists > DNA shows everything the user may see in one tree:
 
 The menu entry appears as soon as the tree has DNA entries.
 
-Not part of the module: analysis of segments, a chromosome browser, clustering, raw data.
+## Chromosome map
+
+If matches have a table of shared segments with positions (the form of Gramps), the tab links to a chromosome map
+of the individual. It draws the chromosomes 1 to 22 and X with the shared segments.
+
+- A segment has the colour of the nearest common ancestors of the two individuals in the tree. Without any work
+  by hand this shows from which line a stretch of DNA comes, as far as the tree is right. Matches without a
+  relationship in the tree are grey.
+- Below the map: regions where segments of different matches overlap. Only matches from the same line of the tree
+  are listed; according to the tree the others are on different copies of the chromosome. An overlap is a hint at
+  a common ancestor, certain only if the two matches also match each other there.
+- The map is never shown to visitors, whatever the restriction of the entries says; it needs a member of the tree.
+  Within that, each match is shown only to users who may see its entry.
+- Positions are taken as recorded, for the reference genome GRCh37, which the testing companies use. The image is
+  made on the server; the module uses no JavaScript for it.
+
+Not part of the module: comparison of raw data, clustering, triangulation across several kits.
 
 ### Protection of DNA entries
 

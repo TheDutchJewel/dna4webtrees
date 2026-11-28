@@ -39,6 +39,7 @@ final class MatchData
      * @param float|null  $longest  Longest segment in cM
      * @param int|null    $onX      Number of segments on the X chromosome, null if no segment table is recorded
      * @param string      $text     The rest of the note
+     * @param list<array{chromosome:string,start:int,end:int,cm:float}> $positions Segments with a position, if recorded
      */
     private function __construct(
         public readonly string|null $xref,
@@ -48,6 +49,7 @@ final class MatchData
         public readonly float|null $longest,
         public readonly int|null $onX,
         public readonly string $text,
+        public readonly array $positions = [],
     ) {
     }
 
@@ -99,7 +101,7 @@ final class MatchData
             $rest     = [];
         }
 
-        return new self($xref, $name, $cm, $segments, $longest, $on_x, trim(implode("\n", $rest)));
+        return new self($xref, $name, $cm, $segments, $longest, $on_x, trim(implode("\n", $rest)), $table?->rows ?? []);
     }
 
     /**

@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Individual;
  * @var list<MatchView> $matches
  * @var string         $match_url
  * @var string         $testers_url
+ * @var string         $map_url
  * @var Closure(Individual):string $relationship_url
  * @var list<DnaEntry> $same_mt
  * @var list<DnaEntry> $same_y
@@ -289,6 +290,9 @@ $lines = [
     <p class="mt-4">
         <a href="<?= e($chart_url) ?>"><?= I18N::translate('DNA inheritance lines') ?></a>
         <a class="ms-3" href="<?= e($testers_url) ?>"><?= I18N::translate('Who could take a test?') ?></a>
+        <?php if ($map_url !== '' && array_filter($matches, static fn (MatchView $match): bool => $match->data->positions !== []) !== []) : ?>
+            <a class="ms-3" href="<?= e($map_url) ?>"><?= I18N::translate('Chromosome map') ?></a>
+        <?php endif ?>
     </p>
     <?php if ($can_edit) : ?>
         <p>

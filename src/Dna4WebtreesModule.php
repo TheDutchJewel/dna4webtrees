@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees;
 
+use Dna4Webtrees\Dna\ChromosomeMap;
 use Dna4Webtrees\Dna\Classifier;
 use Dna4Webtrees\Dna\DnaEntry;
 use Dna4Webtrees\Dna\DnaReader;
 use Dna4Webtrees\Dna\GedcomWriter;
 use Dna4Webtrees\Dna\MatchData;
+use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\FlashMessages;
@@ -57,7 +59,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleListTrait;
     use ModuleConfigTrait;
 
-    public const VERSION = '0.5.0';
+    public const VERSION = '0.6.0';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -201,6 +203,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'matches'     => $reader->matches($individual),
             'match_url'   => $this->actionUrl('AddMatch', $tree, ['xref' => $individual->xref()]),
             'testers_url' => $this->actionUrl('Testers', $tree, ['xref' => $individual->xref()]),
+            'map_url'     => Auth::isMember($tree) ? $this->actionUrl('Chromosomes', $tree, ['xref' => $individual->xref()]) : '',
             'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
             'same_y'      => $reader->entriesOnSameLine($individual, Lines::Y),
             'same_mt'     => $reader->entriesOnSameLine($individual, Lines::MT),
@@ -396,6 +399,128 @@ class Dna4WebtreesModule extends AbstractModule implements
         $text = str_replace(',', '.', trim($text));
 
         return preg_match('/^\d{1,5}(?:\.\d+)?$/', $text) === 1 ? (float) $text : null;
+    }
+
+    // ------------------------------------------------------------------
+    // Chromosome map: the shared segments of the matches of an individual
+    // ------------------------------------------------------------------
+
+    /**
+     * Positions of shared segments are the most sensitive data in the module.
+     * They are never shown to visitors, whatever the restriction of the entries says.
+     */
+    public function getChromosomesAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        if (!Auth::isMember($tree, $user)) {
+            throw new HttpNotFoundException();
+        }
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        $individual = Registry::individualFactory()->make(Validator::queryParams($request)->isXref()->string('xref'), $tree);
+        $individual = Auth::checkIndividualAccess($individual);
+
+        $segments = [];
+        $groups   = [];
+        $legend   = [];
+        $lines    = [];
+        $without  = 0;
+
+        foreach ((new DnaReader($tree))->matches($individual) as $number => $match) {
+            if ($match->data->positions === []) {
+                $without++;
+                continue;
+            }
+
+            $name = $match->other?->fullName() ?? ($match->data->xref === null ? e($match->data->name) : I18N::translate('Private'));
+            $name = strip_tags($name);
+
+            $lines[$number] = $match->kinship !== null && !$match->kinship->multiple ? $match->kinship->ancestors : null;
+
+            // Matches with the same nearest common ancestors get the same colour.
+            $group = null;
+
+            if ($match->kinship !== null && !$match->kinship->multiple) {
+                $ancestors = $match->kinship->ancestors;
+                sort($ancestors);
+                $key          = implode('+', $ancestors);
+                $groups[$key] ??= count($groups);
+                $group        = $groups[$key];
+
+                $legend[$group] ??= ['colour' => ChromosomeMap::COLOURS[$group % count(ChromosomeMap::COLOURS)], 'ancestors' => $match->commonAncestors, 'matches' => []];
+                $legend[$group]['matches'][] = $name;
+            } else {
+                $legend['none'] ??= ['colour' => ChromosomeMap::GREY, 'ancestors' => [], 'matches' => []];
+                $legend['none']['matches'][] = $name;
+            }
+
+            foreach ($match->data->positions as $position) {
+                $segments[] = $position + [
+                    'group' => $group,
+                    'match' => $number,
+                    'label' => sprintf('%s · %s cM · %s: %s–%s Mb', $name, I18N::number($position['cm'], 1), $position['chromosome'], I18N::number($position['start'] / 1e6, 1), I18N::number($position['end'] / 1e6, 1)),
+                    'name'  => $name,
+                ];
+            }
+        }
+
+        // Two matches from different lines of the tree share their segments with different copies of the
+        // chromosome (one from the father, one from the mother, for example). Such overlaps say nothing.
+        $pedigree = new WebtreesPedigree($tree);
+        $overlaps = [];
+        $left_out = 0;
+
+        foreach (ChromosomeMap::overlaps(array_map(static fn (array $segment): array => ['label' => $segment['name']] + $segment, $segments)) as $overlap) {
+            [$first, $second] = $overlap['matches'];
+
+            if ($this->onOneLine($pedigree, $lines[$first] ?? null, $lines[$second] ?? null)) {
+                $overlaps[] = $overlap;
+            } else {
+                $left_out++;
+            }
+        }
+
+        return $this->viewResponse($this->name() . '::chromosomes', [
+            'build'      => ChromosomeMap::BUILD,
+            'individual' => $individual,
+            'legend'     => $legend,
+            'left_out'   => $left_out,
+            'overlaps'   => $overlaps,
+            'svg'        => $segments === [] ? '' : ChromosomeMap::svg($segments),
+            'title'      => I18N::translate('Chromosome map') . ' — ' . $individual->fullName(),
+            'tree'       => $tree,
+            'without'    => $without,
+        ]);
+    }
+
+    /**
+     * Can two segments, inherited through these common ancestors, be on the same copy of a chromosome?
+     * Yes if the ancestors are the same, or if those of one match are ancestors of those of the other.
+     * If the tree shows no relationship for one of the matches (null), this cannot be told, and the answer is yes.
+     *
+     * @param list<string>|null $first
+     * @param list<string>|null $second
+     */
+    private function onOneLine(WebtreesPedigree $pedigree, array|null $first, array|null $second): bool
+    {
+        if ($first === null || $second === null || array_intersect($first, $second) !== []) {
+            return true;
+        }
+
+        foreach ($first as $a) {
+            foreach ($second as $b) {
+                $kinship = Kinship::between($pedigree, $a, $b);
+
+                if ($kinship !== null && ($kinship->up1 === 0 || $kinship->up2 === 0)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // ------------------------------------------------------------------

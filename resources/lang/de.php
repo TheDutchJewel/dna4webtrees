@@ -261,4 +261,32 @@ return [
         => 'ein anderer Zweig passt gleich gut',
     'SNPs not in the tree: %s'
         => 'SNPs, die nicht im Baum stehen: %s',
+    'Chromosome map'
+        => 'Chromosomen-Karte',
+    'This page shows where on the chromosomes this individual shares DNA with their matches. Positions of shared segments are sensitive and concern the matches as well. The page is never shown to visitors. Do not pass it on.'
+        => 'Diese Seite zeigt, wo auf den Chromosomen diese Person DNA mit ihren Treffern teilt. Positionen gemeinsamer Segmente sind sensibel und betreffen auch die Treffer. Die Seite wird Besuchern nie gezeigt. Geben Sie sie nicht weiter.',
+    'No match of this individual has a table of segments with positions.'
+        => 'Kein Treffer dieser Person hat eine Segmenttabelle mit Positionen.',
+    'Nearest common ancestors in the tree'
+        => 'Nächste gemeinsame Vorfahren im Baum',
+    'none known, or related in more than one way'
+        => 'keine bekannt oder mehrfach verwandt',
+    'A segment has the colour of the nearest common ancestors of the two individuals in the family tree. That is where the segment comes from if the tree is right and the two are related in this way only. The map is derived from the tree and the recorded tables; it is not a test result.'
+        => 'Ein Segment hat die Farbe der nächsten gemeinsamen Vorfahren der beiden Personen im Stammbaum. Von dort stammt das Segment, wenn der Baum stimmt und die beiden nur auf diesem Weg verwandt sind. Die Karte ist aus dem Baum und den eingetragenen Tabellen abgeleitet und kein Testergebnis.',
+    'Positions are taken as given, for the reference genome %s. The companies do not all report positions in the same way, so borders can be slightly off.'
+        => 'Die Positionen werden so übernommen, wie sie eingetragen sind, für das Referenzgenom %s. Die Anbieter melden Positionen nicht alle gleich, Grenzen können deshalb leicht abweichen.',
+    'Matches without a table of segments: %s. They are not on the map.'
+        => 'Treffer ohne Segmenttabelle: %s. Sie fehlen auf der Karte.',
+    'Overlapping segments'
+        => 'Überlappende Segmente',
+    'Two matches who share the same region with this individual may have it from the same ancestor. That is only certain if the two also match each other there: everybody has two copies of each chromosome, and the two matches can be on different copies.'
+        => 'Zwei Treffer, die denselben Bereich mit dieser Person teilen, können ihn vom selben Vorfahren haben. Sicher ist das nur, wenn die beiden dort auch untereinander übereinstimmen: Jeder hat zwei Kopien jedes Chromosoms, und die beiden Treffer können auf verschiedenen Kopien liegen.',
+    'Chromosome'
+        => 'Chromosom',
+    'Region (Mb)'
+        => 'Bereich (Mb)',
+    'Left out: %s overlaps between matches from different lines of the family tree. According to the tree those segments are on different copies of the chromosome and do not point to a common ancestor.'
+        => 'Weggelassen: %s Überlappungen zwischen Treffern aus verschiedenen Linien des Stammbaums. Nach dem Baum liegen diese Segmente auf verschiedenen Kopien des Chromosoms und weisen nicht auf einen gemeinsamen Vorfahren hin.',
+    'No segments of matches from the same line overlap.'
+        => 'Es überlappen keine Segmente von Treffern derselben Linie.',
 ];

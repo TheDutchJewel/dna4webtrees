@@ -23,12 +23,14 @@ final class SegmentTable
      * @param int|null   $segments Number of segments, null if only a summary is given
      * @param float|null $longest  Longest segment in cM
      * @param int        $onX      Number of segments on the X chromosome
+     * @param list<array{chromosome:string,start:int,end:int,cm:float}> $rows The segments with a usable position
      */
     private function __construct(
         public readonly float $total,
         public readonly int|null $segments,
         public readonly float|null $longest,
         public readonly int $onX,
+        public readonly array $rows = [],
     ) {
     }
 
@@ -57,6 +59,8 @@ final class SegmentTable
 
         // Without a header the order of Gramps applies: chromosome, start, end, cM.
         $chromosome = 0;
+        $start      = 1;
+        $end        = 2;
         $length     = 3;
         $header     = self::cells($lines[0], $delimiter);
 
@@ -70,6 +74,10 @@ final class SegmentTable
                     $chromosome = $index;
                 } elseif (str_starts_with($name, 'cm') || str_contains($name, 'centimorgan')) {
                     $length = $index;
+                } elseif (str_contains($name, 'start')) {
+                    $start = $index;
+                } elseif (str_contains($name, 'end') || str_contains($name, 'stop')) {
+                    $end = $index;
                 }
             }
         }
@@ -78,6 +86,7 @@ final class SegmentTable
         $count   = 0;
         $longest = 0.0;
         $on_x    = 0;
+        $rows    = [];
 
         foreach ($lines as $line) {
             $cells = self::cells($line, $delimiter);
@@ -91,8 +100,19 @@ final class SegmentTable
             $longest = max($longest, $cm);
             $count++;
 
-            if (in_array(strtoupper($cells[$chromosome] ?? ''), ['X', '23'], true)) {
+            $name = strtoupper(preg_replace('/^chr/i', '', $cells[$chromosome] ?? '') ?? '');
+            $name = $name === '23' ? 'X' : $name;
+
+            if ($name === 'X') {
                 $on_x++;
+            }
+
+            // Positions may be written with separators: 180,806,772 or 180.806.772
+            $from = (int) preg_replace('/\D/', '', $cells[$start] ?? '');
+            $to   = (int) preg_replace('/\D/', '', $cells[$end] ?? '');
+
+            if ($to > $from && (preg_match('/^(?:[1-9]|1\d|2[0-2]|X)$/', $name) === 1)) {
+                $rows[] = ['chromosome' => $name, 'start' => $from, 'end' => $to, 'cm' => $cm];
             }
         }
 
@@ -100,7 +120,7 @@ final class SegmentTable
             return null;
         }
 
-        return new self(round($total, 1), $count, $longest, $on_x);
+        return new self(round($total, 1), $count, $longest, $on_x, $rows);
     }
 
     /**

@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var string                                                                                       $build
+ * @var Individual                                                                                   $individual
+ * @var array<int|string,array{colour:string,ancestors:list<Individual>,matches:list<string>}> $legend
+ * @var list<array{chromosome:string,start:int,end:int,first:string,second:string}>            $overlaps
+ * @var int                                                                                          $left_out
+ * @var string                                                                                       $svg
+ * @var string                                                                                       $title
+ * @var int                                                                                          $without
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p class="alert alert-warning">
+    <?= I18N::translate('This page shows where on the chromosomes this individual shares DNA with their matches. Positions of shared segments are sensitive and concern the matches as well. The page is never shown to visitors. Do not pass it on.') ?>
+</p>
+
+<?php if ($svg === '') : ?>
+    <p><?= I18N::translate('No match of this individual has a table of segments with positions.') ?></p>
+<?php else : ?>
+    <div class="wt-chart"><?= $svg ?></div>
+
+    <table class="table table-sm mt-3">
+        <thead>
+            <tr>
+                <th></th>
+                <th><?= I18N::translate('Nearest common ancestors in the tree') ?></th>
+                <th><?= I18N::translate('DNA matches') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($legend as $entry) : ?>
+                <tr>
+                    <td><span style="display:inline-block;width:2.5rem;height:.9rem;background:<?= e($entry['colour']) ?>"></span></td>
+                    <td>
+                        <?php if ($entry['ancestors'] === []) : ?>
+                            <?= I18N::translate('none known, or related in more than one way') ?>
+                        <?php else : ?>
+                            <?= implode(', ', array_map(static fn (Individual $ancestor): string => '<a href="' . e($ancestor->url()) . '">' . $ancestor->fullName() . '</a>', $entry['ancestors'])) ?>
+                        <?php endif ?>
+                    </td>
+                    <td><?= e(implode(', ', array_unique($entry['matches']))) ?></td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+
+    <p class="small text-muted">
+        <?= I18N::translate('A segment has the colour of the nearest common ancestors of the two individuals in the family tree. That is where the segment comes from if the tree is right and the two are related in this way only. The map is derived from the tree and the recorded tables; it is not a test result.') ?>
+        <?= I18N::translate('Positions are taken as given, for the reference genome %s. The companies do not all report positions in the same way, so borders can be slightly off.', e($build)) ?>
+        <?php if ($without > 0) : ?>
+            <?= I18N::translate('Matches without a table of segments: %s. They are not on the map.', I18N::number($without)) ?>
+        <?php endif ?>
+    </p>
+
+    <h3 class="h5 mt-4"><?= I18N::translate('Overlapping segments') ?></h3>
+
+    <?php if ($left_out > 0) : ?>
+        <p class="small text-muted">
+            <?= I18N::translate('Left out: %s overlaps between matches from different lines of the family tree. According to the tree those segments are on different copies of the chromosome and do not point to a common ancestor.', I18N::number($left_out)) ?>
+        </p>
+    <?php endif ?>
+
+    <?php if ($overlaps === []) : ?>
+        <p><?= I18N::translate('No segments of matches from the same line overlap.') ?></p>
+    <?php else : ?>
+        <p class="small text-muted">
+            <?= I18N::translate('Two matches who share the same region with this individual may have it from the same ancestor. That is only certain if the two also match each other there: everybody has two copies of each chromosome, and the two matches can be on different copies.') ?>
+        </p>
+        <table class="table table-sm wt-facts-table">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Chromosome') ?></th>
+                    <th><?= I18N::translate('Region (Mb)') ?></th>
+                    <th colspan="2"><?= I18N::translate('DNA matches') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($overlaps as $overlap) : ?>
+                    <tr>
+                        <td><?= e($overlap['chromosome']) ?></td>
+                        <td><?= I18N::number($overlap['start'] / 1e6, 1) ?>–<?= I18N::number($overlap['end'] / 1e6, 1) ?></td>
+                        <td><?= e($overlap['first']) ?></td>
+                        <td><?= e($overlap['second']) ?></td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    <?php endif ?>
+<?php endif ?>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>

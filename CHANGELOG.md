@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+- Chromosome map of the shared segments of an individual, coloured by the nearest common ancestors in the tree,
+  with the overlaps between matches of the same line. Never shown to visitors.
+
 ## 0.5.0 (unreleased)
 
 - Y-DNA haplogroup from a list of tested SNPs, with the YTree of YFull fetched on request in the control panel.
