@@ -59,6 +59,13 @@ Details:
 The module shows only relationships that webtrees shows to the current user. It uses the same functions as the
 webtrees charts, so living individuals are hidden according to the privacy settings of the tree.
 
+Whether a line continues through a private individual depends on the tree setting "Show private relationships"
+(control panel > Manage family trees > Privacy), which is on by default:
+
+- On: the line continues. The private individual appears as an empty "private" box, as in the pedigree chart.
+- Off: the line ends at the private individual without a note, because their family links are hidden. The count
+  of possible X ancestors then covers only what the current user may see.
+
 ## Sources
 
 - ISOGG Wiki, [Y chromosome DNA tests](https://isogg.org/wiki/Y_chromosome_DNA_tests) and

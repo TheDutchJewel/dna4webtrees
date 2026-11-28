@@ -60,6 +60,13 @@ Einzelheiten:
 Das Modul zeigt nur Verwandtschaften, die webtrees dem jeweiligen Benutzer zeigt. Es nutzt dieselben Funktionen
 wie die Diagramme von webtrees. Lebende Personen bleiben nach den Datenschutz-Einstellungen des Baums verborgen.
 
+Ob eine Linie durch eine private Person weiterläuft, hängt an der Baum-Einstellung "Vertrauliche Beziehungen
+zeigen" (Verwaltung > Stammbäume verwalten > Datenschutz), die in der Voreinstellung eingeschaltet ist:
+
+- Ein: Die Linie läuft weiter. Die private Person erscheint als leerer Kasten "Vertraulich", wie im Ahnen-Diagramm.
+- Aus: Die Linie endet an der privaten Person ohne Vermerk, weil ihre Familienverbindungen verborgen sind. Die
+  Zählung möglicher X-Vorfahren umfasst dann nur, was der jeweilige Benutzer sehen darf.
+
 ## Quellen
 
 - ISOGG Wiki, [Y chromosome DNA tests](https://isogg.org/wiki/Y_chromosome_DNA_tests) und
