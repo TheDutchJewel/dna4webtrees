@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0 (unreleased)
+
+- DNA on WikiTree: if an administrator switches it on, members can look up on the DNA tab which DNA tests WikiTree
+  connects to the profile of an individual, with the Y-DNA and mtDNA haplogroups and a comparison with the line in
+  the tree. Asked only on a click, nothing stored, test takers not shown, as the rules of WikiTree require. The
+  WikiTree ID is read from `EXID` (GEDCOM 7), `WWW` or `REFN` with `TYPE wikitree.user_id`.
+- JSON routes level 12: `ApiWikiTree`, `wikiTreeId` in `ApiPerson`, `wikitree` in `ApiInfo`.
+- WikiTree is reported to hh_legal_notice as a service while the look-up is on.
+
 ## 0.20.1 (unreleased)
 
 - `privacyNotices()` for the privacy policy of hh_legal_notice: GitHub as the external service for the YFull trees,

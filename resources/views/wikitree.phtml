@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\WikiTree\DnaConnections;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var string     $title
+ * @var Individual $individual
+ * @var array{id:string,url:string,connections:DnaConnections,y_contradiction:array{by:string,names:list<string>}|null,mt_contradiction:array{by:string,names:list<string>}|null,compared_y:bool,compared_mt:bool} $result
+ */
+
+$connections = $result['connections'];
+$profile     = '<a href="' . e($result['url']) . '" rel="noopener">' . e($result['id']) . '</a>';
+
+$haplogroups = static fn (array $names): string => implode(', ', array_map(static fn (string $name): string => '<strong>' . e($name) . '</strong>', $names));
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<?php if ($connections->error === 'not-found') : ?>
+    <p class="alert alert-warning"><?= I18N::translate('WikiTree does not know the profile %s. Please check the WikiTree ID recorded for this individual.', $profile) ?></p>
+<?php elseif ($connections->error !== null) : ?>
+    <p class="alert alert-warning"><?= I18N::translate('WikiTree could not be asked just now. Please try again later.') ?></p>
+<?php elseif ($connections->total() === 0) : ?>
+    <p><?= I18N::translate('WikiTree connects no DNA test to the profile %s, or the profile is private.', $profile) ?></p>
+<?php else : ?>
+    <p><?= I18N::translate('WikiTree connects these DNA tests to the profile %s:', $profile) ?></p>
+
+    <table class="table table-sm wt-facts-table w-auto">
+        <tbody>
+            <tr>
+                <th scope="row"><?= I18N::translate('Autosomal') ?></th>
+                <td class="text-end"><?= I18N::number($connections->counts['au']) ?></td>
+                <td class="small text-muted"><?= I18N::translate('test takers related up to the eighth degree') ?></td>
+            </tr>
+            <tr>
+                <th scope="row"><?= I18N::translate('Y-DNA') ?></th>
+                <td class="text-end"><?= I18N::number($connections->counts['y']) ?></td>
+                <td><?= $haplogroups($connections->y_haplogroups) ?></td>
+            </tr>
+            <tr>
+                <th scope="row"><?= I18N::translate('mtDNA') ?></th>
+                <td class="text-end"><?= I18N::number($connections->counts['mt']) ?></td>
+                <td><?= $haplogroups($connections->mt_haplogroups) ?></td>
+            </tr>
+            <?php if ($connections->counts['other'] > 0) : ?>
+                <tr>
+                    <th scope="row"><?= I18N::translate('Other') ?></th>
+                    <td class="text-end"><?= I18N::number($connections->counts['other']) ?></td>
+                    <td></td>
+                </tr>
+            <?php endif ?>
+        </tbody>
+    </table>
+
+    <?php foreach ([[$result['compared_y'], $result['y_contradiction'], I18N::translate('Y-DNA')], [$result['compared_mt'], $result['mt_contradiction'], I18N::translate('mtDNA')]] as [$compared, $contradiction, $line]) : ?>
+        <?php if ($contradiction !== null) : ?>
+            <p class="alert alert-warning">
+                <?= I18N::translate('%1$s: the haplogroups on WikiTree and in this tree do not fit one line (%2$s).', $line, e(implode(' / ', $contradiction['names']))) ?>
+            </p>
+        <?php elseif ($compared) : ?>
+            <p><?= I18N::translate('%s: the haplogroups on WikiTree fit those on the same line in this tree.', $line) ?></p>
+        <?php endif ?>
+    <?php endforeach ?>
+<?php endif ?>
+
+<p class="small text-muted">
+    <?= I18N::translate('WikiTree connects a Y-DNA test to all men of the paternal line of its test taker, an mtDNA test to all descendants of the earliest known woman of the maternal line through her daughters, and an autosomal test to all blood relatives up to the eighth degree. So a Y-DNA haplogroup here belongs to the paternal line of this individual and an mtDNA haplogroup to the maternal line. WikiTree often has older names of haplogroups, which cannot always be compared. Who took a test is shown on WikiTree only.') ?>
+    <?= I18N::translate('The data come from WikiTree at this moment and are not stored.') ?>
+</p>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>

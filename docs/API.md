@@ -3,7 +3,7 @@
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
 these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0, level 5 since
 0.14.0, level 6 since 0.15.0, level 7 since
-0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0, level 11 since 0.20.0.
+0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0, level 11 since 0.20.0, level 12 since 0.21.0.
 
 ## Conventions
 
@@ -22,15 +22,16 @@ these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0
 - Writing needs POST and the CSRF token of the session, as a field `_csrf` or a header `X-CSRF-TOKEN`.
 
 Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`, `test-type-unknown`,
-`match-incomplete`, `table-unreadable`, `table-several-matches`, `parameter-invalid`, `server-error`.
+`match-incomplete`, `table-unreadable`, `table-several-matches`, `parameter-invalid`, `wikitree-off`, `no-wikitree-id`,
+`server-error`.
 
 ## Reading
 
 | Action | Parameters | Answer |
 |-|-|-|
-| `ApiInfo` | | `module`, `version`, `ytree` and `mtree` (versions of the YFull trees or null; `mtree` since level 2), `providers`, `testTypes`, `restrictions` |
+| `ApiInfo` | | `module`, `version`, `ytree` and `mtree` (versions of the YFull trees or null; `mtree` since level 2), `mtreeMutations` (since level 11), `wikitree` (since level 12: the look-up on WikiTree is on), `providers`, `testTypes`, `restrictions` |
 | `ApiLines` | `xref`, `line` (`y`, `mt`, `x`), `direction` (`ancestors`, `descendants`), `generations` | the inheritance line as the chart shows it, see below. Since level 3. |
-| `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected` |
+| `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected`; `wikiTreeId` (since level 12: set if the look-up on WikiTree is on and the user is a member) |
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
 | `ApiCoverage` | `xref` | `coverage` (0 to 1), `descendants`, `generations`, `tested` (XREFs of descendants), `candidates` (list of `xref`, `gain`): how much of the autosomal DNA of the individual tested descendants represent, and whose test would add most. `selfTested` (since level 8): a test or a match is recorded for the individual; then `coverage` is 1 and `candidates` is empty. Since level 4. |
 | `ApiClusters` | `xref` | The matches of the individual in groups of people who also match each other (`method`: `leeds`, `minimumCm`, `maximumCm`). `matches`: `other` (XREF) or `name`, `private`, `cm`, `inRange`, `groups` (numbers of the groups, from 0). `groups`: `size` (members in range) and `added`. `overlaps`: pairs of group numbers where most of the first group is in the second. `pairs`: pairs of matches known to match each other. `unknownSharedNames`: names in a `Shared matches` line that are no match of the individual. `triangulation`: null unless the user is a member of the tree; else `minimumCm`, `minimumCmX`, `build`, `unchecked` and `groups` with `members` (three XREFs), `independent` and `regions` (`chromosome`, `start`, `end`, `cm` of the part common to all three). Since level 6. |
@@ -38,6 +39,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 | `ApiEvidence` | `xref` | `generations`, `rule` (`wikitree-single-match`), `links`: for each link between `child` and `parent` among the ancestors, `generation`, `supported` and the `matches` that speak for it (`recordedAt`, `factId`, `other`, `cm`, `relationship` as a code). Supported is not proven, see the README. Since level 5. |
 | `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
 | `ApiChromosomes` | `xref` | `svg`, `legend`, `coverage`, `overlaps`, `overlapsLeftOut`, `matchesWithoutSegments`, `build`. Members only. |
+| `ApiWikiTree` | `xref` | The DNA tests that WikiTree connects to the profile of the individual: `wikiTreeId`, `url`, `wikiTreeError` (null, `not-found`, `unreachable`, `unreadable`), `counts` (`au`, `y`, `mt`, `other`), `yHaplogroups`, `mtHaplogroups`, `yContradiction` and `mtContradiction` (as in `ApiPerson`, against the line in the tree), `comparedY`, `comparedMt`. Members only, and only if `ApiInfo` says `wikitree`. Asks WikiTree on every call and stores nothing (rules of WikiTree): call it when the user asks, not when a page opens. Since level 12. |
 
 ### Lines
 

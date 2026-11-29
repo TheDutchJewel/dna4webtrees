@@ -17,6 +17,8 @@ use Dna4Webtrees\Dna\Triangulation;
 use Dna4Webtrees\Haplo\MtReference;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
+use Dna4Webtrees\WikiTree\DnaConnections;
+use Dna4Webtrees\WikiTree\WikiTreeId;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
@@ -66,7 +68,9 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.20.1';
+    public const VERSION = '0.21.0';
+
+    private const PREFERENCE_WIKITREE = 'wikitree';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -117,7 +121,7 @@ class Dna4WebtreesModule extends AbstractModule implements
      */
     public function privacyNotices(): array
     {
-        return PrivacyNotices::build(static fn (string $text): string => I18N::translate($text));
+        return PrivacyNotices::build(static fn (string $text): string => I18N::translate($text), $this->wikiTreeEnabled());
     }
 
     public function resourcesFolder(): string
@@ -198,7 +202,8 @@ class Dna4WebtreesModule extends AbstractModule implements
 
         return $individual->canEdit()
             || $reader->entries($individual) !== []
-            || (Auth::isMember($individual->tree()) && $reader->treeHasDna());
+            || (Auth::isMember($individual->tree()) && $reader->treeHasDna())
+            || $this->wikiTreeId($individual) !== null;
     }
 
     public function isGrayedOut(Individual $individual): bool
@@ -241,6 +246,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'same_y'      => $reader->entriesOnSameLine($individual, Lines::Y),
             'same_mt'     => $reader->entriesOnSameLine($individual, Lines::MT),
             'unprotected' => $is_manager ? count($reader->unprotectedEntries()) : 0,
+            'wikitree_url' => $this->wikiTreeId($individual) !== null ? $this->actionUrl('WikiTree', $tree, ['xref' => $individual->xref()]) : '',
         ]);
     }
 
@@ -1075,7 +1081,87 @@ class Dna4WebtreesModule extends AbstractModule implements
             'mtree_source'  => YTreeStore::MT_SOURCE,
             'mtree_version' => $mt_index?->version() ?? '',
             'mtree_mutations' => $mt_index?->hasMutations() ?? false,
+            'wikitree'      => $this->wikiTreeEnabled(),
+            'wikitree_url'  => $this->moduleUrl('AdminWikiTree'),
         ]);
+    }
+
+    /**
+     * Switch the look-up on WikiTree on or off. The name contains "Admin", so webtrees allows administrators only.
+     */
+    public function postAdminWikiTreeAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $this->setPreference(self::PREFERENCE_WIKITREE, Validator::parsedBody($request)->boolean('wikitree', false) ? '1' : '0');
+
+        FlashMessages::addMessage(I18N::translate('The preferences for the module “%s” have been updated.', $this->title()), 'success');
+
+        return redirect($this->moduleUrl('Admin'));
+    }
+
+    public function wikiTreeEnabled(): bool
+    {
+        return $this->getPreference(self::PREFERENCE_WIKITREE, '0') === '1';
+    }
+
+    /**
+     * The WikiTree ID of an individual, if the look-up is switched on and the current user may use it.
+     */
+    private function wikiTreeId(Individual $individual): string|null
+    {
+        if (!$this->wikiTreeEnabled() || !Auth::isMember($individual->tree())) {
+            return null;
+        }
+
+        return WikiTreeId::find($individual->privatizeGedcom(Auth::accessLevel($individual->tree())));
+    }
+
+    /**
+     * The DNA tests that WikiTree connects to an individual, on a click of a member. Nothing is stored.
+     */
+    public function getWikiTreeAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree       = Validator::attributes($request)->tree();
+        $user       = Validator::attributes($request)->user();
+        $xref       = Validator::queryParams($request)->isXref()->string('xref');
+        $individual = Auth::checkIndividualAccess(Registry::individualFactory()->make($xref, $tree));
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        $id = $this->wikiTreeId($individual);
+
+        if ($id === null) {
+            throw new HttpNotFoundException();
+        }
+
+        return $this->viewResponse($this->name() . '::wikitree', [
+            'title'      => I18N::translate('DNA on WikiTree') . ' – ' . $individual->fullName(),
+            'tree'       => $tree,
+            'individual' => $individual,
+            'result'     => $this->wikiTreeResult($individual, $id),
+        ]);
+    }
+
+    /**
+     * @return array{id:string,url:string,connections:DnaConnections,y_contradiction:array{by:string,names:list<string>}|null,mt_contradiction:array{by:string,names:list<string>}|null,compared_y:bool,compared_mt:bool}
+     */
+    private function wikiTreeResult(Individual $individual, string $id): array
+    {
+        $reader      = new DnaReader($individual->tree());
+        $connections = DnaConnections::fetch($id);
+        $own         = $reader->entries($individual);
+        $values      = static fn (array $entries): array => array_map(static fn (DnaEntry $entry): string => $entry->value(), $entries);
+        $y_tree      = $values([...array_filter($own, static fn (DnaEntry $entry): bool => $entry->isOnYLine()), ...$reader->entriesOnSameLine($individual, Lines::Y)]);
+        $mt_tree     = $values([...array_filter($own, static fn (DnaEntry $entry): bool => $entry->isOnMtLine()), ...$reader->entriesOnSameLine($individual, Lines::MT)]);
+
+        return [
+            'id'               => $id,
+            'url'              => WikiTreeId::url($id),
+            'connections'      => $connections,
+            'y_contradiction'  => $y_tree !== [] && $connections->y_haplogroups !== [] ? YTreeStore::line()->contradiction([...$y_tree, ...$connections->y_haplogroups]) : null,
+            'mt_contradiction' => $mt_tree !== [] && $connections->mt_haplogroups !== [] ? YTreeStore::mtLine()->contradiction([...$mt_tree, ...$connections->mt_haplogroups]) : null,
+            'compared_y'       => $y_tree !== [] && $connections->y_haplogroups !== [],
+            'compared_mt'      => $mt_tree !== [] && $connections->mt_haplogroups !== [],
+        ];
     }
 
     /**

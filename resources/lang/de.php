@@ -557,4 +557,40 @@ return [
         => 'Die Chromosomen-Karte und die von drei Personen geteilten Segmente sehen nur Mitglieder.',
     'The module has no field for the kit numbers of testing companies. When a list of matches is imported, a match who is not in the tree is stored under initials.'
         => 'Das Modul hat kein Feld für die Kit-Nummern der Testanbieter. Beim Einlesen einer Trefferliste wird ein Treffer, der nicht im Stammbaum steht, unter Initialen gespeichert.',
+    'DNA on WikiTree'
+        => 'DNA auf WikiTree',
+    'Look up on WikiTree'
+        => 'Auf WikiTree nachsehen',
+    'Look up DNA tests on WikiTree'
+        => 'DNA-Tests auf WikiTree nachsehen',
+    'If an individual has a WikiTree ID, members can look up on the DNA tab which DNA tests WikiTree connects to the profile, with their Y-DNA and mtDNA haplogroups. The web server asks WikiTree only on that click and sends the WikiTree ID; nothing is stored, as the rules of WikiTree require. Who took a test is not shown.'
+        => 'Hat eine Person eine WikiTree-ID, können Mitglieder im DNA-Reiter nachsehen, welche DNA-Tests WikiTree mit dem Profil verbindet, mit ihren Y-DNA- und mtDNA-Haplogruppen. Der Webserver fragt WikiTree erst auf diesen Klick und sendet dabei die WikiTree-ID; gespeichert wird nichts, wie es die Regeln von WikiTree verlangen. Wer getestet hat, wird nicht angezeigt.',
+    'The WikiTree ID is read from %1$s with %2$s, from %3$s with a link to the profile, or from %4$s with %5$s, as the GEDCOM export of WikiTree writes it.'
+        => 'Die WikiTree-ID wird gelesen aus %1$s mit %2$s, aus %3$s mit einem Link auf das Profil oder aus %4$s mit %5$s, wie es der GEDCOM-Export von WikiTree schreibt.',
+    'WikiTree does not know the profile %s. Please check the WikiTree ID recorded for this individual.'
+        => 'WikiTree kennt das Profil %s nicht. Bitte die bei dieser Person eingetragene WikiTree-ID prüfen.',
+    'WikiTree could not be asked just now. Please try again later.'
+        => 'WikiTree konnte gerade nicht gefragt werden. Bitte später noch einmal versuchen.',
+    'WikiTree connects no DNA test to the profile %s, or the profile is private.'
+        => 'WikiTree verbindet keinen DNA-Test mit dem Profil %s, oder das Profil ist privat.',
+    'WikiTree connects these DNA tests to the profile %s:'
+        => 'WikiTree verbindet diese DNA-Tests mit dem Profil %s:',
+    'Autosomal'
+        => 'Autosomal',
+    'test takers related up to the eighth degree'
+        => 'Getestete, verwandt bis zum achten Grad',
+    'Other'
+        => 'Andere',
+    '%1$s: the haplogroups on WikiTree and in this tree do not fit one line (%2$s).'
+        => '%1$s: Die Haplogruppen auf WikiTree und in diesem Stammbaum passen nicht zu einer Linie (%2$s).',
+    '%s: the haplogroups on WikiTree fit those on the same line in this tree.'
+        => '%s: Die Haplogruppen auf WikiTree passen zu denen auf derselben Linie in diesem Stammbaum.',
+    'WikiTree connects a Y-DNA test to all men of the paternal line of its test taker, an mtDNA test to all descendants of the earliest known woman of the maternal line through her daughters, and an autosomal test to all blood relatives up to the eighth degree. So a Y-DNA haplogroup here belongs to the paternal line of this individual and an mtDNA haplogroup to the maternal line. WikiTree often has older names of haplogroups, which cannot always be compared. Who took a test is shown on WikiTree only.'
+        => 'WikiTree verbindet einen Y-DNA-Test mit allen Männern der Vaterlinie des Getesteten, einen mtDNA-Test mit allen Nachkommen der frühesten bekannten Frau der Mutterlinie über ihre Töchter und einen autosomalen Test mit allen Blutsverwandten bis zum achten Grad. Eine Y-DNA-Haplogruppe hier gehört also zur Vaterlinie dieser Person, eine mtDNA-Haplogruppe zur Mutterlinie. WikiTree hat oft ältere Namen von Haplogruppen, die sich nicht immer vergleichen lassen. Wer getestet hat, steht nur auf WikiTree.',
+    'The data come from WikiTree at this moment and are not stored.'
+        => 'Die Daten kommen in diesem Moment von WikiTree und werden nicht gespeichert.',
+    'When a member asks for it on the DNA tab, the web server asks WikiTree which DNA tests are connected to the WikiTree profile recorded for the individual. The answer is shown and not stored. The browsers of visitors do not contact WikiTree.'
+        => 'Wenn ein Mitglied es im DNA-Reiter anfordert, fragt der Webserver WikiTree, welche DNA-Tests mit dem bei der Person eingetragenen WikiTree-Profil verbunden sind. Die Antwort wird angezeigt und nicht gespeichert. Die Browser der Besucher nehmen keine Verbindung zu WikiTree auf.',
+    'The WikiTree ID recorded for the individual.'
+        => 'Die bei der Person eingetragene WikiTree-ID.',
 ];

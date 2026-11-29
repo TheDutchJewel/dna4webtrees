@@ -126,36 +126,6 @@ final class YTreeStore
 
     private static function get(string $url): string
     {
-        if (function_exists('curl_init')) {
-            $curl = curl_init($url);
-
-            curl_setopt_array($curl, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_MAXREDIRS      => 3,
-                CURLOPT_CONNECTTIMEOUT => 15,
-                CURLOPT_TIMEOUT        => 180,
-                CURLOPT_USERAGENT      => 'webtrees module',
-                CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
-            ]);
-
-            $body   = curl_exec($curl);
-            $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-
-            if (!is_string($body) || $status !== 200) {
-                throw new RuntimeException('The download failed (HTTP ' . $status . ').');
-            }
-
-            return $body;
-        }
-
-        $context = stream_context_create(['http' => ['timeout' => 180, 'user_agent' => 'webtrees module']]);
-        $body    = @file_get_contents($url, false, $context);
-
-        if (!is_string($body)) {
-            throw new RuntimeException('The download failed.');
-        }
-
-        return $body;
+        return Http::get($url);
     }
 }

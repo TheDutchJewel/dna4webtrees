@@ -16,6 +16,8 @@ use Fisharebest\Webtrees\Tree;
  * @var string $mtree_source
  * @var string $mtree_version
  * @var bool   $mtree_mutations
+ * @var bool   $wikitree
+ * @var string $wikitree_url
  */
 
 ?>
@@ -73,5 +75,21 @@ use Fisharebest\Webtrees\Tree;
 
 <form method="post" action="<?= e($ytree_url) ?>">
     <button class="btn btn-primary" type="submit"><?= $ytree_version === '' ? I18N::translate('Fetch the trees') : I18N::translate('Fetch the current trees') ?></button>
+    <?= csrf_field() ?>
+</form>
+
+<h2 class="mt-5"><?= I18N::translate('DNA on WikiTree') ?></h2>
+
+<p>
+    <?= I18N::translate('If an individual has a WikiTree ID, members can look up on the DNA tab which DNA tests WikiTree connects to the profile, with their Y-DNA and mtDNA haplogroups. The web server asks WikiTree only on that click and sends the WikiTree ID; nothing is stored, as the rules of WikiTree require. Who took a test is not shown.') ?>
+    <?= I18N::translate('The WikiTree ID is read from %1$s with %2$s, from %3$s with a link to the profile, or from %4$s with %5$s, as the GEDCOM export of WikiTree writes it.', '<code>EXID</code>', '<code>TYPE https://www.wikitree.com/wiki/</code>', '<code>WWW</code>', '<code>REFN</code>', '<code>TYPE wikitree.user_id</code>') ?>
+</p>
+
+<form method="post" action="<?= e($wikitree_url) ?>">
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="wikitree" name="wikitree" value="1"<?= $wikitree ? ' checked' : '' ?>>
+        <label class="form-check-label" for="wikitree"><?= I18N::translate('Look up DNA tests on WikiTree') ?></label>
+    </div>
+    <button class="btn btn-primary" type="submit"><?= I18N::translate('save') ?></button>
     <?= csrf_field() ?>
 </form>

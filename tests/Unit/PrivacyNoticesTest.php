@@ -52,6 +52,22 @@ final class PrivacyNoticesTest extends TestCase
         self::assertCount(6, $translated);
     }
 
+    public function testWikiTreeOnlyWhenSwitchedOn(): void
+    {
+        $off = PrivacyNotices::build(static fn (string $text): string => $text);
+        $on  = PrivacyNotices::build(static fn (string $text): string => $text, true);
+
+        self::assertSame(['github'], array_column($off['third_party_services'], 'service_id'));
+        self::assertSame(['github', 'wikitree'], array_column($on['third_party_services'], 'service_id'));
+
+        $german = require dirname(__DIR__, 2) . '/resources/lang/de.php';
+
+        foreach ($this->texts($on) as $text) {
+            self::assertArrayHasKey($text, $german, $text);
+            self::assertSame(strip_tags($text), $text);
+        }
+    }
+
     /**
      * @param array<string,mixed> $notices
      *

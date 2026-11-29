@@ -48,7 +48,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 11;
+    public const API_LEVEL = 12;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -69,6 +69,8 @@ trait ApiActions
             'mtree'     => YTreeStore::mtIndex()?->version(),
             // Since level 11: lists of mtDNA mutations can be placed (the tree was fetched with 0.20.0 or later).
             'mtreeMutations' => YTreeStore::mtIndex()?->hasMutations() ?? false,
+            // Since level 12: the administrator has switched on the look-up on WikiTree.
+            'wikitree' => $this->wikiTreeEnabled(),
             'providers' => self::PROVIDERS,
             'testTypes' => Dna\GedcomWriter::TEST_TYPES,
             'restrictions' => Dna\GedcomWriter::RESTRICTIONS,
@@ -188,6 +190,55 @@ trait ApiActions
                 'lines'       => $lines,
                 'matches'     => array_map(fn (MatchView $match): array => $this->apiMatch($match, $can_edit), $reader->matches($individual)),
                 'unprotected' => Auth::isManager($tree) ? count($reader->unprotectedEntries()) : null,
+                // Since level 12: the WikiTree ID, if the look-up is on and the user is a member; then ApiWikiTree answers.
+                'wikiTreeId'  => $this->wikiTreeId($individual),
+            ];
+        });
+    }
+
+    /**
+     * The DNA tests that WikiTree connects to an individual. Since level 12. ?xref=I1
+     *
+     * Asks WikiTree on every call and stores nothing, as the rules of WikiTree require; call it only when the user
+     * asks for it (a tap), not when a page opens. Members only, and only if the administrator has switched it on.
+     * Who took a test, kit numbers and GEDmatch IDs are not passed on.
+     */
+    public function getApiWikiTreeAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+
+            if (!Auth::isMember($individual->tree())) {
+                throw new RuntimeException(Auth::check() ? 'not-member' : 'not-logged-in', 403);
+            }
+
+            if (!$this->wikiTreeEnabled()) {
+                throw new RuntimeException('wikitree-off', 403);
+            }
+
+            $id = $this->wikiTreeId($individual);
+
+            if ($id === null) {
+                throw new RuntimeException('no-wikitree-id', 404);
+            }
+
+            $result      = $this->wikiTreeResult($individual, $id);
+            $connections = $result['connections'];
+
+            return [
+                'xref'          => $individual->xref(),
+                'wikiTreeId'    => $id,
+                'url'           => $result['url'],
+                // null, or "not-found" (WikiTree does not know the ID), "unreachable", "unreadable".
+                'wikiTreeError' => $connections->error,
+                'counts'        => $connections->counts,
+                'yHaplogroups'  => $connections->y_haplogroups,
+                'mtHaplogroups' => $connections->mt_haplogroups,
+                // As in ApiPerson: null if nothing contradicts; compared* says whether there was anything to compare.
+                'yContradiction'  => $result['y_contradiction'],
+                'mtContradiction' => $result['mt_contradiction'],
+                'comparedY'       => $result['compared_y'],
+                'comparedMt'      => $result['compared_mt'],
             ];
         });
     }

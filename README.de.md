@@ -175,7 +175,8 @@ Zu den Bäumen:
 - Das Verfahren für SNP-Listen ist das von [yclade](https://github.com/DavidMStraub/yclade) von David Straub, das
   Gramps Web nutzt: der Zweig mit den meisten positiven und wenigsten negativen SNPs auf dem Weg von der Wurzel. Es
   ist eine Berechnung aus den angegebenen SNPs und keine Aussage des Testanbieters.
-- Für mtDNA wird nichts aus Mutationen berechnet; die Haplogruppe wird so eingetragen, wie der Anbieter sie nennt.
+- Für eine Liste von mtDNA-Mutationen gilt das Verfahren von HaploGrep (siehe oben); ohne den Baum wird die
+  Haplogruppe so eingetragen, wie der Anbieter sie nennt.
 
 Neben einer Haplogruppe verweist der Reiter auf ihre Seite bei YFull und bei FamilyTreeDNA Discover, neben einem
 Treffer auf das Werkzeug zum Shared cM Project bei DNA Painter. Das sind gewöhnliche Verweise: Die andere Website
@@ -185,6 +186,41 @@ es dort nur, wenn die Website die Haplogruppe unter diesem Namen kennt.
 "Dieselbe Linie" nennt andere Personen mit einem Eintrag, die nach dem Baum dieselbe Y-DNA- oder mtDNA-Linie haben.
 Beginnen Haplogruppen einer Linie mit verschiedenen Buchstaben, weist der Reiter darauf hin. Das kann an einer
 falschen Verwandtschaft oder einem falschen Eintrag liegen oder an unterschiedlich genauen Ergebnissen.
+
+### DNA auf WikiTree
+
+[WikiTree](https://www.wikitree.com/) verbindet DNA-Tests mit den Profilen seines gemeinsamen Stammbaums: einen
+Y-DNA-Test mit allen Männern der Vaterlinie des Getesteten, einen mtDNA-Test mit allen Nachkommen der frühesten
+bekannten Frau der Mutterlinie über ihre Töchter, einen autosomalen Test mit allen Blutsverwandten bis zum achten
+Grad ([Help:DNA Test Connections](https://www.wikitree.com/wiki/Help:DNA_Test_Connections)). Ein Profil auf WikiTree
+kann also die Haplogruppe einer Linie zeigen, auf der im eigenen Stammbaum niemand getestet ist.
+
+Schaltet ein Administrator es ein (Verwaltung > Module > DNA), sehen Mitglieder im DNA-Reiter einer Person mit
+WikiTree-ID „Auf WikiTree nachsehen“. Ein Klick fragt WikiTree (API-Aktion `getConnectedDNATestsByProfile`) und
+zeigt, wie viele autosomale, Y-DNA- und mtDNA-Tests verbunden sind, die Y-DNA- und mtDNA-Haplogruppen dieser Tests
+und ob sie zu den Haplogruppen auf derselben Linie im eigenen Stammbaum passen. Die Haplogruppen, die autosomale
+Tests nennen, gehören zu den Getesteten selbst und bleiben weg.
+
+Die WikiTree-ID wird aus dem Datensatz der Person gelesen:
+
+```
+1 EXID Whitten-1
+2 TYPE https://www.wikitree.com/wiki/
+```
+
+Das ist die Form von GEDCOM 7; der Typ ist für WikiTree im Verzeichnis von FamilySearch eingetragen. Das Modul liest
+auch, was der GEDCOM-Export von WikiTree schreibt: `1 WWW https://www.WikiTree.com/wiki/Whitten-1` oder die
+Nutzer-ID in `1 REFN 32` mit `2 TYPE wikitree.user_id`. Ein Link zu WikiTree in einer Notiz oder Quelle wird nicht
+gelesen, er könnte zum Profil einer anderen Person führen.
+
+Das folgt den Regeln von WikiTree für andere Websites
+([Help:App Policies](https://www.wikitree.com/wiki/Help:App_Policies), gelesen am 29.11.2026): die API statt der
+Seiten, eine App-Kennung bei jeder Anfrage, Daten erst nach einem Klick, nichts über die Sitzung hinaus aufbewahren,
+keine Biografien. Das Modul speichert nichts und zeigt weder, wer getestet hat, noch Kit-Nummern oder GEDmatch-IDs,
+denn die [Nutzungsbedingungen](https://www.wikitree.com/about/terms.html) verbieten das Sammeln personenbezogener
+Daten. Der Webserver sendet die WikiTree-ID an WikiTree; die Browser der Besucher nehmen keine Verbindung zu WikiTree
+auf. Ist hh_legal_notice installiert, steht WikiTree als Dienst in der Datenschutzerklärung, solange die Abfrage
+eingeschaltet ist.
 
 ## DNA-Treffer
 
