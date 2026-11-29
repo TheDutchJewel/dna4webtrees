@@ -1154,9 +1154,11 @@ class Dna4WebtreesModule extends AbstractModule implements
 
     /**
      * For the Y line and the mt line: the haplogroup that is used (the deepest of the individual and the others on
-     * the line), who has it, and the ancient samples nearest to it.
+     * the line), who has it, whether it was calculated from a list, whether the line contradicts itself, and the
+     * ancient samples nearest to it. "status" is "ok", "none" (no haplogroup on the line), "unplaced" (none could be
+     * placed in the tree of YFull) or "far" (no sample near it); the other keys are there for "ok".
      *
-     * @return array<string,array{haplogroup:string,from:Individual,closest:array{shared:int,samples:list<array<string,string>>,count:int,below:int},shared:string,age:array<string,int|string|null>|null}|null>
+     * @return array<string,array<string,mixed>>
      */
     private function ancientResult(Individual $individual): array
     {
@@ -1165,47 +1167,57 @@ class Dna4WebtreesModule extends AbstractModule implements
         $result  = [];
 
         foreach ([Lines::Y => [YTreeStore::index(), 'y'], Lines::MT => [YTreeStore::mtIndex(), 'mt']] as $line => [$index, $column]) {
-            $result[$line] = null;
-
-            if ($samples === null || $index === null) {
-                continue;
-            }
-
-            $tree    = new YClade($index);
             $check   = $line === Lines::Y ? YTreeStore::line() : YTreeStore::mtLine();
             $entries = [
                 ...array_filter($reader->entries($individual), static fn (DnaEntry $entry): bool => $line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()),
                 ...$reader->entriesOnSameLine($individual, $line),
             ];
 
+            if ($entries === []) {
+                $result[$line] = ['status' => 'none'];
+                continue;
+            }
+
+            if ($samples === null || $index === null) {
+                $result[$line] = ['status' => 'unplaced'];
+                continue;
+            }
+
+            $tree = new YClade($index);
             $best = null;
 
             foreach ($entries as $entry) {
-                $node = $tree->resolve($check->calculated($entry->value())?->clade ?? $entry->value());
+                $calculated = $check->calculated($entry->value())?->clade;
+                $node       = $tree->resolve($calculated ?? $entry->value());
 
                 if ($node !== null && ($best === null || count($tree->lineage($node)) > count($tree->lineage($best['node'])))) {
-                    $best = ['node' => $node, 'entry' => $entry];
+                    $best = ['node' => $node, 'entry' => $entry, 'calculated' => $calculated !== null];
                 }
             }
 
             if ($best === null) {
+                $result[$line] = ['status' => 'unplaced'];
                 continue;
             }
 
             $closest = AncientSamples::closest($samples['rows'], $column, $best['node'], $index->names(), $index->parents());
 
             if ($closest === null) {
+                $result[$line] = ['status' => 'far'];
                 continue;
             }
 
             $shared = $index->names()[$closest['shared']] ?? '';
 
             $result[$line] = [
-                'haplogroup' => $index->names()[$best['node']] ?? '',
-                'from'       => $best['entry']->individual,
-                'closest'    => $closest,
-                'shared'     => $shared,
-                'age'        => YTreeStore::age($shared, $line === Lines::MT),
+                'status'        => 'ok',
+                'haplogroup'    => $index->names()[$best['node']] ?? '',
+                'from'          => $best['entry']->individual,
+                'calculated'    => $best['calculated'],
+                'contradiction' => $check->contradiction(array_map(static fn (DnaEntry $entry): string => $entry->value(), $entries)),
+                'closest'       => $closest,
+                'shared'        => $shared,
+                'age'           => YTreeStore::age($shared, $line === Lines::MT),
             ];
         }
 

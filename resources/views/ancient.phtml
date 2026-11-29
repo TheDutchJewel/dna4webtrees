@@ -11,7 +11,7 @@ use Fisharebest\Webtrees\Individual;
  * @var string     $title
  * @var Individual $individual
  * @var string     $version
- * @var array<string,array{haplogroup:string,from:Individual,closest:array{shared:int,samples:list<array<string,string>>,count:int,below:int},shared:string,age:array<string,int|string|null>|null}|null> $lines
+ * @var array<string,array<string,mixed>> $lines See Dna4WebtreesModule::ancientResult()
  */
 
 $headings = [Lines::Y => I18N::translate('Paternal line (Y-DNA)'), Lines::MT => I18N::translate('Maternal line (mtDNA)')];
@@ -27,13 +27,30 @@ $headings = [Lines::Y => I18N::translate('Paternal line (Y-DNA)'), Lines::MT => 
 <?php foreach ($lines as $line => $result) : ?>
     <h3 class="h5 mt-4"><?= $headings[$line] ?? '' ?></h3>
 
-    <?php if ($result === null) : ?>
-        <p class="text-muted"><?= I18N::translate('No haplogroup on this line could be placed in the tree of YFull, or no ancient sample is near it.') ?></p>
+    <?php if ($result['status'] !== 'ok') : ?>
+        <p class="text-muted">
+            <?php if ($result['status'] === 'none') : ?>
+                <?= I18N::translate('No haplogroup is recorded on this line.') ?>
+            <?php elseif ($result['status'] === 'unplaced') : ?>
+                <?= I18N::translate('The haplogroups on this line could not be placed in the tree of YFull.') ?>
+            <?php else : ?>
+                <?= I18N::translate('No ancient sample is near the haplogroup of this line.') ?>
+            <?php endif ?>
+        </p>
         <?php continue ?>
     <?php endif ?>
 
+    <?php if ($result['contradiction'] !== null) : ?>
+        <p class="alert alert-warning">
+            <?= I18N::translate('The haplogroups recorded on this line do not fit together (%s). The samples below belong to the deepest of them; if that entry or the relationship in the tree is wrong, they say nothing about this line.', e(implode(', ', $result['contradiction']['names']))) ?>
+        </p>
+    <?php endif ?>
+
     <p>
-        <?= I18N::translate('Haplogroup %1$s, recorded for %2$s.', '<strong>' . e($result['haplogroup']) . '</strong>', '<a href="' . e($result['from']->url()) . '">' . $result['from']->fullName() . '</a>') ?>
+        <?php $who = '<a href="' . e($result['from']->url()) . '">' . $result['from']->fullName() . '</a>' ?>
+        <?= $result['calculated']
+            ? I18N::translate('Haplogroup %1$s, calculated from the entry of %2$s.', '<strong>' . e($result['haplogroup']) . '</strong>', $who)
+            : I18N::translate('Haplogroup %1$s, recorded for %2$s.', '<strong>' . e($result['haplogroup']) . '</strong>', $who) ?>
         <?php if ($result['shared'] === $result['haplogroup']) : ?>
             <?= I18N::translate('%s ancient individuals are in this clade or below it.', I18N::number($result['closest']['count'])) ?>
         <?php else : ?>

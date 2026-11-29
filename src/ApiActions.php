@@ -217,11 +217,16 @@ trait ApiActions
         return $this->api($request, function () use ($request): array {
             $individual = $this->apiIndividual($request);
             $lines      = [];
+            $status     = [];
 
             foreach ($this->ancientResult($individual) as $line => $result) {
-                $lines[$line] = $result === null ? null : [
+                // Since level 14: null unless status is "ok"; statusOf* gives the reason.
+                $status[$line] = $result['status'];
+                $lines[$line]  = $result['status'] !== 'ok' ? null : [
                     'haplogroup' => $result['haplogroup'],
                     'from'       => $result['from']->xref(),
+                    'calculated' => $result['calculated'],
+                    'contradiction' => $result['contradiction'],
                     'shared'     => $result['shared'],
                     'tmrca'      => $result['age']['tmrca'] ?? null,
                     'count'      => $result['closest']['count'],
@@ -241,7 +246,7 @@ trait ApiActions
                 ];
             }
 
-            return ['xref' => $individual->xref(), 'version' => YTreeStore::ancient()['version'] ?? null, 'lines' => $lines];
+            return ['xref' => $individual->xref(), 'version' => YTreeStore::ancient()['version'] ?? null, 'lines' => $lines, 'status' => $status];
         });
     }
 

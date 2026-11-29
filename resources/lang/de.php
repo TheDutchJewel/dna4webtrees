@@ -691,4 +691,14 @@ return [
         => 'API-Nutzungsbedingungen',
     'General Terms of Use'
         => 'allgemeinen Nutzungsbedingungen',
+    'No haplogroup is recorded on this line.'
+        => 'Auf dieser Linie ist keine Haplogruppe eingetragen.',
+    'The haplogroups on this line could not be placed in the tree of YFull.'
+        => 'Die Haplogruppen dieser Linie ließen sich nicht im Baum von YFull einordnen.',
+    'No ancient sample is near the haplogroup of this line.'
+        => 'Keine alte Probe liegt in der Nähe der Haplogruppe dieser Linie.',
+    'The haplogroups recorded on this line do not fit together (%s). The samples below belong to the deepest of them; if that entry or the relationship in the tree is wrong, they say nothing about this line.'
+        => 'Die auf dieser Linie eingetragenen Haplogruppen passen nicht zusammen (%s). Die Proben unten gehören zur tiefsten davon; ist dieser Eintrag oder die Verwandtschaft im Stammbaum falsch, sagen sie nichts über diese Linie.',
+    'Haplogroup %1$s, calculated from the entry of %2$s.'
+        => 'Haplogruppe %1$s, berechnet aus dem Eintrag bei %2$s.',
 ];
