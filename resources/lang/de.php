@@ -545,4 +545,16 @@ return [
         => 'Bitte die Bäume neu laden, damit mtDNA-Mutationslisten eingeordnet werden können.',
     'common ancestors %1$s and %2$s generations up'
         => 'gemeinsame Vorfahren %1$s und %2$s Generationen höher',
+    'When an administrator starts it in the control panel, the web server downloads the Y-DNA and mtDNA trees of YFull from GitHub, to work out haplogroups. The browsers of visitors do not contact GitHub.'
+        => 'Wenn ein Administrator es in der Verwaltung auslöst, lädt der Webserver die Y-DNA- und mtDNA-Bäume von YFull von GitHub, um Haplogruppen zu bestimmen. Die Browser der Besucher nehmen keine Verbindung zu GitHub auf.',
+    'The IP address of the web server and technical request metadata.'
+        => 'Die IP-Adresse des Webservers und technische Metadaten der Anfrage.',
+    'DNA entries made with the module get a restriction notice (RESN): entries about living individuals, and matches with a living individual, are visible to the managers of the tree only, other entries to its members. Lists of mtDNA mutations are always visible to the managers only.'
+        => 'DNA-Einträge, die mit dem Modul angelegt werden, erhalten einen Beschränkungsvermerk (RESN): Einträge zu lebenden Personen und Treffer mit einer lebenden Person sehen nur die Verwalter des Stammbaums, andere Einträge seine Mitglieder. Listen von mtDNA-Mutationen sehen immer nur die Verwalter.',
+    'Managers see the DNA entries without a restriction notice and can add one.'
+        => 'Verwalter sehen die DNA-Einträge ohne Beschränkungsvermerk und können ihn ergänzen.',
+    'The chromosome map and the segments shared by three individuals are shown to members only.'
+        => 'Die Chromosomen-Karte und die von drei Personen geteilten Segmente sehen nur Mitglieder.',
+    'The module has no field for the kit numbers of testing companies. When a list of matches is imported, a match who is not in the tree is stored under initials.'
+        => 'Das Modul hat kein Feld für die Kit-Nummern der Testanbieter. Beim Einlesen einer Trefferliste wird ein Treffer, der nicht im Stammbaum steht, unter Initialen gespeichert.',
 ];

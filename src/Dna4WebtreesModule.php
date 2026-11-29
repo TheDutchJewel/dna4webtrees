@@ -66,7 +66,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.20.0';
+    public const VERSION = '0.20.1';
 
     // Providers offered in the form. Anything else can be typed in.
     public const PROVIDERS = ['AncestryDNA', '23andMe', 'MyHeritage', 'FamilyTreeDNA', 'Living DNA', 'YSEQ'];
@@ -108,6 +108,16 @@ class Dna4WebtreesModule extends AbstractModule implements
     public function customModuleSupportUrl(): string
     {
         return 'https://github.com/thobgg/dna4webtrees/issues';
+    }
+
+    /**
+     * Privacy information for the privacy policy of hh_legal_notice; that module calls this method if it exists.
+     *
+     * @return array<string,mixed>
+     */
+    public function privacyNotices(): array
+    {
+        return PrivacyNotices::build(static fn (string $text): string => I18N::translate($text));
     }
 
     public function resourcesFolder(): string

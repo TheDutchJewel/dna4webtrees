@@ -440,7 +440,14 @@ Tatsachen, im Export mit Datenschutz und für andere Module. Er wirkt weiter, we
 - **Die Beschränkung übersteht den Wechsel zu Gramps nicht.** Gramps und Gramps Web verwerfen `RESN` beim
   GEDCOM-Import, unter `ASSO` wie an jeder anderen Stelle; auch `RESN` an einer Person macht sie dort nicht privat
   (geprüft mit Gramps Web API 3.26.0). Nach dem Umzug eines Baums mit DNA-Einträgen zu Gramps oder Gramps Web
-  sind diese dort von Hand als privat zu kennzeichnen.
+  sind diese dort von Hand als privat zu kennzeichnen. Oder aus webtrees mit „Datenschutzeinstellungen verwenden“
+  auf Mitglied oder Besucher exportieren (Verwaltung > Stammbäume verwalten > Export): Dann stehen
+  beschränkte Einträge gar nicht erst in der Datei. Das gilt ebenso für jedes andere Programm, das `RESN`
+  vielleicht nicht übernimmt.
+
+Ist [hh_legal_notice](https://github.com/hartenthaler/hh_legal_notice) installiert, meldet das Modul dessen
+Datenschutzerklärung, welchen externen Dienst es anspricht (GitHub für die YFull-Bäume, nur wenn ein Administrator
+sie lädt) und wie es DNA-Einträge schützt.
 
 Ob eine Haplogruppe oder die bloße Tatsache eines Tests "genetische Daten" nach Art. 9 DSGVO sind, hat keine
 Behörde und kein Gericht entschieden, soweit wir es finden konnten. Die Veröffentlichung auf einer öffentlichen

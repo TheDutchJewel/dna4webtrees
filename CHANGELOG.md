@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.1 (unreleased)
+
+- `privacyNotices()` for the privacy policy of hh_legal_notice: GitHub as the external service for the YFull trees,
+  and the measures the module takes to protect DNA entries.
+- README: export with privacy settings when a file goes to Gramps or another program that may not keep `RESN`.
+
 ## 0.20.0 (2026-11-28, pre-release)
 
 - mtDNA haplogroup from a list of mutations (differences from the rCRS or the RSRS), placed in the YFull MTree by

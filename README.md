@@ -425,7 +425,14 @@ tab, in exports with privacy, and for other modules. It keeps working if this mo
   defines `RESN` there, but webtrees 2.2 applies it and keeps it when the entry is edited.
 - **A restriction does not survive the move to Gramps.** Gramps and Gramps Web drop `RESN` on a GEDCOM import,
   below `ASSO` as at any other place; `RESN` at an individual does not make it private either (checked with Gramps
-  Web API 3.26.0). After moving a tree with DNA entries to Gramps or Gramps Web, mark them private there.
+  Web API 3.26.0). After moving a tree with DNA entries to Gramps or Gramps Web, mark them private there. Or
+  export from webtrees with "Apply privacy settings" set to Member or Visitor (control panel > Manage family
+  trees > Export): then restricted entries are not in the file at all. The same holds for any other program
+  that may not keep `RESN`.
+
+The module tells the privacy policy of [hh_legal_notice](https://github.com/hartenthaler/hh_legal_notice) which
+external service it contacts (GitHub, for the YFull trees, only when an administrator fetches them) and how it
+protects DNA entries, if that module is installed.
 
 Whether a haplogroup or the mere fact of a test is "genetic data" under Article 9 GDPR has not been decided by any
 authority or court we could find. Publishing on a public website is not covered by the household exemption (CJEU,
