@@ -557,4 +557,148 @@ return [
         => 'De chromosomenkaart en de door drie personen gedeelde segmenten zijn uitsluitend zichtbaar voor leden.',
     'The module has no field for the kit numbers of testing companies. When a list of matches is imported, a match who is not in the tree is stored under initials.'
         => 'De module heeft geen veld voor kitnummers van testaanbieders. Wanneer een lijst met DNA-overeenkomsten wordt geïmporteerd, wordt een overeenkomst met iemand die niet in de stamboom voorkomt opgeslagen onder initialen.',
+    'DNA on WikiTree'
+        => 'DNA op WikiTree',
+    'Look up on WikiTree'
+        => 'Op WikiTree bekijken',
+    'Look up DNA tests on WikiTree'
+        => 'DNA-tests op WikiTree bekijken',
+    'If an individual has a WikiTree ID, members can look up on the DNA tab which DNA tests WikiTree connects to the profile, with their Y-DNA and mtDNA haplogroups. The web server asks WikiTree only on that click and sends the WikiTree ID; nothing is stored, as the rules of WikiTree require. Who took a test is not shown.'
+        => 'Als een persoon een WikiTree-id heeft, kunnen leden op het DNA-tabblad bekijken welke DNA-tests WikiTree aan het profiel koppelt, met de bijbehorende Y-DNA- en mtDNA-haplogroepen. De webserver raadpleegt WikiTree alleen na deze klik en verzendt daarbij de WikiTree-id; er wordt niets opgeslagen, zoals de regels van WikiTree voorschrijven. Wie de test heeft gedaan wordt niet weergegeven.',
+    'The WikiTree ID is read from %1$s with %2$s, from %3$s with a link to the profile, or from %4$s with %5$s, as the GEDCOM export of WikiTree writes it.'
+        => 'De WikiTree-id wordt gelezen uit %1$s met %2$s, uit %3$s met een koppeling naar het profiel of uit %4$s met %5$s, zoals de GEDCOM-export van WikiTree deze opslaat.',
+    'WikiTree does not know the profile %s. Please check the WikiTree ID recorded for this individual.'
+        => 'WikiTree kent profiel %s niet. Controleer de voor deze persoon vastgelegde WikiTree-id.',
+    'WikiTree could not be asked just now. Please try again later.'
+        => 'WikiTree kon momenteel niet worden geraadpleegd. Probeer het later opnieuw.',
+    'WikiTree connects no DNA test to the profile %s, or the profile is private.'
+        => 'WikiTree koppelt geen DNA-test aan profiel %s, of het profiel is privé.',
+    'WikiTree connects these DNA tests to the profile %s:'
+        => 'WikiTree koppelt deze DNA-tests aan profiel %s:',
+    'Autosomal'
+        => 'Autosomaal',
+    'test takers related up to the eighth degree'
+        => 'Geteste personen verwant tot en met de achtste graad',
+    'Other'
+        => 'Overig',
+    '%1$s: the haplogroups on WikiTree and in this tree do not fit one line (%2$s).'
+        => '%1$s: de haplogroepen op WikiTree en in deze stamboom passen niet op één lijn (%2$s).',
+    '%s: the haplogroups on WikiTree fit those on the same line in this tree.'
+        => '%s: de haplogroepen op WikiTree komen overeen met die op dezelfde lijn in deze stamboom.',
+    'WikiTree connects a Y-DNA test to all men of the paternal line of its test taker, an mtDNA test to all descendants of the earliest known woman of the maternal line through her daughters, and an autosomal test to all blood relatives up to the eighth degree. So a Y-DNA haplogroup here belongs to the paternal line of this individual and an mtDNA haplogroup to the maternal line. WikiTree often has older names of haplogroups, which cannot always be compared. Who took a test is shown on WikiTree only.'
+        => 'WikiTree koppelt een Y-DNA-test aan alle mannen van de vaderlijn van de geteste persoon, een mtDNA-test aan alle nakomelingen van de vroegst bekende vrouw in de moederlijn via haar dochters, en een autosomale test aan alle bloedverwanten tot en met de achtste graad. Een Y-DNA-haplogroep hoort hier dus bij de vaderlijn van deze persoon en een mtDNA-haplogroep bij de moederlijn. WikiTree gebruikt vaak oudere namen voor haplogroepen, die niet altijd vergelijkbaar zijn. Wie de test heeft gedaan wordt alleen op WikiTree weergegeven.',
+    'The data come from WikiTree at this moment and are not stored.'
+        => 'Deze gegevens worden op dit moment van WikiTree opgehaald en niet opgeslagen.',
+    'When a member asks for it on the DNA tab, the web server asks WikiTree which DNA tests are connected to the WikiTree profile recorded for the individual. The answer is shown and not stored. The browsers of visitors do not contact WikiTree.'
+        => 'Wanneer een lid dit op het DNA-tabblad opvraagt, vraagt de webserver aan WikiTree welke DNA-tests zijn gekoppeld aan het voor deze persoon vastgelegde WikiTree-profiel. Het antwoord wordt weergegeven maar niet opgeslagen. Browsers van bezoekers maken geen verbinding met WikiTree.',
+    'The WikiTree ID recorded for the individual.'
+        => 'De voor deze persoon vastgelegde WikiTree-id.',
+    'Y-STR'
+        => 'Y-STR',
+    'Y-STR results'
+        => 'Y-STR-resultaten',
+    'Optional, only for Y-DNA. The markers with their values, or the CSV file of FamilyTreeDNA pasted in (a line of marker names and a line of values). The tab then compares them with the other men in the tree who have Y-STR results.'
+        => 'Optioneel, alleen voor Y-DNA. De markers met hun waarden, of het CSV-bestand van FamilyTreeDNA ingevoegd (één regel met markernamen en één regel met waarden). Het tabblad vergelijkt deze vervolgens met de andere mannen in de stamboom die Y-STR-resultaten hebben.',
+    'The Y-STR results could not be read. They need marker names with values, for example DYS393=13, DYS390=24, DYS385=11-14, or the CSV file of FamilyTreeDNA.'
+        => 'De Y-STR-resultaten konden niet worden gelezen. Er zijn markernamen met waarden nodig, bijvoorbeeld DYS393=13, DYS390=24, DYS385=11-14, of het CSV-bestand van FamilyTreeDNA.',
+    'Y-STR results belong to a Y-DNA test.'
+        => 'Y-STR-resultaten horen bij een Y-DNA-test.',
+    '%1$s markers (complete up to Y-%2$s)'
+        => '%1$s markers (volledig tot en met Y-%2$s)',
+    '%s markers'
+        => '%s markers',
+    'Y-STR comparison'
+        => 'Y-STR-vergelijking',
+    '%1$s is on the same paternal line according to the tree, but the genetic distance at Y-%2$s is %3$s, more than the %4$s that FamilyTreeDNA allows for a match. This can point to a wrong relationship in the tree, a wrong entry, or a very distant common ancestor.'
+        => '%1$s bevindt zich volgens de stamboom op dezelfde vaderlijn, maar de genetische afstand bij Y-%2$s bedraagt %3$s, meer dan de %4$s die FamilyTreeDNA toestaat voor een overeenkomst. Dit kan wijzen op een onjuiste verwantschap in de stamboom, een onjuiste invoer of een zeer ver verwijderde gemeenschappelijke voorouder.',
+    'Genetic distance'
+        => 'Genetische afstand',
+    'Markers compared'
+        => 'Vergeleken markers',
+    'In the tree'
+        => 'In de stamboom',
+    'at Y-%s'
+        => 'bij Y-%s',
+    'match'
+        => 'overeenkomst',
+    'no common panel'
+        => 'geen gemeenschappelijk panel',
+    'same paternal line'
+        => 'dezelfde vaderlijn',
+    'other paternal line'
+        => 'andere vaderlijn',
+    'The genetic distance is counted by the rules of FamilyTreeDNA, at the largest panel both men have (Y-12 to Y-111). A match is a distance within the limit of FamilyTreeDNA for that panel: 0, 2, 4, 7 or 10. Men of another paternal line in the tree who match can point to a common paternal ancestor that the tree does not show. The number of generations to the common ancestor is not estimated: the published mutation rates of the markers may not be passed on freely.'
+        => 'De genetische afstand wordt berekend volgens de regels van FamilyTreeDNA, voor het grootste panel dat beide mannen hebben (Y-12 tot Y-111). Een overeenkomst is een afstand binnen de grens van FamilyTreeDNA voor dat panel: 0, 2, 4, 7 of 10. Mannen uit een andere vaderlijn in de stamboom die overeenkomen, kunnen wijzen op een gemeenschappelijke voorouder in de vaderlijn die niet in de stamboom voorkomt. Het aantal generaties tot deze gemeenschappelijke voorouder wordt niet geschat: de gepubliceerde mutatiesnelheden van de markers mogen niet vrij worden verspreid.',
+    'about %1$s years ago (%2$s–%3$s)'
+        => 'ongeveer %1$s jaar geleden (%2$s–%3$s)',
+    'about %s years ago'
+        => 'ongeveer %s jaar geleden',
+    'formed %s'
+        => 'ontstaan %s',
+    'most recent common ancestor %s'
+        => 'meest recente gemeenschappelijke voorouder %s',
+    'Age of %1$s in the tree of YFull %2$s: %3$s.'
+        => 'Leeftijd van %1$s in de YFull-stamboom %2$s: %3$s.',
+    'Ancient DNA'
+        => 'Oud DNA',
+    'Ancient DNA of the lines of %s'
+        => 'Oud DNA van de lijnen van %s',
+    'Paternal line (Y-DNA)'
+        => 'Vaderlijn (Y-DNA)',
+    'Maternal line (mtDNA)'
+        => 'Moederlijn (mtDNA)',
+    'Ancient DNA shows where people of a line, or of a line related to it, lived in the past. For the haplogroup of each line this page lists the ancient individuals whose line parts latest from it: they share the deepest clade with it. The oldest come first.'
+        => 'Oud DNA laat zien waar personen van een lijn, of van een verwante lijn, vroeger leefden. Voor de haplogroep van elke lijn toont deze pagina de oude personen waarvan de lijn zich het laatst daarvan heeft afgesplitst: zij delen dezelfde diepste clade. De oudste worden eerst weergegeven.',
+    'No haplogroup on this line could be placed in the tree of YFull, or no ancient sample is near it.'
+        => 'Geen haplogroep op deze lijn kon in de YFull-stamboom worden geplaatst, of er bevindt zich geen oude DNA-steekproef in de buurt daarvan.',
+    'Haplogroup %1$s, recorded for %2$s.'
+        => 'Haplogroep %1$s, vastgelegd voor %2$s.',
+    '%s ancient individuals are in this clade or below it.'
+        => '%s oude personen behoren tot deze clade of een onderliggende clade.',
+    'The nearest ancient individuals share the clade %1$s with it: %2$s individuals.'
+        => 'De dichtstbijzijnde oude personen delen clade %1$s ermee: %2$s personen.',
+    'The most recent common ancestor of %1$s lived about %2$s years ago (YFull).'
+        => 'De meest recente gemeenschappelijke voorouder van %1$s leefde ongeveer %2$s jaar geleden (YFull).',
+    'Publication'
+        => 'Publicatie',
+    'map'
+        => 'kaart',
+    'and %s more'
+        => 'en nog %s',
+    'This is a hint, not a statement about your own ancestors. An ancient individual of a related line lived where that line was at the time, which may be far from where your own line was. The haplogroups of ancient samples were called automatically and are often less deep than they could be. Places of finds are not places of origin.'
+        => 'Dit is een aanwijzing, geen uitspraak over uw eigen voorouders. Een oude persoon uit een verwante lijn leefde op de plaats waar die lijn zich toen bevond, en dat kan ver verwijderd zijn van de plaats waar uw eigen lijn zich bevond. De haplogroepen van oude monsters zijn automatisch bepaald en vaak minder diep ingedeeld dan mogelijk zou zijn. Vindplaatsen zijn geen herkomstplaatsen.',
+    'Data: Allen Ancient DNA Resource (AADR), version %1$s, Mallick et al., Scientific Data 11, 182 (2024), %2$s, CC0; for each individual the original publication is given. Haplogroups placed in the trees of YFull (CC BY 4.0).'
+        => 'Gegevens: Allen Ancient DNA Resource (AADR), versie %1$s, Mallick et al., Scientific Data 11, 182 (2024), %2$s, CC0; voor elke persoon wordt de oorspronkelijke publicatie vermeld. Haplogroepen zijn ingedeeld in de stambomen van YFull (CC BY 4.0).',
+    'The ancient samples have been fetched: AADR %1$s, %2$s samples placed in the trees.'
+        => 'De oude monsters zijn opgehaald: AADR %1$s, %2$s monsters ingedeeld in de stambomen.',
+    'The ancient samples could not be fetched: %s'
+        => 'De oude monsters konden niet worden opgehaald: %s',
+    'The Allen Ancient DNA Resource (AADR, Harvard, CC0) lists ancient individuals with their place, date and Y-DNA and mtDNA haplogroups. With it the DNA tab shows the ancient individuals nearest to the lines of an individual. The table (about 13 MB) is fetched from %s; only the server contacts it, and no data from your family trees is sent. The trees of YFull are needed first.'
+        => 'De Allen Ancient DNA Resource (AADR, Harvard, CC0) bevat oude personen met hun vindplaats, datering en Y-DNA- en mtDNA-haplogroepen. Daarmee toont het DNA-tabblad de oude personen die het dichtst bij de lijnen van een persoon staan. De tabel (ongeveer 13 MB) wordt opgehaald van %s; alleen de server maakt verbinding en er worden geen gegevens uit uw stambomen verzonden. De stambomen van YFull zijn hiervoor eerst vereist.',
+    'Not fetched yet.'
+        => 'Nog niet opgehaald.',
+    'Stored: AADR %1$s with %2$s samples placed in the trees.'
+        => 'Opgeslagen: AADR %1$s met %2$s monsters ingedeeld in de stambomen.',
+    'Fetch the ancient samples'
+        => 'Oude monsters ophalen',
+    'Fetch the current ancient samples'
+        => 'Huidige oude monsters ophalen',
+    'When an administrator starts it in the control panel, the web server downloads the table of ancient DNA samples of the Allen Ancient DNA Resource from Harvard Dataverse. The browsers of visitors do not contact Harvard Dataverse.'
+        => 'Wanneer een beheerder dit in het configuratiescherm start, downloadt de webserver de tabel met oude DNA-monsters van de Allen Ancient DNA Resource van Harvard Dataverse. De browsers van bezoekers maken geen verbinding met Harvard Dataverse.',
+    'The table is fetched through the API of Harvard Dataverse. By fetching it you accept its %1$s and %2$s.'
+        => 'De tabel wordt opgehaald via de API van Harvard Dataverse. Door deze op te halen gaat u akkoord met de %1$s en %2$s daarvan.',
+    'API Terms of Use'
+        => 'API-gebruiksvoorwaarden',
+    'General Terms of Use'
+        => 'algemene gebruiksvoorwaarden',
+    'No haplogroup is recorded on this line.'
+        => 'Op deze lijn is geen haplogroep vastgelegd.',
+    'The haplogroups on this line could not be placed in the tree of YFull.'
+        => 'De haplogroepen op deze lijn konden niet in de stamboom van YFull worden ingedeeld.',
+    'No ancient sample is near the haplogroup of this line.'
+        => 'Er bevindt zich geen oud monster in de buurt van de haplogroep van deze lijn.',
+    'The haplogroups recorded on this line do not fit together (%s). The samples below belong to the deepest of them; if that entry or the relationship in the tree is wrong, they say nothing about this line.'
+        => 'De op deze lijn vastgelegde haplogroepen passen niet bij elkaar (%s). De onderstaande monsters behoren tot de diepste daarvan; als die invoer of de verwantschap in de stamboom onjuist is, zeggen zij niets over deze lijn.',
+    'Haplogroup %1$s, calculated from the entry of %2$s.'
+        => 'Haplogroep %1$s, berekend op basis van de invoer van %2$s.',
 ];
