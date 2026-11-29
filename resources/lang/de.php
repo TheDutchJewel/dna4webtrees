@@ -203,12 +203,12 @@ return [
         => 'Großelternteil oder Enkel',
     'Great-grandparent or great-grandchild'
         => 'Urgroßelternteil oder Urenkel',
-    'Aunt, uncle, niece or nephew'
-        => 'Tante, Onkel, Nichte oder Neffe',
-    'Great-aunt, great-uncle, great-niece or great-nephew'
-        => 'Großtante, Großonkel, Großnichte oder Großneffe',
-    'Great-great-aunt, great-great-uncle or their counterpart'
-        => 'Urgroßtante, Urgroßonkel oder deren Gegenstück',
+    'Uncle, aunt, nephew or niece'
+        => 'Onkel, Tante, Neffe oder Nichte',
+    'Great-uncle, great-aunt, great-nephew or great-niece'
+        => 'Großonkel, Großtante, Großneffe oder Großnichte',
+    'Great-great-uncle, great-great-aunt or their counterpart'
+        => 'Urgroßonkel, Urgroßtante oder deren Gegenstück',
     'Half: %s'
         => 'Halb: %s',
     'Cousin of degree %s'

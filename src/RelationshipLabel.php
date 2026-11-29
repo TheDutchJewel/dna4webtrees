@@ -22,9 +22,9 @@ final class RelationshipLabel
             'GP'     => I18N::translate('Grandparent or grandchild'),
             'GGP'    => I18N::translate('Great-grandparent or great-grandchild'),
             'SIB'    => I18N::translate('Sibling'),
-            'AUNT'   => I18N::translate('Aunt, uncle, niece or nephew'),
-            'GAUNT'  => I18N::translate('Great-aunt, great-uncle, great-niece or great-nephew'),
-            'GGAUNT' => I18N::translate('Great-great-aunt, great-great-uncle or their counterpart'),
+            'AUNT'   => I18N::translate('Uncle, aunt, nephew or niece'),
+            'GAUNT'  => I18N::translate('Great-uncle, great-aunt, great-nephew or great-niece'),
+            'GGAUNT' => I18N::translate('Great-great-uncle, great-great-aunt or their counterpart'),
             default  => self::cousin($base),
         };
 

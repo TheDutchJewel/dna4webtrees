@@ -6,6 +6,8 @@
   maternal line of an individual, with date, place, haplogroup and publication. The table is fetched once by an
   administrator. Harvard Dataverse is reported to hh_legal_notice as a service.
 - JSON routes level 14: `ApiAncient`, `ancient` in `ApiInfo`.
+- Relationship names in one order: uncle, aunt, nephew, niece (as in "uncles and aunts" elsewhere).
+- README: pictures of the Y-STR comparison and of ancient DNA.
 
 ## 0.22.0 (unreleased)
 
