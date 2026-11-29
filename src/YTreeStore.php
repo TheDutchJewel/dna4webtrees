@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees;
 
+use Dna4Webtrees\Haplo\AncientSamples;
 use Dna4Webtrees\Haplo\MtClade;
 use Dna4Webtrees\Haplo\YClade;
 use Dna4Webtrees\Haplo\YLine;
@@ -31,6 +32,9 @@ final class YTreeStore
     private static YTreeIndex|null $index = null;
 
     private static YTreeIndex|null $mt_index = null;
+
+    /** @var array{version:string,rows:list<array<string,string>>}|null */
+    private static array|null $ancient = null;
 
     public static function directory(): string
     {
@@ -121,6 +125,56 @@ final class YTreeStore
     }
 
     /**
+     * Fetch the table of the Allen Ancient DNA Resource and place its samples in the trees.
+     *
+     * @return array{version:string,samples:int}
+     */
+    public static function fetchAncient(): array
+    {
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(300);
+
+        [$y, $mt] = self::cladeTrees();
+
+        if ($y === null && $mt === null) {
+            throw new RuntimeException('Fetch the trees of YFull first.');
+        }
+
+        self::$ancient = null;
+
+        return AncientSamples::fetch(self::directory(), $y, $mt);
+    }
+
+    /**
+     * @return array{version:string,rows:list<array<string,string>>}|null
+     */
+    public static function ancient(): array|null
+    {
+        return self::$ancient ??= AncientSamples::load(self::directory());
+    }
+
+    private static function placeAncientAgain(): void
+    {
+        [$y, $mt] = self::cladeTrees();
+
+        AncientSamples::placeAgain(self::directory(), $y, $mt);
+        self::$ancient = null;
+    }
+
+    /**
+     * The trees for placing names: by name or by a SNP after the hyphen.
+     *
+     * @return array{0:YClade|null,1:YClade|null}
+     */
+    private static function cladeTrees(): array
+    {
+        $index    = self::index();
+        $mt_index = self::mtIndex();
+
+        return [$index === null ? null : new YClade($index), $mt_index === null ? null : new YClade($mt_index)];
+    }
+
+    /**
      * Fetch the current trees and convert them.
      *
      * @return array{version:string,clades:int,mt_version:string,mt_clades:int}
@@ -150,6 +204,9 @@ final class YTreeStore
 
         self::$index    = null;
         self::$mt_index = null;
+
+        // Ancient samples fetched before are placed in the new trees.
+        self::placeAncientAgain();
 
         return ['version' => $version, 'clades' => $result['clades'], 'mt_version' => $mt_version, 'mt_clades' => $mt['clades']];
     }

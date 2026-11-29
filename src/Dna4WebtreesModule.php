@@ -14,7 +14,9 @@ use Dna4Webtrees\Dna\MatchData;
 use Dna4Webtrees\Dna\MatchList;
 use Dna4Webtrees\Dna\SegmentTable;
 use Dna4Webtrees\Dna\Triangulation;
+use Dna4Webtrees\Haplo\AncientSamples;
 use Dna4Webtrees\Haplo\MtReference;
+use Dna4Webtrees\Haplo\YClade;
 use Dna4Webtrees\Haplo\YStr;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
@@ -69,7 +71,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.22.0';
+    public const VERSION = '0.23.0';
 
     private const PREFERENCE_WIKITREE = 'wikitree';
 
@@ -248,6 +250,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'same_mt'     => $reader->entriesOnSameLine($individual, Lines::MT),
             'y_str'       => $reader->yStrComparisons($individual),
             'unprotected' => $is_manager ? count($reader->unprotectedEntries()) : 0,
+            'ancient_url' => YTreeStore::ancient() !== null ? $this->actionUrl('Ancient', $tree, ['xref' => $individual->xref()]) : '',
             'wikitree_url' => $this->wikiTreeId($individual) !== null ? $this->actionUrl('WikiTree', $tree, ['xref' => $individual->xref()]) : '',
         ]);
     }
@@ -1105,8 +1108,108 @@ class Dna4WebtreesModule extends AbstractModule implements
             'mtree_version' => $mt_index?->version() ?? '',
             'mtree_mutations' => $mt_index?->hasMutations() ?? false,
             'wikitree'      => $this->wikiTreeEnabled(),
+            'ancient'       => YTreeStore::ancient(),
+            'ancient_url'   => $this->moduleUrl('AdminAncient'),
+            'ancient_source' => AncientSamples::SOURCE,
             'wikitree_url'  => $this->moduleUrl('AdminWikiTree'),
         ]);
+    }
+
+    /**
+     * Fetch the ancient samples of the AADR. The name contains "Admin", so webtrees allows administrators only.
+     */
+    public function postAdminAncientAction(ServerRequestInterface $request): ResponseInterface
+    {
+        try {
+            $result = YTreeStore::fetchAncient();
+
+            FlashMessages::addMessage(I18N::translate('The ancient samples have been fetched: AADR %1$s, %2$s samples placed in the trees.', e($result['version']), I18N::number($result['samples'])), 'success');
+        } catch (Throwable $exception) {
+            FlashMessages::addMessage(I18N::translate('The ancient samples could not be fetched: %s', e($exception->getMessage())), 'danger');
+        }
+
+        return redirect($this->moduleUrl('Admin'));
+    }
+
+    /**
+     * Ancient samples nearest to the paternal and the maternal line of an individual.
+     */
+    public function getAncientAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree       = Validator::attributes($request)->tree();
+        $user       = Validator::attributes($request)->user();
+        $xref       = Validator::queryParams($request)->isXref()->string('xref');
+        $individual = Auth::checkIndividualAccess(Registry::individualFactory()->make($xref, $tree));
+
+        Auth::checkComponentAccess($this, ModuleTabInterface::class, $tree, $user);
+
+        return $this->viewResponse($this->name() . '::ancient', [
+            'title'      => I18N::translate('Ancient DNA of the lines of %s', $individual->fullName()),
+            'tree'       => $tree,
+            'individual' => $individual,
+            'lines'      => $this->ancientResult($individual),
+            'version'    => YTreeStore::ancient()['version'] ?? '',
+        ]);
+    }
+
+    /**
+     * For the Y line and the mt line: the haplogroup that is used (the deepest of the individual and the others on
+     * the line), who has it, and the ancient samples nearest to it.
+     *
+     * @return array<string,array{haplogroup:string,from:Individual,closest:array{shared:int,samples:list<array<string,string>>,count:int,below:int},shared:string,age:array<string,int|string|null>|null}|null>
+     */
+    private function ancientResult(Individual $individual): array
+    {
+        $samples = YTreeStore::ancient();
+        $reader  = new DnaReader($individual->tree());
+        $result  = [];
+
+        foreach ([Lines::Y => [YTreeStore::index(), 'y'], Lines::MT => [YTreeStore::mtIndex(), 'mt']] as $line => [$index, $column]) {
+            $result[$line] = null;
+
+            if ($samples === null || $index === null) {
+                continue;
+            }
+
+            $tree    = new YClade($index);
+            $check   = $line === Lines::Y ? YTreeStore::line() : YTreeStore::mtLine();
+            $entries = [
+                ...array_filter($reader->entries($individual), static fn (DnaEntry $entry): bool => $line === Lines::Y ? $entry->isOnYLine() : $entry->isOnMtLine()),
+                ...$reader->entriesOnSameLine($individual, $line),
+            ];
+
+            $best = null;
+
+            foreach ($entries as $entry) {
+                $node = $tree->resolve($check->calculated($entry->value())?->clade ?? $entry->value());
+
+                if ($node !== null && ($best === null || count($tree->lineage($node)) > count($tree->lineage($best['node'])))) {
+                    $best = ['node' => $node, 'entry' => $entry];
+                }
+            }
+
+            if ($best === null) {
+                continue;
+            }
+
+            $closest = AncientSamples::closest($samples['rows'], $column, $best['node'], $index->names(), $index->parents());
+
+            if ($closest === null) {
+                continue;
+            }
+
+            $shared = $index->names()[$closest['shared']] ?? '';
+
+            $result[$line] = [
+                'haplogroup' => $index->names()[$best['node']] ?? '',
+                'from'       => $best['entry']->individual,
+                'closest'    => $closest,
+                'shared'     => $shared,
+                'age'        => YTreeStore::age($shared, $line === Lines::MT),
+            ];
+        }
+
+        return $result;
     }
 
     /**

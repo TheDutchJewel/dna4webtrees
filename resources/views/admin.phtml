@@ -17,6 +17,9 @@ use Fisharebest\Webtrees\Tree;
  * @var string $mtree_version
  * @var bool   $mtree_mutations
  * @var bool   $wikitree
+ * @var array{version:string,rows:list<array<string,string>>}|null $ancient
+ * @var string $ancient_url
+ * @var string $ancient_source
  * @var string $wikitree_url
  */
 
@@ -75,6 +78,29 @@ use Fisharebest\Webtrees\Tree;
 
 <form method="post" action="<?= e($ytree_url) ?>">
     <button class="btn btn-primary" type="submit"><?= $ytree_version === '' ? I18N::translate('Fetch the trees') : I18N::translate('Fetch the current trees') ?></button>
+    <?= csrf_field() ?>
+</form>
+
+<h2 class="mt-5"><?= I18N::translate('Ancient DNA') ?></h2>
+
+<p>
+    <?= I18N::translate('The Allen Ancient DNA Resource (AADR, Harvard, CC0) lists ancient individuals with their place, date and Y-DNA and mtDNA haplogroups. With it the DNA tab shows the ancient individuals nearest to the lines of an individual. The table (about 13 MB) is fetched from %s; only the server contacts it, and no data from your family trees is sent. The trees of YFull are needed first.', '<a href="' . e($ancient_source) . '">' . e($ancient_source) . '</a>') ?>
+</p>
+
+<p>
+    <?php if ($ancient === null) : ?>
+        <?= I18N::translate('Not fetched yet.') ?>
+    <?php else : ?>
+        <?= I18N::translate('Stored: AADR %1$s with %2$s samples placed in the trees.', e($ancient['version']), I18N::number(count($ancient['rows']))) ?>
+    <?php endif ?>
+</p>
+
+<p class="small">
+    <?= I18N::translate('The table is fetched through the API of Harvard Dataverse. By fetching it you accept its %1$s and %2$s.', '<a href="https://support.dataverse.harvard.edu/harvard-dataverse-api-terms-use">' . I18N::translate('API Terms of Use') . '</a>', '<a href="https://support.dataverse.harvard.edu/harvard-dataverse-general-terms-use">' . I18N::translate('General Terms of Use') . '</a>') ?>
+</p>
+
+<form method="post" action="<?= e($ancient_url) ?>">
+    <button class="btn btn-primary" type="submit"><?= $ancient === null ? I18N::translate('Fetch the ancient samples') : I18N::translate('Fetch the current ancient samples') ?></button>
     <?= csrf_field() ?>
 </form>
 

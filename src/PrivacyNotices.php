@@ -36,6 +36,18 @@ final class PrivacyNotices
             ],
         ];
 
+        $services[] = [
+            'service_id'  => 'harvard-dataverse',
+            'name'        => 'Harvard Dataverse',
+            'url'         => 'https://dataverse.harvard.edu/',
+            'country'     => 'United States',
+            'privacy_url' => 'https://support.dataverse.harvard.edu/harvard-dataverse-privacy-policy',
+            'description' => $translate('When an administrator starts it in the control panel, the web server downloads the table of ancient DNA samples of the Allen Ancient DNA Resource from Harvard Dataverse. The browsers of visitors do not contact Harvard Dataverse.'),
+            'data'        => [
+                $translate('The IP address of the web server and technical request metadata.'),
+            ],
+        ];
+
         if ($wikitree) {
             $services[] = [
                 'service_id'  => 'wikitree',

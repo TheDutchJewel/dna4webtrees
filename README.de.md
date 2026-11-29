@@ -191,6 +191,35 @@ es dort nur, wenn die Website die Haplogruppe unter diesem Namen kennt.
 Beginnen Haplogruppen einer Linie mit verschiedenen Buchstaben, weist der Reiter darauf hin. Das kann an einer
 falschen Verwandtschaft oder einem falschen Eintrag liegen oder an unterschiedlich genauen Ergebnissen.
 
+### Alte DNA
+
+Die [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR, Harvard, CC0; Mallick et al., Scientific
+Data 11, 182, 2024, doi:10.1038/s41597-024-03031-7) verzeichnet alte Individuen mit Fundort, Datierung und Y-DNA-
+und mtDNA-Haplogruppe. Ein Administrator lädt ihre Tabelle einmal (Verwaltung > Module > DNA, etwa 13 MB, nach den
+Bäumen von YFull); nur der Webserver nimmt Verbindung zu Harvard Dataverse auf, aus den Stammbäumen wird nichts
+gesendet. Die Tabelle kommt über die API von Harvard Dataverse; wer sie lädt, nimmt deren
+[API-Nutzungsbedingungen](https://support.dataverse.harvard.edu/harvard-dataverse-api-terms-use) an (gelesen am
+29.11.2026: die Anwendung darf ihre Identität nicht verbergen, keine unangemessene Bandbreite nutzen und die Daten
+nicht verkaufen) und deren allgemeine Nutzungsbedingungen.
+
+„Alte DNA“ im Reiter zeigt dann für die Vater- und die Mutterlinie einer Person die alten Individuen, deren Linie sich
+am spätesten von ihr trennt: die mit der tiefsten gemeinsamen Gruppe mit der Haplogruppe, die bei der Person oder
+bei jemandem auf derselben Linie eingetragen ist, die ältesten zuerst, mit Datierung, Fundort, Haplogruppe und
+ursprünglicher Veröffentlichung, dazu das Alter der gemeinsamen Gruppe nach YFull. Bei R-U106 sind das zum Beispiel
+Gräber in Dänemark, Böhmen und England aus der Zeit um 2200 v. Chr.
+
+Berücksichtigt werden Individuen, deren Bewertung in der AADR PASS enthält, jedes einmal. Die von Hand bestimmte
+Y-Haplogruppe wird genommen, wenn sie sich im YFull-Baum einordnen lässt, sonst die automatisch bestimmte
+(Kurzform mit der letzten Mutation, auf Grundlage von YFull 12.03); die mtDNA-Haplogruppe wird am ersten
+Schreibzeichen abgeschnitten (`U5a1+@16192` ergibt `U5a1`). Mit AADR v66.p1 und den aktuellen Bäumen ließen sich
+97,5 % der Y- und 99 % der mtDNA-Haplogruppen einordnen. Werden die Bäume neu geladen, werden die Proben neu
+eingeordnet.
+
+Das ist ein Hinweis, keine Aussage über die eigenen Vorfahren: Ein Individuum einer verwandten Linie lebte dort, wo
+diese Linie damals war, die Haplogruppen alter Proben sind oft weniger tief bestimmt, als sie sein könnten, und ein
+Fundort ist kein Herkunftsort. Die Herkunftsländer heutiger Tester (wie YFull und FamilyTreeDNA Discover sie zeigen)
+werden nicht verwendet, weil sie nicht unter einer Lizenz veröffentlicht sind, die die Weitergabe erlaubt.
+
 ### Y-STR
 
 Ein Y-DNA-Test kann seine STR-Ergebnisse bekommen: im Formular „DNA-Test hinzufügen“ als Liste (`DYS393=13,

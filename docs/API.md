@@ -3,7 +3,7 @@
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
 these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0, level 5 since
 0.14.0, level 6 since 0.15.0, level 7 since
-0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0, level 11 since 0.20.0, level 12 since 0.21.0, level 13 since 0.22.0.
+0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0, level 11 since 0.20.0, level 12 since 0.21.0, level 13 since 0.22.0, level 14 since 0.23.0.
 
 ## Conventions
 
@@ -29,7 +29,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 
 | Action | Parameters | Answer |
 |-|-|-|
-| `ApiInfo` | | `module`, `version`, `ytree` and `mtree` (versions of the YFull trees or null; `mtree` since level 2), `mtreeMutations` (since level 11), `wikitree` (since level 12: the look-up on WikiTree is on), `providers`, `testTypes`, `restrictions` |
+| `ApiInfo` | | `module`, `version`, `ytree` and `mtree` (versions of the YFull trees or null; `mtree` since level 2), `mtreeMutations` (since level 11), `wikitree` (since level 12: the look-up on WikiTree is on), `ancient` (since level 14: version of the ancient samples or null), `providers`, `testTypes`, `restrictions` |
 | `ApiLines` | `xref`, `line` (`y`, `mt`, `x`), `direction` (`ancestors`, `descendants`), `generations` | the inheritance line as the chart shows it, see below. Since level 3. |
 | `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected`; `wikiTreeId` (since level 12: set if the look-up on WikiTree is on and the user is a member); `yStr` (since level 13: the genetic distance of the Y-STR result to the other men with one, closest first: `xref`, `level` (largest panel both have, 0 if none), `distance` (at that panel, null if none), `limit` (of FamilyTreeDNA for that panel), `markers` (compared), `distanceAll` (over all markers both have), `sameLine` (one paternal line in the tree)) |
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
@@ -39,6 +39,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 | `ApiEvidence` | `xref` | `generations`, `rule` (`wikitree-single-match`), `links`: for each link between `child` and `parent` among the ancestors, `generation`, `supported` and the `matches` that speak for it (`recordedAt`, `factId`, `other`, `cm`, `relationship` as a code). Supported is not proven, see the README. Since level 5. |
 | `ApiOverview` | | what the list "DNA" shows: `lines`, `matches`, `entries`, `unprotected` |
 | `ApiChromosomes` | `xref` | `svg`, `legend`, `coverage`, `overlaps`, `overlapsLeftOut`, `matchesWithoutSegments`, `build`. Members only. |
+| `ApiAncient` | `xref` | The ancient samples nearest to the lines of the individual. `version`; `lines` with `y` and `mt`, each null or `haplogroup` (the deepest recorded on the line), `from` (XREF of who has it), `shared` (the deepest clade shared with the samples), `tmrca` (of `shared`, years before present, YFull), `count`, `below` (how many are in a clade below `haplogroup`) and `samples` (at most 10, oldest first: `id`, `haplogroup`, `date`, `dateBp`, `locality`, `country`, `latitude`, `longitude`, `publication`, `doi`). Data: AADR, CC0. Since level 14. |
 | `ApiWikiTree` | `xref` | The DNA tests that WikiTree connects to the profile of the individual: `wikiTreeId`, `url`, `wikiTreeError` (null, `not-found`, `unreachable`, `unreadable`), `counts` (`au`, `y`, `mt`, `other`), `yHaplogroups`, `mtHaplogroups`, `yContradiction` and `mtContradiction` (as in `ApiPerson`, against the line in the tree), `comparedY`, `comparedMt`. Members only, and only if `ApiInfo` says `wikitree`. Asks WikiTree on every call and stores nothing (rules of WikiTree): call it when the user asks, not when a page opens. Since level 12. |
 
 ### Lines

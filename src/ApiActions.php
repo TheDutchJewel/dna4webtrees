@@ -49,7 +49,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 13;
+    public const API_LEVEL = 14;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -70,6 +70,8 @@ trait ApiActions
             'mtree'     => YTreeStore::mtIndex()?->version(),
             // Since level 11: lists of mtDNA mutations can be placed (the tree was fetched with 0.20.0 or later).
             'mtreeMutations' => YTreeStore::mtIndex()?->hasMutations() ?? false,
+            // Since level 14: version of the ancient samples of the AADR, or null if they were not fetched.
+            'ancient' => YTreeStore::ancient()['version'] ?? null,
             // Since level 12: the administrator has switched on the look-up on WikiTree.
             'wikitree' => $this->wikiTreeEnabled(),
             'providers' => self::PROVIDERS,
@@ -204,6 +206,42 @@ trait ApiActions
                 // Since level 12: the WikiTree ID, if the look-up is on and the user is a member; then ApiWikiTree answers.
                 'wikiTreeId'  => $this->wikiTreeId($individual),
             ];
+        });
+    }
+
+    /**
+     * The ancient samples nearest to the paternal and the maternal line of an individual. Since level 14. ?xref=I1
+     */
+    public function getApiAncientAction(ServerRequestInterface $request): ResponseInterface
+    {
+        return $this->api($request, function () use ($request): array {
+            $individual = $this->apiIndividual($request);
+            $lines      = [];
+
+            foreach ($this->ancientResult($individual) as $line => $result) {
+                $lines[$line] = $result === null ? null : [
+                    'haplogroup' => $result['haplogroup'],
+                    'from'       => $result['from']->xref(),
+                    'shared'     => $result['shared'],
+                    'tmrca'      => $result['age']['tmrca'] ?? null,
+                    'count'      => $result['closest']['count'],
+                    'below'      => $result['closest']['below'],
+                    'samples'    => array_map(static fn (array $sample): array => [
+                        'id'          => $sample['id'],
+                        'haplogroup'  => $sample[$line === Lines::Y ? 'y' : 'mt'],
+                        'date'        => $sample['date'],
+                        'dateBp'      => is_numeric($sample['date_bp']) ? (int) $sample['date_bp'] : null,
+                        'locality'    => $sample['locality'],
+                        'country'     => $sample['country'],
+                        'latitude'    => is_numeric($sample['latitude']) ? (float) $sample['latitude'] : null,
+                        'longitude'   => is_numeric($sample['longitude']) ? (float) $sample['longitude'] : null,
+                        'publication' => $sample['publication'],
+                        'doi'         => $sample['doi'],
+                    ], $result['closest']['samples']),
+                ];
+            }
+
+            return ['xref' => $individual->xref(), 'version' => YTreeStore::ancient()['version'] ?? null, 'lines' => $lines];
         });
     }
 

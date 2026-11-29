@@ -183,6 +183,33 @@ knows the haplogroup under this name.
 haplogroups on one line begin with different letters the tab says so. That can point to a wrong relationship or a
 wrong entry, or to results of different depth.
 
+### Ancient DNA
+
+The [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR, Harvard, CC0; Mallick et al., Scientific
+Data 11, 182, 2024, doi:10.1038/s41597-024-03031-7) lists ancient individuals with place, date and Y-DNA and mtDNA
+haplogroups. An administrator fetches its table once (control panel > Modules > DNA, about 13 MB, after the trees of
+YFull); only the web server contacts Harvard Dataverse, and nothing from the family trees is sent. The table comes
+through the API of Harvard Dataverse; whoever fetches it accepts its
+[API Terms of Use](https://support.dataverse.harvard.edu/harvard-dataverse-api-terms-use) (read on 29.11.2026: the
+application must not hide its identity, use unreasonable bandwidth or sell the data) and its general terms of use.
+
+"Ancient DNA" on the tab then shows, for the paternal and the maternal line of an individual, the ancient
+individuals whose line parts latest from it: those who share the deepest clade with the haplogroup recorded for the
+individual or for somebody on the same line, oldest first, with date, place, haplogroup and the original
+publication, and the age of the shared clade from YFull. With R-U106 these are, for example, burials in Denmark,
+Bohemia and England from about 2200 BCE.
+
+Kept are individuals whose assessment in the AADR contains PASS, each once. The Y haplogroup called by hand is used
+if it can be placed in the YFull tree, otherwise the one called automatically (terminal mutation notation, based on
+YFull 12.03); the mtDNA haplogroup is cut at its first notation sign (`U5a1+@16192` gives `U5a1`). With AADR v66.p1
+and the current trees 97.5 % of the Y and 99 % of the mtDNA haplogroups could be placed. The samples are placed again
+whenever the trees are fetched.
+
+This is a hint, not a statement about one's own ancestors: an individual of a related line lived where that line was
+at the time, the haplogroups of ancient samples are often less deep than they could be, and a place of a find is not
+a place of origin. Countries of present-day testers (as YFull and FamilyTreeDNA Discover show them) are not used,
+because they are not published under a licence that allows passing them on.
+
 ### Y-STR
 
 A Y-DNA test can have its STR results: in the form "Add a DNA test" as a list (`DYS393=13, DYS390=24,

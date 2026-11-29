@@ -39,6 +39,7 @@ use Fisharebest\Webtrees\Individual;
  * @var list<DnaEntry> $same_y
  * @var int            $unprotected
  * @var string         $wikitree_url
+ * @var string         $ancient_url
  * @var list<array{individual:Individual,level:int,distance:int|null,limit:int|null,markers:int,distance_all:int,same_line:bool}> $y_str
  */
 
@@ -447,6 +448,9 @@ $lines = [
         <a class="ms-3" href="<?= e($testers_url) ?>"><?= I18N::translate('Who could take a test?') ?></a>
         <a class="ms-3" href="<?= e($coverage_url) ?>"><?= I18N::translate('DNA coverage') ?></a>
         <a class="ms-3" href="<?= e($evidence_url) ?>"><?= I18N::translate('Ancestors supported by DNA') ?></a>
+        <?php if ($ancient_url !== '') : ?>
+            <a class="ms-3" href="<?= e($ancient_url) ?>"><?= I18N::translate('Ancient DNA') ?></a>
+        <?php endif ?>
         <?php if ($wikitree_url !== '') : ?>
             <a class="ms-3" href="<?= e($wikitree_url) ?>" rel="nofollow"><?= I18N::translate('Look up on WikiTree') ?></a>
         <?php endif ?>

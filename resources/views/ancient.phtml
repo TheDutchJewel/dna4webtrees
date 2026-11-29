@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+use Dna4Webtrees\Haplo\AncientSamples;
+use Dna4Webtrees\Inheritance\Lines;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var string     $title
+ * @var Individual $individual
+ * @var string     $version
+ * @var array<string,array{haplogroup:string,from:Individual,closest:array{shared:int,samples:list<array<string,string>>,count:int,below:int},shared:string,age:array<string,int|string|null>|null}|null> $lines
+ */
+
+$headings = [Lines::Y => I18N::translate('Paternal line (Y-DNA)'), Lines::MT => I18N::translate('Maternal line (mtDNA)')];
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p>
+    <?= I18N::translate('Ancient DNA shows where people of a line, or of a line related to it, lived in the past. For the haplogroup of each line this page lists the ancient individuals whose line parts latest from it: they share the deepest clade with it. The oldest come first.') ?>
+</p>
+
+<?php foreach ($lines as $line => $result) : ?>
+    <h3 class="h5 mt-4"><?= $headings[$line] ?? '' ?></h3>
+
+    <?php if ($result === null) : ?>
+        <p class="text-muted"><?= I18N::translate('No haplogroup on this line could be placed in the tree of YFull, or no ancient sample is near it.') ?></p>
+        <?php continue ?>
+    <?php endif ?>
+
+    <p>
+        <?= I18N::translate('Haplogroup %1$s, recorded for %2$s.', '<strong>' . e($result['haplogroup']) . '</strong>', '<a href="' . e($result['from']->url()) . '">' . $result['from']->fullName() . '</a>') ?>
+        <?php if ($result['shared'] === $result['haplogroup']) : ?>
+            <?= I18N::translate('%s ancient individuals are in this clade or below it.', I18N::number($result['closest']['count'])) ?>
+        <?php else : ?>
+            <?= I18N::translate('The nearest ancient individuals share the clade %1$s with it: %2$s individuals.', '<strong>' . e($result['shared']) . '</strong>', I18N::number($result['closest']['count'])) ?>
+        <?php endif ?>
+        <?php if (($result['age']['tmrca'] ?? null) !== null) : ?>
+            <?= I18N::translate('The most recent common ancestor of %1$s lived about %2$s years ago (YFull).', e($result['shared']), I18N::number((int) $result['age']['tmrca'])) ?>
+        <?php endif ?>
+    </p>
+
+    <table class="table table-sm wt-facts-table">
+        <thead>
+            <tr>
+                <th><?= I18N::translate('Date') ?></th>
+                <th><?= I18N::translate('Place') ?></th>
+                <th><?= I18N::translate('Haplogroup') ?></th>
+                <th><?= I18N::translate('Publication') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($result['closest']['samples'] as $sample) : ?>
+                <tr>
+                    <td class="small text-nowrap" title="<?= e($sample['date']) ?>"><?= e(AncientSamples::shortDate($sample['date'])) ?></td>
+                    <td>
+                        <?= e($sample['locality']) ?><?= $sample['country'] !== '' ? ', ' . e($sample['country']) : '' ?>
+                        <?php if (is_numeric($sample['latitude']) && is_numeric($sample['longitude'])) : ?>
+                            <a class="small ms-1" href="https://www.openstreetmap.org/?mlat=<?= e($sample['latitude']) ?>&amp;mlon=<?= e($sample['longitude']) ?>#map=8/<?= e($sample['latitude']) ?>/<?= e($sample['longitude']) ?>" rel="noopener noreferrer"><?= I18N::translate('map') ?></a>
+                        <?php endif ?>
+                    </td>
+                    <td><?= e($sample[$line === Lines::Y ? 'y' : 'mt']) ?></td>
+                    <td class="small">
+                        <?php if (str_starts_with($sample['doi'], '10.')) : ?>
+                            <a href="https://doi.org/<?= e($sample['doi']) ?>" rel="noopener noreferrer"><?= e($sample['publication']) ?></a>
+                        <?php else : ?>
+                            <?= e($sample['publication']) ?>
+                        <?php endif ?>
+                        <span class="text-muted"><?= e($sample['id']) ?></span>
+                    </td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+    <?php if ($result['closest']['count'] > count($result['closest']['samples'])) : ?>
+        <p class="small text-muted"><?= I18N::translate('and %s more', I18N::number($result['closest']['count'] - count($result['closest']['samples']))) ?></p>
+    <?php endif ?>
+<?php endforeach ?>
+
+<p class="alert alert-warning">
+    <?= I18N::translate('This is a hint, not a statement about your own ancestors. An ancient individual of a related line lived where that line was at the time, which may be far from where your own line was. The haplogroups of ancient samples were called automatically and are often less deep than they could be. Places of finds are not places of origin.') ?>
+</p>
+
+<p class="small text-muted">
+    <?= I18N::translate('Data: Allen Ancient DNA Resource (AADR), version %1$s, Mallick et al., Scientific Data 11, 182 (2024), %2$s, CC0; for each individual the original publication is given. Haplogroups placed in the trees of YFull (CC BY 4.0).', e($version), '<a href="' . e(AncientSamples::SOURCE) . '" rel="noopener noreferrer">' . e(AncientSamples::SOURCE) . '</a>') ?>
+</p>
+
+<p class="mt-4"><a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a></p>

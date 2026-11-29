@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.0 (unreleased)
+
+- Ancient DNA: the ancient individuals of the Allen Ancient DNA Resource (CC0) nearest to the paternal and the
+  maternal line of an individual, with date, place, haplogroup and publication. The table is fetched once by an
+  administrator. Harvard Dataverse is reported to hh_legal_notice as a service.
+- JSON routes level 14: `ApiAncient`, `ancient` in `ApiInfo`.
+
 ## 0.22.0 (unreleased)
 
 - Y-STR: a Y-DNA test can have its STR results, as a list or the CSV file of FamilyTreeDNA. The tab compares them

@@ -639,4 +639,56 @@ return [
         => 'letzter gemeinsamer Vorfahre %s',
     'Age of %1$s in the tree of YFull %2$s: %3$s.'
         => 'Alter von %1$s im Baum von YFull %2$s: %3$s.',
+    'Ancient DNA'
+        => 'Alte DNA',
+    'Ancient DNA of the lines of %s'
+        => 'Alte DNA der Linien von %s',
+    'Paternal line (Y-DNA)'
+        => 'Vaterlinie (Y-DNA)',
+    'Maternal line (mtDNA)'
+        => 'Mutterlinie (mtDNA)',
+    'Ancient DNA shows where people of a line, or of a line related to it, lived in the past. For the haplogroup of each line this page lists the ancient individuals whose line parts latest from it: they share the deepest clade with it. The oldest come first.'
+        => 'Alte DNA zeigt, wo Menschen einer Linie oder einer mit ihr verwandten Linie früher lebten. Für die Haplogruppe jeder Linie nennt diese Seite die alten Individuen, deren Linie sich am spätesten von ihr trennt: Sie teilen mit ihr die tiefste Gruppe. Die ältesten stehen oben.',
+    'No haplogroup on this line could be placed in the tree of YFull, or no ancient sample is near it.'
+        => 'Keine Haplogruppe dieser Linie ließ sich im Baum von YFull einordnen, oder keine alte Probe liegt in ihrer Nähe.',
+    'Haplogroup %1$s, recorded for %2$s.'
+        => 'Haplogruppe %1$s, eingetragen bei %2$s.',
+    '%s ancient individuals are in this clade or below it.'
+        => '%s alte Individuen gehören zu dieser Gruppe oder liegen darunter.',
+    'The nearest ancient individuals share the clade %1$s with it: %2$s individuals.'
+        => 'Die nächsten alten Individuen teilen mit ihr die Gruppe %1$s: %2$s Individuen.',
+    'The most recent common ancestor of %1$s lived about %2$s years ago (YFull).'
+        => 'Der letzte gemeinsame Vorfahre von %1$s lebte vor etwa %2$s Jahren (YFull).',
+    'Publication'
+        => 'Veröffentlichung',
+    'map'
+        => 'Karte',
+    'and %s more'
+        => 'und %s weitere',
+    'This is a hint, not a statement about your own ancestors. An ancient individual of a related line lived where that line was at the time, which may be far from where your own line was. The haplogroups of ancient samples were called automatically and are often less deep than they could be. Places of finds are not places of origin.'
+        => 'Das ist ein Hinweis, keine Aussage über die eigenen Vorfahren. Ein altes Individuum einer verwandten Linie lebte dort, wo diese Linie damals war, und das kann weit weg sein von der eigenen Linie. Die Haplogruppen alter Proben wurden automatisch bestimmt und sind oft weniger tief, als sie sein könnten. Fundorte sind keine Herkunftsorte.',
+    'Data: Allen Ancient DNA Resource (AADR), version %1$s, Mallick et al., Scientific Data 11, 182 (2024), %2$s, CC0; for each individual the original publication is given. Haplogroups placed in the trees of YFull (CC BY 4.0).'
+        => 'Daten: Allen Ancient DNA Resource (AADR), Version %1$s, Mallick et al., Scientific Data 11, 182 (2024), %2$s, CC0; bei jedem Individuum steht die ursprüngliche Veröffentlichung. Haplogruppen eingeordnet in die Bäume von YFull (CC BY 4.0).',
+    'The ancient samples have been fetched: AADR %1$s, %2$s samples placed in the trees.'
+        => 'Die alten Proben wurden geladen: AADR %1$s, %2$s Proben in die Bäume eingeordnet.',
+    'The ancient samples could not be fetched: %s'
+        => 'Die alten Proben konnten nicht geladen werden: %s',
+    'The Allen Ancient DNA Resource (AADR, Harvard, CC0) lists ancient individuals with their place, date and Y-DNA and mtDNA haplogroups. With it the DNA tab shows the ancient individuals nearest to the lines of an individual. The table (about 13 MB) is fetched from %s; only the server contacts it, and no data from your family trees is sent. The trees of YFull are needed first.'
+        => 'Die Allen Ancient DNA Resource (AADR, Harvard, CC0) verzeichnet alte Individuen mit Fundort, Datierung und Y-DNA- und mtDNA-Haplogruppe. Damit zeigt der DNA-Reiter die alten Individuen, die den Linien einer Person am nächsten sind. Die Tabelle (etwa 13 MB) wird von %s geladen; nur der Server nimmt Verbindung auf, Daten aus den Stammbäumen werden nicht gesendet. Vorher werden die Bäume von YFull gebraucht.',
+    'Not fetched yet.'
+        => 'Noch nicht geladen.',
+    'Stored: AADR %1$s with %2$s samples placed in the trees.'
+        => 'Gespeichert: AADR %1$s mit %2$s in die Bäume eingeordneten Proben.',
+    'Fetch the ancient samples'
+        => 'Alte Proben laden',
+    'Fetch the current ancient samples'
+        => 'Aktuelle alte Proben laden',
+    'When an administrator starts it in the control panel, the web server downloads the table of ancient DNA samples of the Allen Ancient DNA Resource from Harvard Dataverse. The browsers of visitors do not contact Harvard Dataverse.'
+        => 'Wenn ein Administrator es in der Verwaltung auslöst, lädt der Webserver die Tabelle der alten DNA-Proben der Allen Ancient DNA Resource von Harvard Dataverse. Die Browser der Besucher nehmen keine Verbindung zu Harvard Dataverse auf.',
+    'The table is fetched through the API of Harvard Dataverse. By fetching it you accept its %1$s and %2$s.'
+        => 'Die Tabelle wird über die API von Harvard Dataverse geladen. Mit dem Laden nehmen Sie deren %1$s und %2$s an.',
+    'API Terms of Use'
+        => 'API-Nutzungsbedingungen',
+    'General Terms of Use'
+        => 'allgemeinen Nutzungsbedingungen',
 ];
