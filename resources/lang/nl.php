@@ -203,12 +203,12 @@ return [
         => 'Grootouder of kleinkind',
     'Great-grandparent or great-grandchild'
         => 'Overgrootouder of achterkleinkind',
-    'Aunt, uncle, niece or nephew'
-        => 'Tante, oom, nicht of neef',
-    'Great-aunt, great-uncle, great-niece or great-nephew'
-        => 'Oudtante, oudoom, achternicht of achterneef',
-    'Great-great-aunt, great-great-uncle or their counterpart'
-        => 'Betovergrootante, betovergrootoom of het vrouwelijke equivalent',
+    'Uncle, aunt, nephew or niece'
+        => 'Oom, tante, neef of nicht',
+    'Great-uncle, great-aunt, great-nephew or great-niece'
+        => 'Oudoom, oudtante, achterneef of achternicht',
+    'Great-great-uncle, great-great-aunt or their counterpart'
+        => 'Betovergrootoom, betovergrootante of het vrouwelijke equivalent',
     'Half: %s'
         => 'Half: %s',
     'Cousin of degree %s'
@@ -242,7 +242,7 @@ return [
     'another clade fits equally well'
         => 'een andere clade past even goed',
     'SNPs not in the tree: %s'
-        => 'SNP''s die niet in de stamboom voorkomen: %s',
+        => 'SNP\'s die niet in de stamboom voorkomen: %s',
     'Chromosome map'
         => 'Chromosomenkaart',
     'This page shows where on the chromosomes this individual shares DNA with their matches. Positions of shared segments are sensitive and concern the matches as well. The page is never shown to visitors. Do not pass it on.'
@@ -292,7 +292,7 @@ return [
     'Haplogroup trees'
         => 'Haplogroepstambomen',
     'With the trees of YFull the module can work out a Y-DNA haplogroup from a list of tested SNPs, and it can tell whether the haplogroups recorded on one paternal or maternal line fit together. The trees are not part of the module. They are fetched from %1$s and %2$s and stored in the data folder of webtrees. No data from your family trees is sent.'
-        => 'Met de stambomen van YFull kan de module een Y-DNA-haplogroep bepalen uit een lijst van geteste SNP''s en nagaan of de haplogroepen die op één vaderlijke of moederlijke lijn zijn vastgelegd bij elkaar passen. De stambomen maken geen deel uit van de module. Ze worden opgehaald van %1$s en %2$s en opgeslagen in de gegevensmap van webtrees. Er worden geen gegevens uit uw stambomen verzonden.',
+        => 'Met de stambomen van YFull kan de module een Y-DNA-haplogroep bepalen uit een lijst van geteste SNP\'s en nagaan of de haplogroepen die op één vaderlijke of moederlijke lijn zijn vastgelegd bij elkaar passen. De stambomen maken geen deel uit van de module. Ze worden opgehaald van %1$s en %2$s en opgeslagen in de gegevensmap van webtrees. Er worden geen gegevens uit uw stambomen verzonden.',
     'YFull publishes the trees under the licence CC BY 4.0 and updates them several times a year.'
         => 'YFull publiceert de stambomen onder de licentie CC BY 4.0 en werkt ze meerdere keren per jaar bij.',
     'The trees have not been fetched yet.'
@@ -440,7 +440,7 @@ return [
     'Shared matches'
         => 'Gedeelde overeenkomsten',
     'Optional. Other matches of %s who also match this match, as the testing company lists them, separated by semicolons. For an individual in the tree give the ID, as in I88; for anybody else the name exactly as it is recorded at their own match. The groups of shared matches are formed from this.'
-        => 'Optioneel. Andere overeenkomsten van %s die ook overeenkomen met deze overeenkomst, zoals vermeld door de testaanbieder, gescheiden door puntkomma''s. Geef voor een persoon in de stamboom de id op, bijvoorbeeld I88; voor alle anderen exact de naam zoals die bij hun eigen overeenkomst is vastgelegd. Op basis hiervan worden de groepen met gedeelde overeenkomsten gevormd.',
+        => 'Optioneel. Andere overeenkomsten van %s die ook overeenkomen met deze overeenkomst, zoals vermeld door de testaanbieder, gescheiden door puntkomma\'s. Geef voor een persoon in de stamboom de id op, bijvoorbeeld I88; voor alle anderen exact de naam zoals die bij hun eigen overeenkomst is vastgelegd. Op basis hiervan worden de groepen met gedeelde overeenkomsten gevormd.',
     'The estimate works out, from the number of shared segments and their total length, how likely each degree of relationship is (model of Huff et al. 2011, as in Gramps Web; every kind of relationship counts as equally likely beforehand, segments are assumed to be reported from %s cM). It is a model, not a test result. It tells degrees apart, not relationships: half siblings, grandparents and aunts are all of the second degree. Parent and child and full siblings it recognises only with a table of segments with positions, it is not valid where ancestors are related to each other in many ways, and beyond the seventh degree it is unreliable. Point at a degree for examples.'
         => 'Deze schatting berekent op basis van het aantal gedeelde segmenten en hun totale lengte hoe waarschijnlijk elke verwantschapsgraad is (model van Huff et al. 2011, zoals gebruikt in Gramps Web; vooraf wordt aangenomen dat elke vorm van verwantschap even waarschijnlijk is en dat segmenten vanaf %s cM zijn gerapporteerd). Het is een model, geen testresultaat. Het onderscheidt graden van verwantschap, niet de exacte relatie: halfbroers en -zussen, grootouders en ooms en tantes vallen allemaal in de tweede graad. Ouder en kind en volle broers en zussen worden alleen herkend met een segmenttabel met posities. Het model is niet bruikbaar wanneer voorouders op meerdere manieren verwant zijn en is na de zevende graad onbetrouwbaar. Wijs een graad aan voor voorbeelden.',
     'Estimate from the segments'
