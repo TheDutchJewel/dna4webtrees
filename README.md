@@ -34,6 +34,15 @@ and matches set against the tree, with the estimate of the degree of relationshi
 
 ![Tab DNA](docs/images/tab-en.png)
 
+Y-STR results compared with the other men of the tree by the rules of FamilyTreeDNA, the age of each haplogroup
+from YFull, and two warnings: haplogroups and STR results on one paternal line that do not fit together:
+
+![Y-STR comparison](docs/images/ystr-en.png)
+
+The ancient individuals nearest to the paternal and the maternal line (Allen Ancient DNA Resource):
+
+![Ancient DNA](docs/images/ancient-en.png)
+
 Chromosome map, coloured by the nearest common ancestors in the tree (members only):
 
 ![Chromosome map](docs/images/chromosomes-en.png)

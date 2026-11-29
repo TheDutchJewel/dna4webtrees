@@ -35,6 +35,15 @@ Linie und Treffern neben der Verwandtschaft im Baum, mit der Einschätzung des V
 
 ![Reiter DNA](docs/images/tab-de.png)
 
+Y-STR-Ergebnisse, nach den Regeln von FamilyTreeDNA mit den anderen Männern im Baum verglichen, das Alter jeder
+Haplogruppe nach YFull und zwei Warnungen: Haplogruppen und STR-Ergebnisse einer Vaterlinie, die nicht zusammenpassen:
+
+![Y-STR-Vergleich](docs/images/ystr-de.png)
+
+Die alten Individuen, die der Vater- und der Mutterlinie am nächsten sind (Allen Ancient DNA Resource):
+
+![Alte DNA](docs/images/ancient-de.png)
+
 Chromosomen-Karte, gefärbt nach den nächsten gemeinsamen Vorfahren im Baum (nur für Mitglieder):
 
 ![Chromosomen-Karte](docs/images/chromosomes-de.png)
