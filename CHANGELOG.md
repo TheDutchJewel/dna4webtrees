@@ -1,15 +1,15 @@
 # Changelog
 
-## 0.23.0 (unreleased)
+## 0.23.0 (2026-11-29)
 
 - Ancient DNA: the ancient individuals of the Allen Ancient DNA Resource (CC0) nearest to the paternal and the
   maternal line of an individual, with date, place, haplogroup and publication. The table is fetched once by an
   administrator. Harvard Dataverse is reported to hh_legal_notice as a service.
 - JSON routes level 14: `ApiAncient`, `ancient` in `ApiInfo`.
 - Relationship names in one order: uncle, aunt, nephew, niece (as in "uncles and aunts" elsewhere).
-- README: pictures of the Y-STR comparison and of ancient DNA.
+- README: pictures of the Y-STR comparison and of ancient DNA; what an administrator fetches after installing.
 
-## 0.22.0 (unreleased)
+## 0.22.0 (released as part of 0.23.0)
 
 - Y-STR: a Y-DNA test can have its STR results, as a list or the CSV file of FamilyTreeDNA. The tab compares them
   with the other men in the tree: genetic distance by the rules of FamilyTreeDNA at the largest common panel, the
@@ -17,7 +17,7 @@
 - The age of a Y-DNA or mtDNA haplogroup as YFull estimates it, with the range. Fetch the trees again for the ranges.
 - JSON routes level 13: kind `y-str` with `str`, `yStr` in `ApiPerson`, `str` in `ApiAddTest`, `age` at entries.
 
-## 0.21.0 (unreleased)
+## 0.21.0 (released as part of 0.23.0)
 
 - DNA on WikiTree: if an administrator switches it on, members can look up on the DNA tab which DNA tests WikiTree
   connects to the profile of an individual, with the Y-DNA and mtDNA haplogroups and a comparison with the line in
@@ -26,7 +26,7 @@
 - JSON routes level 12: `ApiWikiTree`, `wikiTreeId` in `ApiPerson`, `wikitree` in `ApiInfo`.
 - WikiTree is reported to hh_legal_notice as a service while the look-up is on.
 
-## 0.20.1 (unreleased)
+## 0.20.1 (released as part of 0.23.0)
 
 - `privacyNotices()` for the privacy policy of hh_legal_notice: GitHub as the external service for the YFull trees,
   and the measures the module takes to protect DNA entries.

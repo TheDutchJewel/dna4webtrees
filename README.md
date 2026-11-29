@@ -10,13 +10,19 @@ A custom module for [webtrees](https://webtrees.net/) for DNA in family history:
   according to the tree are on the same Y-DNA or mtDNA line, and with their DNA matches set against the
   relationship in the tree;
 - analyses of the matches: chromosome map, groups of shared matches, segments shared by three, estimate of the
-  degree of relationship, coverage of an ancestor by tested descendants and ancestors supported by DNA;
+  degree of relationship, placing a match who is not in the tree, coverage of an ancestor by tested descendants
+  and ancestors supported by DNA;
+- haplogroups: Y-DNA worked out from a list of SNPs and mtDNA from a list of mutations in the trees of YFull, the
+  age of each haplogroup, and whether the haplogroups of one line fit together;
+- Y-STR results compared between the men of the tree by the rules of FamilyTreeDNA;
+- the ancient DNA samples nearest to the paternal and the maternal line (Allen Ancient DNA Resource), and the DNA
+  tests that WikiTree connects to an ancestor;
 - a list "DNA" for the whole tree, a guard for unprotected entries and JSON routes for other programs, such as
   the apps wtWin, wtTux and wtAnd.
 
 | | |
 |-|-|
-| Version | 0.17.0, first published version |
+| Version | 0.23.0 |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |
@@ -84,6 +90,11 @@ Download the ZIP file of the [latest version](https://github.com/thobgg/dna4webt
 there is `modules_v4/dna4webtrees/module.php`. The chart appears in the Charts menu, the tab on the page of an
 individual, the list in the Lists menu. The access levels per tree are set in the control panel under Modules, as
 for any other module.
+
+Some functions need data that is not part of the module. An administrator fetches it in the control panel
+(Modules > DNA): the trees of YFull for haplogroups and their ages, then the ancient samples. The look-up on WikiTree
+is switched off until it is switched on there. After an update from a version before 0.22.0, fetch the trees once
+more.
 
 ## Use
 

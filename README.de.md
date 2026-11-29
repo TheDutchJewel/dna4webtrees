@@ -10,14 +10,19 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) für DNA in der Familienf
   nach dem Baum auf derselben Y-DNA- oder mtDNA-Linie liegen, und mit ihren DNA-Treffern neben der Verwandtschaft
   aus dem Baum;
 - Auswertungen der Treffer: Chromosomen-Karte, Gruppen gemeinsamer Treffer, von dreien geteilte Segmente,
-  Einschätzung des Verwandtschaftsgrads, Abdeckung eines Vorfahren durch getestete Nachkommen und durch DNA
-  gestützte Vorfahren;
+  Einschätzung des Verwandtschaftsgrads, Einordnen eines Treffers, der nicht im Baum steht, Abdeckung eines
+  Vorfahren durch getestete Nachkommen und durch DNA gestützte Vorfahren;
+- Haplogruppen: Y-DNA aus einer SNP-Liste und mtDNA aus einer Mutationsliste in den Bäumen von YFull berechnet, das
+  Alter jeder Haplogruppe, und ob die Haplogruppen einer Linie zusammenpassen;
+- Y-STR-Ergebnisse, nach den Regeln von FamilyTreeDNA zwischen den Männern des Baums verglichen;
+- die alten DNA-Proben, die der Vater- und der Mutterlinie am nächsten sind (Allen Ancient DNA Resource), und die
+  DNA-Tests, die WikiTree mit einem Vorfahren verbindet;
 - eine Liste "DNA" für den ganzen Baum, einen Wächter für ungeschützte Einträge und JSON-Routen für andere
   Programme, etwa die Apps wtWin, wtTux und wtAnd.
 
 | | |
 |-|-|
-| Version | 0.17.0, erste veröffentlichte Fassung |
+| Version | 0.23.0 |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |
@@ -86,6 +91,11 @@ Die ZIP-Datei der [neuesten Fassung](https://github.com/thobgg/dna4webtrees/rele
 Danach liegt dort `modules_v4/dna4webtrees/module.php`. Das Diagramm erscheint im Menü Diagramme, der Reiter auf der
 Personenseite, die Liste im Menü Listen. Die Zugriffsstufen je Baum werden in der Verwaltung unter Module
 eingestellt wie bei jedem anderen Modul.
+
+Einige Funktionen brauchen Daten, die nicht zum Modul gehören. Ein Administrator lädt sie in der Verwaltung
+(Module > DNA): die Bäume von YFull für die Haplogruppen und ihr Alter, danach die alten Proben. Die Abfrage bei
+WikiTree bleibt ausgeschaltet, bis sie dort eingeschaltet wird. Nach einem Update von einer Fassung vor 0.22.0 die
+Bäume einmal neu laden.
 
 ## Bedienung
 
