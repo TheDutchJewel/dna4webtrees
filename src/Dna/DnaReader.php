@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees\Dna;
 
+use Dna4Webtrees\Haplo\YStr;
 use Dna4Webtrees\Inheritance\Coverage;
 use Dna4Webtrees\Inheritance\Evidence;
 use Dna4Webtrees\Inheritance\Kinship;
@@ -144,6 +145,75 @@ final class DnaReader
         }
 
         return $entries;
+    }
+
+    /**
+     * The Y-STR result of an individual: the entry with the most markers, or null.
+     *
+     * @return array{entry:DnaEntry,str:YStr}|null
+     */
+    public function yStr(Individual $individual): array|null
+    {
+        $best = null;
+
+        foreach ($this->entries($individual) as $entry) {
+            if ($entry->kind !== Classifier::Y_STR) {
+                continue;
+            }
+
+            $str = YStr::parse($entry->value());
+
+            if ($str !== null && ($best === null || $str->count() > $best['str']->count())) {
+                $best = ['entry' => $entry, 'str' => $str];
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * The genetic distance of the Y-STR result of an individual to every other visible man with one, closest first.
+     * same_line says whether the tree puts both on one paternal line (the same earliest ancestor of the Y line).
+     *
+     * @return list<array{individual:Individual,level:int,distance:int|null,limit:int|null,markers:int,distance_all:int,same_line:bool}>
+     */
+    public function yStrComparisons(Individual $individual): array
+    {
+        $own = $this->yStr($individual);
+
+        if ($own === null) {
+            return [];
+        }
+
+        $rules    = new Lines($this->pedigree);
+        $ancestor = $rules->earliestAncestor($individual->xref(), Lines::Y);
+        $rows     = [];
+
+        foreach ($this->individualsWithDna() as $other) {
+            if ($other->xref() === $individual->xref()) {
+                continue;
+            }
+
+            $theirs = $this->yStr($other);
+
+            if ($theirs === null) {
+                continue;
+            }
+
+            $result = $own['str']->compare($theirs['str']);
+
+            if ($result['markers'] === 0) {
+                continue;
+            }
+
+            $rows[] = ['individual' => $other] + $result + [
+                'same_line' => $ancestor !== null && $rules->earliestAncestor($other->xref(), Lines::Y) === $ancestor,
+            ];
+        }
+
+        usort($rows, static fn (array $a, array $b): int => [$b['level'], $a['distance'] ?? PHP_INT_MAX, $a['distance_all']] <=> [$a['level'], $b['distance'] ?? PHP_INT_MAX, $b['distance_all']]);
+
+        return $rows;
     }
 
     /**
@@ -813,7 +883,7 @@ final class DnaReader
 
             // Without the first letter, so that the search finds both upper and lower case
             // in databases that compare LIKE case-sensitively.
-            foreach (['DNA', 'dna', 'aplogroup', 'utosomal', 'itochondrial'] as $word) {
+            foreach (['DNA', 'dna', 'aplogroup', 'utosomal', 'itochondrial', '-STR', '-str', 'YSTR', 'ystr'] as $word) {
                 foreach ($this->xrefsLike('%' . $word . '%') as $xref) {
                     $xrefs[(string) $xref] = true;
                 }

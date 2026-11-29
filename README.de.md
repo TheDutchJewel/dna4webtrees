@@ -161,6 +161,10 @@ das Modul zweierlei:
   deshalb immer nur für Verwalter sichtbar; der Wächter schlägt für vorhandene Listen dasselbe vor. Die daraus
   berechnete Haplogruppe wird als eigener Eintrag mit der gewählten Sichtbarkeit gespeichert. Nach dem Aktualisieren
   auf 0.20.0 die Bäume einmal neu laden.
+- Neben einer Y-DNA- oder mtDNA-Haplogruppe zeigt es ihr Alter, wie YFull es schätzt: wann die Gruppe entstand und
+  wann ihr letzter gemeinsamer Vorfahre lebte, in Jahren vor heute, mit Spanne (R-U106: entstanden vor etwa 4.800
+  Jahren, 4.300–5.300, gemeinsamer Vorfahre vor etwa 4.600, 4.000–5.300). Die Spannen brauchen die Bäume, geladen
+  mit 0.22.0 oder später.
 - Es ordnet eingetragene Haplogruppen in den Baum ein. Zwei Einträge einer väterlichen oder mütterlichen Linie
   widersprechen sich, wenn keiner der beiden Zweige über dem anderen liegt. So werden R-U106 gegen R-L21 und H1a1
   gegen H3 erkannt. Ohne die Bäume und bei Namen, die die Bäume nicht kennen, wird nur der Anfangsbuchstabe
@@ -186,6 +190,41 @@ es dort nur, wenn die Website die Haplogruppe unter diesem Namen kennt.
 "Dieselbe Linie" nennt andere Personen mit einem Eintrag, die nach dem Baum dieselbe Y-DNA- oder mtDNA-Linie haben.
 Beginnen Haplogruppen einer Linie mit verschiedenen Buchstaben, weist der Reiter darauf hin. Das kann an einer
 falschen Verwandtschaft oder einem falschen Eintrag liegen oder an unterschiedlich genauen Ergebnissen.
+
+### Y-STR
+
+Ein Y-DNA-Test kann seine STR-Ergebnisse bekommen: im Formular „DNA-Test hinzufügen“ als Liste (`DYS393=13,
+DYS390=24, DYS385=11-14`, auch ein Marker je Zeile) oder als eingefügte CSV-Datei von FamilyTreeDNA (eine Zeile mit
+den Namen der Marker und eine mit den Werten; Kopien in eigenen Spalten wie `DYS385a`, `DYS385b` werden
+zusammengeführt). Gespeichert wird
+
+```
+1 FACT DYS393=13, DYS390=24, DYS19=14, DYS385=11-14, …
+2 TYPE Y-DNA STR
+```
+
+mit der Sichtbarkeit des Tests. Eine Liste von STR-Markern unter `TYPE Y-DNA` wird ebenfalls erkannt.
+
+Der Reiter vergleicht das Ergebnis mit jedem anderen Mann im Stammbaum, der eines hat: die genetische Distanz beim
+größten Paket, das beide haben, die Zahl der verglichenen Marker und ob der Stammbaum beide auf eine Vaterlinie
+stellt. Ist das so und liegt die Distanz über der Grenze von FamilyTreeDNA, warnt der Reiter; ein Mann einer
+anderen Vaterlinie innerhalb der Grenze kann auf einen gemeinsamen Vorfahren hinweisen, den der Stammbaum nicht
+zeigt.
+
+Die genetische Distanz folgt FamilyTreeDNA (Hilfeseiten „Understanding Y-DNA Genetic Distance“, „Understanding
+Y-DNA Multi-Copy Markers“ und „Y-STR Results Guide“, gelesen am 29.11.2026): die Differenz der Werte (schrittweise),
+ein Nullwert gegen einen Wert zählt 1, ein Marker mit mehreren Kopien zählt die Unterschiede seiner Kopien ohne
+Rücksicht auf die Reihenfolge und einmal 1 für eine andere Zahl von Kopien; Pakete Y-12, Y-25, Y-37, Y-67 und Y-111
+in der Reihenfolge von FamilyTreeDNA mit den Grenzen 0, 2, 4, 7 und 10. Abgeleitet, weil die Seiten es nicht sagen:
+Die Kopien werden so gepaart, dass der Unterschied am kleinsten ist (so ergeben sich beide Beispiele von
+FamilyTreeDNA); DYS413 hat zwei Kopien und DYS456 steht in Paket 3 einmal (der Leitfaden nennt DYS413 einmal und
+DYS456 zweimal, die Zahlen seiner Pakete gehen aber nur so auf). Ohne Regel dort: DYS389II wird verglichen, wie es
+angegeben ist (die Summe mit DYS389I), ein Teil einer Wiederholung (12.2), der abweicht, zählt 1, ein Wert ohne
+Ergebnis (–) wird nicht verglichen.
+
+Die Zahl der Generationen bis zum gemeinsamen Vorfahren wird nicht geschätzt. Das Verfahren ist veröffentlicht
+(Walsh 2001), die Mutationsraten der einzelnen Marker stehen aber unter Lizenzen, die eine freie Weitergabe nicht
+erlauben (Ballantyne et al. 2010 und YHRD: CC BY-NC-ND), oder unter keiner.
 
 ### DNA auf WikiTree
 

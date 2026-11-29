@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Dna4Webtrees\Dna;
 
+use Dna4Webtrees\Haplo\YStr;
+
 /**
  * Recognises the ways in which DNA information is written in GEDCOM 5.5.1 files today.
  * GEDCOM has no structure for DNA, so all of these are conventions:
@@ -13,6 +15,9 @@ namespace Dna4Webtrees\Dna;
  *
  *   1 FACT R-U106              the form this module writes; also used by hh_privacy_assistant
  *   2 TYPE Y-DNA Haplogroup    (or: mtDNA Haplogroup)
+ *
+ *   1 FACT DYS393=13, DYS390=24, …   Y-STR results, the form this module writes
+ *   2 TYPE Y-DNA STR           (a list of STR markers under TYPE Y-DNA counts as well)
  *
  *   1 FACT M269+, U106+        test type as TYPE, result as value (webtrees forum, Gramps Web)
  *   2 TYPE Y-DNA               (or: mtDNA, Mitochondrial, Autosomal)
@@ -34,6 +39,7 @@ final class Classifier
     public const Y_HAPLOGROUP  = 'y-haplogroup';
     public const MT_HAPLOGROUP = 'mt-haplogroup';
     public const Y_OTHER       = 'y-other';
+    public const Y_STR         = 'y-str';
     public const MT_OTHER      = 'mt-other';
     public const AUTOSOMAL     = 'autosomal';
     public const OTHER         = 'other';
@@ -43,6 +49,7 @@ final class Classifier
     public const TYPE_TEST          = 'DNA Test';
     public const TYPE_Y_HAPLOGROUP  = 'Y-DNA Haplogroup';
     public const TYPE_MT_HAPLOGROUP = 'mtDNA Haplogroup';
+    public const TYPE_Y_STR         = 'Y-DNA STR';
     public const TYPE_MATCH         = 'DNA Match';
 
     // The level 1 tags in which DNA information can be found.
@@ -54,6 +61,10 @@ final class Classifier
         'y-dna haplogroup' => self::Y_HAPLOGROUP,
         'ydna haplogroup'  => self::Y_HAPLOGROUP,
         'mtdna haplogroup' => self::MT_HAPLOGROUP,
+        'y-dna str'        => self::Y_STR,
+        'ydna str'         => self::Y_STR,
+        'y-str'            => self::Y_STR,
+        'ystr'             => self::Y_STR,
         'y-dna'            => self::Y_OTHER,
         'ydna'             => self::Y_OTHER,
         'y dna'            => self::Y_OTHER,
@@ -91,6 +102,11 @@ final class Classifier
         }
 
         $known = self::TYPES[strtolower(trim($type))] ?? null;
+
+        // Y-STR results recorded as "Y-DNA" are told apart from a haplogroup or a list of SNPs by their markers.
+        if ($known === self::Y_OTHER && YStr::isList($value)) {
+            return self::Y_STR;
+        }
 
         if ($known !== null) {
             return $known;

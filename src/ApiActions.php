@@ -16,6 +16,7 @@ use Dna4Webtrees\Dna\Triangulation;
 use Dna4Webtrees\Haplo\ExternalLinks;
 use Dna4Webtrees\Haplo\YCladeResult;
 use Dna4Webtrees\Haplo\YLine;
+use Dna4Webtrees\Haplo\YStr;
 use Dna4Webtrees\Inheritance\Lines;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\I18N;
@@ -48,7 +49,7 @@ use function response;
  */
 trait ApiActions
 {
-    public const API_LEVEL = 12;
+    public const API_LEVEL = 13;
 
     public const WARNING_UNRESTRICTED     = 'unrestricted';
     public const WARNING_OUTSIDE_RANGE    = 'outside-range';
@@ -190,6 +191,16 @@ trait ApiActions
                 'lines'       => $lines,
                 'matches'     => array_map(fn (MatchView $match): array => $this->apiMatch($match, $can_edit), $reader->matches($individual)),
                 'unprotected' => Auth::isManager($tree) ? count($reader->unprotectedEntries()) : null,
+                // Since level 13: the genetic distance of the Y-STR result to the other men with one, closest first.
+                'yStr'        => array_map(static fn (array $row): array => [
+                    'xref'        => $row['individual']->xref(),
+                    'level'       => $row['level'],
+                    'distance'    => $row['distance'],
+                    'limit'       => $row['limit'],
+                    'markers'     => $row['markers'],
+                    'distanceAll' => $row['distance_all'],
+                    'sameLine'    => $row['same_line'],
+                ], $reader->yStrComparisons($individual)),
                 // Since level 12: the WikiTree ID, if the look-up is on and the user is a member; then ApiWikiTree answers.
                 'wikiTreeId'  => $this->wikiTreeId($individual),
             ];
@@ -655,6 +666,16 @@ trait ApiActions
                 'match'   => $entry->isOnMtLine() ? $calculated->score : null,
             ] : null,
         ];
+
+        // Y-STR results read: markers as FamilyTreeDNA counts them, the largest complete panel, the values. Since level 13.
+        if ($entry->kind === Dna\Classifier::Y_STR) {
+            $str         = YStr::parse($entry->value());
+            $data['str'] = $str === null ? null : ['markers' => $str->count(), 'level' => $str->level(), 'values' => $str->markers];
+        }
+
+        // The age of the haplogroup in the YFull tree, years before present. Since level 13; the ranges need the trees
+        // fetched with 0.22.0 or later.
+        $data['age'] = $entry->isOnYLine() || $entry->isOnMtLine() ? YTreeStore::age($entry->value(), $entry->isOnMtLine()) : null;
 
         // Pages on other websites about the haplogroup. Since level 2.
         $links = $entry->isOnYLine()

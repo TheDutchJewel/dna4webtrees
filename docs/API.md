@@ -3,7 +3,7 @@
 The module answers the same questions as its pages in JSON, for other programs. The apps wtWin and wtAnd use
 these routes. Level 1 since version 0.9.0, level 2 since 0.10.0, level 3 since 0.11.0, level 4 since 0.13.0, level 5 since
 0.14.0, level 6 since 0.15.0, level 7 since
-0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0, level 11 since 0.20.0, level 12 since 0.21.0.
+0.16.0, level 8 since 0.17.0, level 9 since 0.18.0, level 10 since 0.19.0, level 11 since 0.20.0, level 12 since 0.21.0, level 13 since 0.22.0.
 
 ## Conventions
 
@@ -31,7 +31,7 @@ Error codes: `individual-not-found`, `not-logged-in`, `not-member`, `not-editor`
 |-|-|-|
 | `ApiInfo` | | `module`, `version`, `ytree` and `mtree` (versions of the YFull trees or null; `mtree` since level 2), `mtreeMutations` (since level 11), `wikitree` (since level 12: the look-up on WikiTree is on), `providers`, `testTypes`, `restrictions` |
 | `ApiLines` | `xref`, `line` (`y`, `mt`, `x`), `direction` (`ancestors`, `descendants`), `generations` | the inheritance line as the chart shows it, see below. Since level 3. |
-| `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected`; `wikiTreeId` (since level 12: set if the look-up on WikiTree is on and the user is a member) |
+| `ApiPerson` | `xref` | what the tab "DNA" shows: `entries`, `lines`, `matches`, `canEdit`, `unprotected`; `wikiTreeId` (since level 12: set if the look-up on WikiTree is on and the user is a member); `yStr` (since level 13: the genetic distance of the Y-STR result to the other men with one, closest first: `xref`, `level` (largest panel both have, 0 if none), `distance` (at that panel, null if none), `limit` (of FamilyTreeDNA for that panel), `markers` (compared), `distanceAll` (over all markers both have), `sameLine` (one paternal line in the tree)) |
 | `ApiTesters` | `xref` | per line `y` and `mt`: `earliestAncestor`, `onLine`, `living` (list of `xref`, `hasEntry`) |
 | `ApiCoverage` | `xref` | `coverage` (0 to 1), `descendants`, `generations`, `tested` (XREFs of descendants), `candidates` (list of `xref`, `gain`): how much of the autosomal DNA of the individual tested descendants represent, and whose test would add most. `selfTested` (since level 8): a test or a match is recorded for the individual; then `coverage` is 1 and `candidates` is empty. Since level 4. |
 | `ApiClusters` | `xref` | The matches of the individual in groups of people who also match each other (`method`: `leeds`, `minimumCm`, `maximumCm`). `matches`: `other` (XREF) or `name`, `private`, `cm`, `inRange`, `groups` (numbers of the groups, from 0). `groups`: `size` (members in range) and `added`. `overlaps`: pairs of group numbers where most of the first group is in the second. `pairs`: pairs of matches known to match each other. `unknownSharedNames`: names in a `Shared matches` line that are no match of the individual. `triangulation`: null unless the user is a member of the tree; else `minimumCm`, `minimumCmX`, `build`, `unchecked` and `groups` with `members` (three XREFs), `independent` and `regions` (`chromosome`, `start`, `end`, `cm` of the part common to all three). Since level 6. |
@@ -83,12 +83,17 @@ An entry (test, haplogroup, other DNA entry):
 }
 ```
 
-`kind` is one of `test`, `y-haplogroup`, `mt-haplogroup`, `y-other`, `mt-other`, `autosomal`, `other`.
+`kind` is one of `test`, `y-haplogroup`, `mt-haplogroup`, `y-other`, `y-str` (since level 13), `mt-other`, `autosomal`,
+`other`. An entry of kind `y-str` has `str`: `markers` (counted as FamilyTreeDNA does), `level` (largest complete panel,
+0 if none) and `values` (marker => list of the values of its copies, a null value is 0).
 `calculated` is null unless the value is a list of SNPs and the YFull tree has been fetched. Since level 11 also for
 a list of mtDNA mutations (entries on the maternal line); `match` is then the agreement in percent (HaploGrep
 method), and `unknown` lists the mutations the clade does not explain. `ApiInfo` has `mtreeMutations`: whether the
 mtDNA tree was fetched with 0.20.0 or later, which is needed for this.
 `restriction` (`confidential`, `privacy`, `none` or empty) is given only to users who can change the entry.
+Since level 13 an entry on the Y or mt line has `age`: null, or `clade`, `version`, `formed`, `tmrca` and their ranges
+`formed_low`, `formed_high`, `tmrca_low`, `tmrca_high` (years before present, YFull; the ranges are null if the trees
+were fetched before 0.22.0).
 Since level 2 an entry has `links`, a list of `site` and `url` with pages about the haplogroup on other websites.
 
 `lines` has `y` and `mt`, each with the `entries` of other individuals on the same line and `contradiction`:
@@ -156,7 +161,7 @@ the module unless `restriction` is given.
 
 | Action | Fields |
 |-|-|
-| `ApiAddTest` | `test_type` (`Autosomal`, `Y-DNA`, `mtDNA`), `provider`, `date`, `haplogroup`, `mutations` (since level 11, mtDNA only: stored for managers only; fills `haplogroup` if empty), `note`, `restriction` |
+| `ApiAddTest` | `test_type` (`Autosomal`, `Y-DNA`, `mtDNA`), `provider`, `date`, `haplogroup`, `mutations` (since level 11, mtDNA only: stored for managers only; fills `haplogroup` if empty), `str` (since level 13, Y-DNA only: Y-STR results as a list or the CSV file of FamilyTreeDNA; errors `str-unreadable`, `str-only-ydna`), `note`, `restriction` |
 | `ApiAddMatch` | `other` (XREF) or `name`, `cm`, `segments`, `longest`, `provider`, `date`, `note`, `table`, `shared`, `restriction` |
 
 `table` takes the lines of one match from the segment file of a testing company. `shared` (since level 6) takes

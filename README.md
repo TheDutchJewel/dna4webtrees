@@ -155,6 +155,9 @@ the module does two things:
   A list of mutations can show traits of health. The form "Add a DNA test" therefore always stores it for managers
   only, and the guard proposes the same for existing lists. The haplogroup worked out from it is stored as an entry
   of its own with the chosen visibility. After updating to 0.20.0, fetch the trees once more.
+- Next to a Y-DNA or mtDNA haplogroup it shows its age as YFull estimates it: when the clade formed and when its
+  most recent common ancestor lived, in years before present, with the range (R-U106: formed about 4,800 years ago,
+  4,300–5,300, common ancestor about 4,600, 4,000–5,300). The ranges need the trees fetched with 0.22.0 or later.
 - It places recorded haplogroups in the tree. Two entries of one paternal or maternal line contradict each other
   if neither clade is above the other, so R-U106 against R-L21 and H1a1 against H3 are recognised. Without the
   trees, and for names the trees do not know, only the first letter is compared.
@@ -179,6 +182,38 @@ knows the haplogroup under this name.
 "Same line" lists other individuals with an entry who, according to the tree, share the Y-DNA or mtDNA line. If
 haplogroups on one line begin with different letters the tab says so. That can point to a wrong relationship or a
 wrong entry, or to results of different depth.
+
+### Y-STR
+
+A Y-DNA test can have its STR results: in the form "Add a DNA test" as a list (`DYS393=13, DYS390=24,
+DYS385=11-14`, also one marker per line) or as the CSV file of FamilyTreeDNA pasted in (a line of marker names and
+a line of values; copies in columns such as `DYS385a`, `DYS385b` are joined). They are stored as
+
+```
+1 FACT DYS393=13, DYS390=24, DYS19=14, DYS385=11-14, …
+2 TYPE Y-DNA STR
+```
+
+with the visibility of the test. A list of STR markers recorded under `TYPE Y-DNA` is recognised as well.
+
+The tab compares the result with every other man in the tree who has one: the genetic distance at the largest
+panel both have, the number of markers compared and whether the tree puts both on one paternal line. If it does and
+the distance is above the limit of FamilyTreeDNA, the tab warns; a man of another paternal line within the limit
+can point to a common ancestor the tree does not show.
+
+The genetic distance follows FamilyTreeDNA (help pages "Understanding Y-DNA Genetic Distance", "Understanding Y-DNA
+Multi-Copy Markers" and "Y-STR Results Guide", read on 29.11.2026): the difference of the values (step-wise), a
+null value against a value counts 1, a multi-copy marker counts the differences of its copies regardless of order
+and once 1 for a different number of copies; panels Y-12, Y-25, Y-37, Y-67 and Y-111 in the order of FamilyTreeDNA
+with the limits 0, 2, 4, 7 and 10. Derived, because the pages do not say it: copies are paired so that the
+difference is smallest (this reproduces both examples of FamilyTreeDNA); DYS413 has two copies and DYS456 is in
+panel 3 once (the guide lists DYS413 once and DYS456 twice, but the counts of its panels only come out so).
+Without a rule there: DYS389II is compared as reported (the sum with DYS389I), a part of a repeat (12.2) that
+differs counts 1, a no-call (–) is not compared.
+
+The number of generations to the common ancestor is not estimated. The method is published (Walsh 2001), but the
+mutation rates of the single markers are under licences that do not allow passing them on freely (Ballantyne et
+al. 2010 and YHRD: CC BY-NC-ND) or under none.
 
 ### DNA on WikiTree
 

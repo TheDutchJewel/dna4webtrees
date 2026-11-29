@@ -9,7 +9,9 @@ use Dna4Webtrees\Dna\Estimate;
 use Dna4Webtrees\Dna\SharedCm;
 use Dna4Webtrees\Haplo\ExternalLinks;
 use Dna4Webtrees\Haplo\YLine;
+use Dna4Webtrees\Haplo\YStr;
 use Dna4Webtrees\RelationshipLabel;
+use Dna4Webtrees\YTreeStore;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 
@@ -37,6 +39,7 @@ use Fisharebest\Webtrees\Individual;
  * @var list<DnaEntry> $same_y
  * @var int            $unprotected
  * @var string         $wikitree_url
+ * @var list<array{individual:Individual,level:int,distance:int|null,limit:int|null,markers:int,distance_all:int,same_line:bool}> $y_str
  */
 
 $kinds = [
@@ -44,6 +47,7 @@ $kinds = [
     Classifier::Y_HAPLOGROUP  => I18N::translate('Y-DNA haplogroup'),
     Classifier::MT_HAPLOGROUP => I18N::translate('mtDNA haplogroup'),
     Classifier::Y_OTHER       => I18N::translate('Y-DNA'),
+    Classifier::Y_STR         => I18N::translate('Y-STR'),
     Classifier::MT_OTHER      => I18N::translate('mtDNA'),
     Classifier::AUTOSOMAL     => I18N::translate('Autosomal DNA'),
     Classifier::OTHER         => I18N::translate('DNA'),
@@ -56,6 +60,25 @@ $restrictions = [
 ];
 
 $values = static fn (array $entries): array => array_map(static fn (DnaEntry $entry): string => $entry->value(), $entries);
+
+// The age of a haplogroup in the YFull tree: "formed about 4,800 years ago, common ancestor about 4,600 (4,000–5,300)".
+$age_text = static function (array $age): string {
+    $years = static fn (int|null $value, int|null $low, int|null $high): string => $low !== null && $high !== null
+        ? I18N::translate('about %1$s years ago (%2$s–%3$s)', I18N::number((int) $value), I18N::number($low), I18N::number($high))
+        : I18N::translate('about %s years ago', I18N::number((int) $value));
+
+    $parts = [];
+
+    if ($age['formed'] !== null) {
+        $parts[] = I18N::translate('formed %s', $years($age['formed'], $age['formed_low'], $age['formed_high']));
+    }
+
+    if ($age['tmrca'] !== null) {
+        $parts[] = I18N::translate('most recent common ancestor %s', $years($age['tmrca'], $age['tmrca_low'], $age['tmrca_high']));
+    }
+
+    return I18N::translate('Age of %1$s in the tree of YFull %2$s: %3$s.', $age['clade'], $age['version'], implode(', ', $parts));
+};
 
 $own_y  = array_values(array_filter($own, static fn (DnaEntry $entry): bool => $entry->isOnYLine()));
 $own_mt = array_values(array_filter($own, static fn (DnaEntry $entry): bool => $entry->isOnMtLine()));
@@ -101,7 +124,15 @@ $lines = [
                             <?php endif ?>
                         </td>
                         <td>
-                            <?= e($entry->value()) ?>
+                            <?php $str = $entry->kind === Classifier::Y_STR ? YStr::parse($entry->value()) : null ?>
+                            <?php if ($str !== null) : ?>
+                                <details>
+                                    <summary><?= $str->level() > 0 ? I18N::translate('%1$s markers (complete up to Y-%2$s)', I18N::number($str->count()), I18N::number($str->level())) : I18N::translate('%s markers', I18N::number($str->count())) ?></summary>
+                                    <div class="small font-monospace"><?= e($str->normalised()) ?></div>
+                                </details>
+                            <?php else : ?>
+                                <?= e($entry->value()) ?>
+                            <?php endif ?>
                             <?php $calculated = $entry->isOnYLine() ? $y_line->calculated($entry->value()) : ($entry->isOnMtLine() ? $mt_line->calculated($entry->value()) : null) ?>
                             <?php if ($calculated !== null) : ?>
                                 <div class="small text-muted">
@@ -120,6 +151,10 @@ $lines = [
                                         · <?= I18N::translate('SNPs not in the tree: %s', e(implode(', ', $calculated->unknown))) ?>
                                     <?php endif ?>
                                 </div>
+                            <?php endif ?>
+                            <?php $age = $entry->isOnYLine() || $entry->isOnMtLine() ? YTreeStore::age($entry->value(), $entry->isOnMtLine()) : null ?>
+                            <?php if ($age !== null) : ?>
+                                <div class="small text-muted"><?= e($age_text($age)) ?></div>
                             <?php endif ?>
                             <?php $links = $entry->isOnYLine() ? ExternalLinks::yHaplogroup($calculated?->clade ?? $entry->value(), $calculated !== null) : ($entry->isOnMtLine() ? ExternalLinks::mtHaplogroup($calculated?->clade ?? $entry->value()) : []) ?>
                             <?php if ($links !== []) : ?>
@@ -201,6 +236,49 @@ $lines = [
             </table>
         <?php endif ?>
     <?php endforeach ?>
+
+    <?php if ($y_str !== []) : ?>
+        <h3 class="h5 mt-4"><?= I18N::translate('Y-STR comparison') ?></h3>
+        <?php foreach ($y_str as $row) : ?>
+            <?php if ($row['same_line'] && $row['limit'] !== null && $row['distance'] > $row['limit']) : ?>
+                <p class="alert alert-warning">
+                    <?= I18N::translate('%1$s is on the same paternal line according to the tree, but the genetic distance at Y-%2$s is %3$s, more than the %4$s that FamilyTreeDNA allows for a match. This can point to a wrong relationship in the tree, a wrong entry, or a very distant common ancestor.', $row['individual']->fullName(), I18N::number($row['level']), I18N::number((int) $row['distance']), I18N::number($row['limit'])) ?>
+                </p>
+            <?php endif ?>
+        <?php endforeach ?>
+        <table class="table table-sm wt-facts-table">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Individual') ?></th>
+                    <th class="text-end"><?= I18N::translate('Genetic distance') ?></th>
+                    <th class="text-end"><?= I18N::translate('Markers compared') ?></th>
+                    <th><?= I18N::translate('In the tree') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($y_str as $row) : ?>
+                    <tr>
+                        <td><a href="<?= e($row['individual']->url()) ?>"><?= $row['individual']->fullName() ?></a></td>
+                        <td class="text-end">
+                            <?php if ($row['distance'] !== null) : ?>
+                                <?= I18N::number($row['distance']) ?> <span class="small text-muted"><?= I18N::translate('at Y-%s', I18N::number($row['level'])) ?></span>
+                                <?php if ($row['distance'] <= $row['limit']) : ?>
+                                    <span class="badge bg-success"><?= I18N::translate('match') ?></span>
+                                <?php endif ?>
+                            <?php else : ?>
+                                <?= I18N::number($row['distance_all']) ?> <span class="small text-muted"><?= I18N::translate('no common panel') ?></span>
+                            <?php endif ?>
+                        </td>
+                        <td class="text-end"><?= I18N::number($row['markers']) ?></td>
+                        <td><?= $row['same_line'] ? I18N::translate('same paternal line') : I18N::translate('other paternal line') ?></td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+        <p class="small text-muted">
+            <?= I18N::translate('The genetic distance is counted by the rules of FamilyTreeDNA, at the largest panel both men have (Y-12 to Y-111). A match is a distance within the limit of FamilyTreeDNA for that panel: 0, 2, 4, 7 or 10. Men of another paternal line in the tree who match can point to a common paternal ancestor that the tree does not show. The number of generations to the common ancestor is not estimated: the published mutation rates of the markers may not be passed on freely.') ?>
+        </p>
+    <?php endif ?>
 
     <?php if ($matches !== []) : ?>
         <h3 class="h5 mt-4"><?= I18N::translate('DNA matches') ?></h3>

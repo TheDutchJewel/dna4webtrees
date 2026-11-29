@@ -29,7 +29,7 @@ final class YTreeIndex
     // Only for mtDNA: the mutations of each clade, one line per clade with its number, for MtClade.
     private const MUTATIONS_FILE = '-mutations.txt';
 
-    /** @var array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>}|null */
+    /** @var array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>,ranges?:list<list<int|null>>}|null */
     private array|null $nodes = null;
 
     /** @var array<string,int>|null */
@@ -71,6 +71,7 @@ final class YTreeIndex
         $parents = [];
         $formed  = [];
         $tmrca   = [];
+        $ranges  = [];
         $snps    = [];
         $number  = 0;
         $mutations = '';
@@ -86,6 +87,8 @@ final class YTreeIndex
             $parents[]       = $parent;
             $formed[]        = is_numeric($node['formed'] ?? null) ? (int) $node['formed'] : null;
             $tmrca[]         = is_numeric($node['tmrca'] ?? null) ? (int) $node['tmrca'] : null;
+            // Since 0.22.0: the ranges of both estimates, low and high.
+            $ranges[]        = array_map(static fn (string $key): int|null => is_numeric($node[$key] ?? null) ? (int) $node[$key] : null, ['formedlowage', 'formedhighage', 'tmrcalowage', 'tmrcahighage']);
 
             if ($tree_name === self::MT && trim((string) ($node['snps'] ?? '')) !== '') {
                 $mutations .= $index . "\t" . str_replace(["\t", "\n", "\r"], ' ', (string) $node['snps']) . "\n";
@@ -129,7 +132,7 @@ final class YTreeIndex
             throw new RuntimeException('Cannot create the folder for the tree.');
         }
 
-        $nodes = json_encode(['version' => $version, 'names' => $names, 'parents' => $parents, 'formed' => $formed, 'tmrca' => $tmrca]);
+        $nodes = json_encode(['version' => $version, 'names' => $names, 'parents' => $parents, 'formed' => $formed, 'tmrca' => $tmrca, 'ranges' => $ranges]);
 
         if ($nodes === false || file_put_contents($directory . $tree_name . self::SNPS_FILE, $lines) === false || file_put_contents($directory . $tree_name . self::NODES_FILE, $nodes) === false) {
             throw new RuntimeException('Cannot write the tree.');
@@ -204,11 +207,22 @@ final class YTreeIndex
     /**
      * Estimated years before present at which the clade formed and its most recent common ancestor lived.
      *
-     * @return array{formed:int|null,tmrca:int|null}
+     * The ranges are there if the tree was fetched with 0.22.0 or later.
+     *
+     * @return array{formed:int|null,tmrca:int|null,formed_low:int|null,formed_high:int|null,tmrca_low:int|null,tmrca_high:int|null}
      */
     public function age(int $node): array
     {
-        return ['formed' => $this->nodes()['formed'][$node] ?? null, 'tmrca' => $this->nodes()['tmrca'][$node] ?? null];
+        $range = $this->nodes()['ranges'][$node] ?? [null, null, null, null];
+
+        return [
+            'formed'      => $this->nodes()['formed'][$node] ?? null,
+            'tmrca'       => $this->nodes()['tmrca'][$node] ?? null,
+            'formed_low'  => $range[0] ?? null,
+            'formed_high' => $range[1] ?? null,
+            'tmrca_low'   => $range[2] ?? null,
+            'tmrca_high'  => $range[3] ?? null,
+        ];
     }
 
     /**
@@ -285,7 +299,7 @@ final class YTreeIndex
     }
 
     /**
-     * @return array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>}
+     * @return array{version:string,names:list<string>,parents:list<int>,formed:list<int|null>,tmrca:list<int|null>,ranges?:list<list<int|null>>}
      */
     private function nodes(): array
     {

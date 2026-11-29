@@ -79,6 +79,16 @@ use Fisharebest\Webtrees\Individual;
     </div>
 
     <div class="row mb-3">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="str"><?= I18N::translate('Y-STR results') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <textarea class="form-control font-monospace" id="str" name="str" rows="3" placeholder="DYS393=13, DYS390=24, DYS19=14, DYS391=11, DYS385=11-14"></textarea>
+            <div class="form-text">
+                <?= I18N::translate('Optional, only for Y-DNA. The markers with their values, or the CSV file of FamilyTreeDNA pasted in (a line of marker names and a line of values). The tab then compares them with the other men in the tree who have Y-STR results.') ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="note"><?= I18N::translate('Note') ?></label>
         <div class="col-sm-9 wt-page-options-value">
             <textarea class="form-control" id="note" name="note" rows="3"></textarea>

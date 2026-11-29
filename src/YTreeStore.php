@@ -91,6 +91,36 @@ final class YTreeStore
     }
 
     /**
+     * The age of a haplogroup in the YFull tree, in years before present, or null if the tree is missing or does not
+     * know the name. A list of SNPs or mutations is placed first.
+     *
+     * @return array{clade:string,version:string,formed:int|null,tmrca:int|null,formed_low:int|null,formed_high:int|null,tmrca_low:int|null,tmrca_high:int|null}|null
+     */
+    public static function age(string $value, bool $mt = false): array|null
+    {
+        $index = $mt ? self::mtIndex() : self::index();
+
+        if ($index === null) {
+            return null;
+        }
+
+        $calculated = ($mt ? self::mtLine() : self::line())->calculated($value);
+        $node       = (new YClade($index))->resolve($calculated?->clade ?? $value);
+
+        if ($node === null) {
+            return null;
+        }
+
+        $age = $index->age($node);
+
+        if ($age['formed'] === null && $age['tmrca'] === null) {
+            return null;
+        }
+
+        return ['clade' => $index->names()[$node] ?? '', 'version' => $index->version()] + $age;
+    }
+
+    /**
      * Fetch the current trees and convert them.
      *
      * @return array{version:string,clades:int,mt_version:string,mt_clades:int}

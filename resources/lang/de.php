@@ -593,4 +593,50 @@ return [
         => 'Wenn ein Mitglied es im DNA-Reiter anfordert, fragt der Webserver WikiTree, welche DNA-Tests mit dem bei der Person eingetragenen WikiTree-Profil verbunden sind. Die Antwort wird angezeigt und nicht gespeichert. Die Browser der Besucher nehmen keine Verbindung zu WikiTree auf.',
     'The WikiTree ID recorded for the individual.'
         => 'Die bei der Person eingetragene WikiTree-ID.',
+    'Y-STR'
+        => 'Y-STR',
+    'Y-STR results'
+        => 'Y-STR-Ergebnisse',
+    'Optional, only for Y-DNA. The markers with their values, or the CSV file of FamilyTreeDNA pasted in (a line of marker names and a line of values). The tab then compares them with the other men in the tree who have Y-STR results.'
+        => 'Freiwillig, nur für Y-DNA. Die Marker mit ihren Werten, oder die CSV-Datei von FamilyTreeDNA eingefügt (eine Zeile mit den Namen der Marker und eine mit den Werten). Der Reiter vergleicht sie dann mit den anderen Männern im Stammbaum, die Y-STR-Ergebnisse haben.',
+    'The Y-STR results could not be read. They need marker names with values, for example DYS393=13, DYS390=24, DYS385=11-14, or the CSV file of FamilyTreeDNA.'
+        => 'Die Y-STR-Ergebnisse konnten nicht gelesen werden. Gebraucht werden Namen der Marker mit Werten, zum Beispiel DYS393=13, DYS390=24, DYS385=11-14, oder die CSV-Datei von FamilyTreeDNA.',
+    'Y-STR results belong to a Y-DNA test.'
+        => 'Y-STR-Ergebnisse gehören zu einem Y-DNA-Test.',
+    '%1$s markers (complete up to Y-%2$s)'
+        => '%1$s Marker (vollständig bis Y-%2$s)',
+    '%s markers'
+        => '%s Marker',
+    'Y-STR comparison'
+        => 'Y-STR-Vergleich',
+    '%1$s is on the same paternal line according to the tree, but the genetic distance at Y-%2$s is %3$s, more than the %4$s that FamilyTreeDNA allows for a match. This can point to a wrong relationship in the tree, a wrong entry, or a very distant common ancestor.'
+        => '%1$s steht laut Stammbaum auf derselben Vaterlinie, aber die genetische Distanz bei Y-%2$s beträgt %3$s, mehr als die %4$s, die FamilyTreeDNA für einen Treffer zulässt. Das kann auf eine falsche Verwandtschaft im Stammbaum hinweisen, auf einen falschen Eintrag oder auf einen sehr weit zurückliegenden gemeinsamen Vorfahren.',
+    'Genetic distance'
+        => 'Genetische Distanz',
+    'Markers compared'
+        => 'Verglichene Marker',
+    'In the tree'
+        => 'Im Stammbaum',
+    'at Y-%s'
+        => 'bei Y-%s',
+    'match'
+        => 'Treffer',
+    'no common panel'
+        => 'kein gemeinsames Paket',
+    'same paternal line'
+        => 'gleiche Vaterlinie',
+    'other paternal line'
+        => 'andere Vaterlinie',
+    'The genetic distance is counted by the rules of FamilyTreeDNA, at the largest panel both men have (Y-12 to Y-111). A match is a distance within the limit of FamilyTreeDNA for that panel: 0, 2, 4, 7 or 10. Men of another paternal line in the tree who match can point to a common paternal ancestor that the tree does not show. The number of generations to the common ancestor is not estimated: the published mutation rates of the markers may not be passed on freely.'
+        => 'Die genetische Distanz wird nach den Regeln von FamilyTreeDNA gezählt, beim größten Paket, das beide Männer haben (Y-12 bis Y-111). Ein Treffer ist eine Distanz innerhalb der Grenze von FamilyTreeDNA für dieses Paket: 0, 2, 4, 7 oder 10. Männer einer anderen Vaterlinie im Stammbaum, die treffen, können auf einen gemeinsamen Vorfahren in der Vaterlinie hinweisen, den der Stammbaum nicht zeigt. Die Zahl der Generationen bis zum gemeinsamen Vorfahren wird nicht geschätzt: Die veröffentlichten Mutationsraten der Marker dürfen nicht frei weitergegeben werden.',
+    'about %1$s years ago (%2$s–%3$s)'
+        => 'vor etwa %1$s Jahren (%2$s–%3$s)',
+    'about %s years ago'
+        => 'vor etwa %s Jahren',
+    'formed %s'
+        => 'entstanden %s',
+    'most recent common ancestor %s'
+        => 'letzter gemeinsamer Vorfahre %s',
+    'Age of %1$s in the tree of YFull %2$s: %3$s.'
+        => 'Alter von %1$s im Baum von YFull %2$s: %3$s.',
 ];

@@ -83,6 +83,18 @@ final class GedcomWriter
     }
 
     /**
+     * Y-STR results in the normalised form of YStr. They get the restriction chosen for the test.
+     */
+    public static function yStr(string $list, string $date, string $provider, string $restriction): string
+    {
+        $gedcom = '1 FACT ' . trim(preg_replace('/[\x00-\x1F\x7F@]+/', ' ', $list) ?? '') . "\n2 TYPE " . Classifier::TYPE_Y_STR;
+        $gedcom .= self::subLine('DATE', self::date($date));
+        $gedcom .= self::subLine('AGNC', self::line($provider));
+
+        return $gedcom . "\n2 RESN " . $restriction;
+    }
+
+    /**
      * Add a restriction to an entry that has none.
      */
     public static function addRestriction(string $gedcom, string $restriction): string

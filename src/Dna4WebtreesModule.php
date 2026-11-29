@@ -15,6 +15,7 @@ use Dna4Webtrees\Dna\MatchList;
 use Dna4Webtrees\Dna\SegmentTable;
 use Dna4Webtrees\Dna\Triangulation;
 use Dna4Webtrees\Haplo\MtReference;
+use Dna4Webtrees\Haplo\YStr;
 use Dna4Webtrees\Inheritance\Kinship;
 use Dna4Webtrees\Inheritance\Lines;
 use Dna4Webtrees\WikiTree\DnaConnections;
@@ -68,7 +69,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.21.0';
+    public const VERSION = '0.22.0';
 
     private const PREFERENCE_WIKITREE = 'wikitree';
 
@@ -245,6 +246,7 @@ class Dna4WebtreesModule extends AbstractModule implements
             'relationship_url' => fn (Individual $other): string => $this->relationshipUrl($individual, $other),
             'same_y'      => $reader->entriesOnSameLine($individual, Lines::Y),
             'same_mt'     => $reader->entriesOnSameLine($individual, Lines::MT),
+            'y_str'       => $reader->yStrComparisons($individual),
             'unprotected' => $is_manager ? count($reader->unprotectedEntries()) : 0,
             'wikitree_url' => $this->wikiTreeId($individual) !== null ? $this->actionUrl('WikiTree', $tree, ['xref' => $individual->xref()]) : '',
         ]);
@@ -352,7 +354,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     /**
      * Add a test, and a haplogroup for Y-DNA and mtDNA. Used by the form and by the JSON route.
      *
-     * @param array<mixed> $input Fields test_type, provider, provider_other, date, haplogroup, mutations, note,
+     * @param array<mixed> $input Fields test_type, provider, provider_other, date, haplogroup, mutations, str, note,
      *                            restriction
      *
      * @return string|null An error code, or null if the entries were added
@@ -397,6 +399,21 @@ class Dna4WebtreesModule extends AbstractModule implements
             $mutations = MtReference::normalised($parsed['variants']);
         }
 
+        // Y-STR results likewise.
+        $str = null;
+
+        if (trim($text('str')) !== '') {
+            if ($test_type !== GedcomWriter::TEST_Y) {
+                return 'str-only-ydna';
+            }
+
+            $str = YStr::parse($text('str'));
+
+            if ($str === null) {
+                return 'str-unreadable';
+            }
+        }
+
         $individual->createFact(GedcomWriter::test($test_type, $text('date'), $provider, $text('note'), $restriction), true);
 
         $haplogroup = $text('haplogroup');
@@ -408,6 +425,10 @@ class Dna4WebtreesModule extends AbstractModule implements
             if (trim($haplogroup) === '') {
                 $haplogroup = YTreeStore::mtLine()->calculated($mutations)?->clade ?? '';
             }
+        }
+
+        if ($str !== null) {
+            $individual->createFact(GedcomWriter::yStr($str->normalised(), $text('date'), $provider, $restriction), true);
         }
 
         $fact = GedcomWriter::haplogroup($test_type, $haplogroup, $text('date'), $provider, $restriction);
@@ -537,6 +558,8 @@ class Dna4WebtreesModule extends AbstractModule implements
             'match-incomplete'      => I18N::translate('A match needs the shared cM and either an individual from the tree or a name.'),
             'mutations-unreadable'  => I18N::translate('The list of mutations could not be read. It needs positions with the base, for example 263G 315.1C 16519C, or with the ancestral base, for example A769G.'),
             'mutations-only-mtdna'  => I18N::translate('A list of mutations belongs to an mtDNA test.'),
+            'str-unreadable'        => I18N::translate('The Y-STR results could not be read. They need marker names with values, for example DYS393=13, DYS390=24, DYS385=11-14, or the CSV file of FamilyTreeDNA.'),
+            'str-only-ydna'         => I18N::translate('Y-STR results belong to a Y-DNA test.'),
             default                 => I18N::translate('The entry could not be saved.'),
         };
     }

@@ -76,7 +76,7 @@ final class HaploTest extends TestCase
         self::assertNull($index->snp(''));
         self::assertSame('1.00.0', $index->version());
         self::assertTrue($index->exists());
-        self::assertSame(['formed' => null, 'tmrca' => 900], $index->age(0));
+        self::assertSame(['formed' => null, 'tmrca' => 900], array_slice($index->age(0), 0, 2));
     }
 
     public function testSomethingElseIsNotATree(): void
@@ -199,7 +199,7 @@ final class HaploTest extends TestCase
 
         self::assertTrue($index->exists());
         self::assertSame('1.02.1_2026-01-01', $index->version());
-        self::assertSame(['formed' => 12000, 'tmrca' => 11000], $index->age((int) $index->nodeByName('H')));
+        self::assertSame(['formed' => 12000, 'tmrca' => 11000], array_slice($index->age((int) $index->nodeByName('H')), 0, 2));
 
         // The tree of Y-DNA is untouched.
         self::assertSame('1.00.0', (new YTreeIndex(self::$directory))->version());

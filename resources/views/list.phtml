@@ -30,6 +30,7 @@ $kinds = [
     Classifier::Y_HAPLOGROUP  => I18N::translate('Y-DNA haplogroup'),
     Classifier::MT_HAPLOGROUP => I18N::translate('mtDNA haplogroup'),
     Classifier::Y_OTHER       => I18N::translate('Y-DNA'),
+    Classifier::Y_STR         => I18N::translate('Y-STR'),
     Classifier::MT_OTHER      => I18N::translate('mtDNA'),
     Classifier::AUTOSOMAL     => I18N::translate('Autosomal DNA'),
     Classifier::OTHER         => I18N::translate('DNA'),
@@ -201,7 +202,10 @@ $name = static fn (Individual $individual): string => '<a href="' . e($individua
                 <tr>
                     <td><?= $name($entry->individual) ?></td>
                     <td><?= e($kinds[$entry->kind] ?? '') ?></td>
-                    <td><?= e($entry->value()) ?></td>
+                    <td>
+                        <?php $str = $entry->kind === Classifier::Y_STR ? \Dna4Webtrees\Haplo\YStr::parse($entry->value()) : null ?>
+                        <?= $str !== null ? I18N::translate('%s markers', I18N::number($str->count())) : e($entry->value()) ?>
+                    </td>
                     <td><?= e($entry->provider()) ?></td>
                     <td><?= $entry->date()->display() ?></td>
                     <?php if ($is_manager) : ?>

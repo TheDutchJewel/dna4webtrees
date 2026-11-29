@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0 (unreleased)
+
+- Y-STR: a Y-DNA test can have its STR results, as a list or the CSV file of FamilyTreeDNA. The tab compares them
+  with the other men in the tree: genetic distance by the rules of FamilyTreeDNA at the largest common panel, the
+  markers compared, and a warning if men of one paternal line in the tree are above the limit for a match.
+- The age of a Y-DNA or mtDNA haplogroup as YFull estimates it, with the range. Fetch the trees again for the ranges.
+- JSON routes level 13: kind `y-str` with `str`, `yStr` in `ApiPerson`, `str` in `ApiAddTest`, `age` at entries.
+
 ## 0.21.0 (unreleased)
 
 - DNA on WikiTree: if an administrator switches it on, members can look up on the DNA tab which DNA tests WikiTree
