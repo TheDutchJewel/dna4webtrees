@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.1 (2026-11-29)
+
+- Dutch translation by TheDutchJewel (texts up to 0.20.1; the newer ones are still in English). Three lines that
+  would have stopped the page are corrected, and the names of uncles and aunts follow the new order.
+- A test checks every translation for the placeholders and markup of the English text.
+
 ## 0.23.0 (2026-11-29)
 
 - Ancient DNA: the ancient individuals of the Allen Ancient DNA Resource (CC0) nearest to the paternal and the

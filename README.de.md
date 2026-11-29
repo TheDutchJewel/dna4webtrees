@@ -22,7 +22,8 @@ Ein Zusatzmodul für [webtrees](https://webtrees.net/) für DNA in der Familienf
 
 | | |
 |-|-|
-| Version | 0.23.0 |
+| Version | 0.23.1 |
+| Sprachen | Englisch, Deutsch, Niederländisch (teilweise) |
 | webtrees | 2.2.x, geprüft gegen den Entwicklungszweig (2.3.0-dev) |
 | PHP | 8.3 oder neuer |
 | Lizenz | GPL-3.0-or-later |

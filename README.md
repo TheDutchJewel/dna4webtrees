@@ -22,7 +22,8 @@ A custom module for [webtrees](https://webtrees.net/) for DNA in family history:
 
 | | |
 |-|-|
-| Version | 0.23.0 |
+| Version | 0.23.1 |
+| Languages | English, German, Dutch (in part) |
 | webtrees | 2.2.x, checked against the development branch (2.3.0-dev) |
 | PHP | 8.3 or later |
 | License | GPL-3.0-or-later |

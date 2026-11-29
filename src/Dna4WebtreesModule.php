@@ -71,7 +71,7 @@ class Dna4WebtreesModule extends AbstractModule implements
     use ModuleConfigTrait;
     use ApiActions;
 
-    public const VERSION = '0.23.0';
+    public const VERSION = '0.23.1';
 
     private const PREFERENCE_WIKITREE = 'wikitree';
 
